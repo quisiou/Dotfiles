@@ -4,15 +4,13 @@
 return {
     "GCBallesteros/jupytext.nvim",
     lazy = false,
-    config = function()
-        require("jupytext").setup({
-            custom_language_formatting = {
-                python = {
-                    extension = "md",
-                    style = "markdown",
-                    force_ft = "markdown",
-                },
+    opts = {
+        custom_language_formatting = {
+            python = {
+                extension = "qmd",
+                style = "quarto",
+                force_ft = "quarto",
             },
-        })
-    end,
+        },
+    },
 }

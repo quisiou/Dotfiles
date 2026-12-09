@@ -11,6 +11,8 @@ pkgs: with pkgs; [
     gh gh-dash
     texliveMedium
     zathura
+    imagemagick
+    quarto
     gcc clang-tools
     tree-sitter
     lua-language-server

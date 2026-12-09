@@ -20,7 +20,8 @@ return {
             "c",
             "cpp",
             "python",
-            "latex"
+            "latex",
+            "regex"
         }
 
         require("nvim-treesitter").install(parsers):wait(300000)
