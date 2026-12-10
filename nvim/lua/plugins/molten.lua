@@ -9,12 +9,15 @@ return {
     build = ":UpdateRemotePlugins",
     init = function()
         vim.g.molten_image_provider = "image.nvim"
-        vim.g.molten_image_location = "virt"
-        vim.g.molten_auto_open_output = false
-        vim.g.molten_virt_text_output = true
-        vim.g.molten_wrap_output = true
-        vim.g.molten_virt_lines_off_by_1 = true
-        vim.g.molten_output_win_max_height = 20
+        vim.g.molten_image_location = "float"     -- images only in the popup
+        vim.g.molten_virt_text_output = true      -- text stays under the cell
+        vim.g.molten_virt_text_max_lines = 20
+        vim.g.molten_wrap_output = false
+        vim.g.molten_output_win_cover_gutter = false
+        vim.g.molten_output_win_max_height = 60   -- room for several scores in the popup
+        vim.g.molten_output_win_max_width = 120   -- may not exist in every version, harmless otherwise
+        vim.g.molten_output_show_more = true
+        vim.g.molten_output_win_border = { "", "━", "", "" }
 
         local function init_notebook()
             vim.schedule(function()
