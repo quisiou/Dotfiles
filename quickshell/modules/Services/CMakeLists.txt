@@ -8,6 +8,7 @@ qt_add_qml_module(elysianshell-services
     VERSION 1.0
 )
 
+add_subdirectory(Airplane)
 add_subdirectory(Battery)
 add_subdirectory(Bluetooth)
 add_subdirectory(Brightness)
@@ -16,6 +17,7 @@ add_subdirectory(Keybinds)
 add_subdirectory(Media)
 add_subdirectory(Weather)
 add_subdirectory(Network)
+add_subdirectory(NightLight)
 add_subdirectory(Notification)
 add_subdirectory(SystemInfo)
 add_subdirectory(Visualizer)

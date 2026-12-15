@@ -19,6 +19,7 @@ Item {
     implicitHeight: contentRow.implicitHeight
 
     anchors.fill: parent
+    clip: true
 
     Keys.onSpacePressed: MediaService.toggle()
 
@@ -302,7 +303,12 @@ Item {
         ColumnLayout {
             id: playerColumn
             anchors.verticalCenter: parent.verticalCenter
-            Layout.maximumWidth: root.width
+
+            readonly property real _maxWidth: Math.max(
+                150,
+                root.width - visualizerItem.width - contentRow.spacing - 24)
+            width: Math.min(implicitWidth, _maxWidth)
+
             spacing: 20
 
             ColumnLayout {
