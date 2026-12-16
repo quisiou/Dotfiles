@@ -4,6 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import QtQuick
@@ -184,7 +185,12 @@ PanelWindow {
         Timer {
             id: screenshotTimer
             interval: 500                       // let the pill finish closing
-            onTriggered: ScreenshotService.captureRegion()
+            onTriggered: regionScreenshotProc.running = true
+        }
+
+        Process {
+            id: regionScreenshotProc
+            command: [ "hyprshot", "-m", "region" ]
         }
 
         property int _controlCenterCurrentIndex: 0
