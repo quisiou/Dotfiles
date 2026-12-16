@@ -3,7 +3,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import ElysianShell.Themes
@@ -13,12 +12,16 @@ import "../../../base"
 Item {
     id: root
 
-    // Same height as the Dashboard (20 rows * 7.5 + 19 * 12), so the control
-    // center does not resize when you switch tabs.
-    implicitHeight: 378
+    // The page is as tall as its left column (like the Media page). To match the
+    // Dashboard instead, use 378 and give the two sliders Layout.fillHeight.
+    implicitHeight: leftColumn.implicitHeight
+
+    property bool active: false
+
+    signal sessionRequested()
+    signal screenshotRequested()
 
     readonly property var _c: ActiveTheme.colors
-    readonly property string _font: "JetBrainsMono Nerd Font"
 
     // Nerd Font (Material Design) glyphs, all in one place. If one shows as an
     // empty box, fix its code point here.
@@ -34,7 +37,8 @@ Item {
         brightness:   String.fromCodePoint(0xF05A8),
         volume:       String.fromCodePoint(0xF057E),
         volumeOff:    String.fromCodePoint(0xF0581),
-        bell:         String.fromCodePoint(0xF009C)
+        camera:       String.fromCodePoint(0xF0100),
+        session:      String.fromCodePoint(0xF0425)
     })
 
     // ── Derived state ────────────────────────────────
@@ -79,213 +83,214 @@ Item {
 
     // Called when opening a page
     function refresh() {
+        active = true
         AirplaneService.refresh()
+        NetworkStatsService.active = true       // sample traffic only while visible
     }
 
     // Called after completely switching to another page (animation finished)
-    function leave() {}
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
+    function leave() {
+        active = false
+        NetworkStatsService.active = false
     }
 
-    ColumnLayout {
+    RowLayout {
         anchors.fill: parent
-        spacing: 8
+        spacing: 14
 
-        // ── Header: clock + battery ──────────────────
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 24
-            Layout.leftMargin: 6
-            Layout.rightMargin: 6
-            spacing: 8
+        // ── Left: toggles + sliders ──────────────────
+        ColumnLayout {
+            id: leftColumn
 
-            Text {
-                text: Qt.formatTime(clock.date, "hh:mm")
-                font.pixelSize: 15
-                font.bold: true
-                color: root._c["FG"]
-            }
+            // Nested layouts default to fillWidth/fillHeight = true, so say what we mean
+            Layout.fillWidth: false
+            Layout.fillHeight: true
+            Layout.preferredWidth: (root.width - 14) * 0.565
+            Layout.maximumWidth: (root.width - 14) * 0.565
+            Layout.alignment: Qt.AlignTop
+            spacing: 10
 
-            Item { Layout.fillWidth: true }
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                columns: 2
+                columnSpacing: 10
+                rowSpacing: 10
 
-            Text {
-                visible: BatteryService.hasBattery
-                text: BatteryService.shortState
-                font.pixelSize: 12
-                color: root._c["FG_MUTED"]
-            }
-            Text {
-                visible: BatteryService.hasBattery
-                text: BatteryService.chargePercent + "%"
-                font.pixelSize: 12
-                font.bold: true
-                color: root._c["FG"]
-            }
-
-            // Little battery icon
-            Item {
-                visible: BatteryService.hasBattery
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 12
-
-                Rectangle {
-                    id: shell
-                    width: 23; height: parent.height
-                    radius: 3
-                    color: "transparent"
-                    border.width: 1
-                    border.color: root._c["FG_MUTED"]
-
-                    Rectangle {
-                        x: 2; y: 2
-                        height: parent.height - 4
-                        width: Math.max(0, (parent.width - 4) * BatteryService.chargePercent / 100)
-                        radius: 1.5
-                        color: BatteryService.chargePercent <= 20 ? root._c["ERROR_HIGH"]
-                                                                  : root._c["FG"]
-                    }
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
+                    title: "Wi-Fi"
+                    subtitle: root._wifiSubtitle
+                    active: NetworkService.enabled
+                    expandable: true
+                    onToggled: NetworkService.enabled = !NetworkService.enabled
+                    onExpandRequested: console.log("TODO: expand Wi-Fi")
                 }
-                Rectangle {          // battery nub
-                    x: 24; anchors.verticalCenter: parent.verticalCenter
-                    width: 2; height: 5; radius: 1
-                    color: root._c["FG_MUTED"]
+
+                // Assumes showNotifications is your "do not disturb" switch
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: root._i.focus
+                    title: "Focus"
+                    subtitle: active ? "On" : "Off"
+                    active: !NotificationService.showNotifications
+                    onToggled: NotificationService.showNotifications = !NotificationService.showNotifications
+                }
+
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: root._btOn ? root._i.bluetooth : root._i.bluetoothOff
+                    title: "Bluetooth"
+                    subtitle: root._btSubtitle
+                    active: root._btOn
+                    expandable: true
+                    onToggled: { if (root._bt) root._bt.enabled = !root._bt.enabled }
+                    onExpandRequested: console.log("TODO: expand Bluetooth")
+                }
+
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: root._i.night
+                    title: "Night light"
+                    subtitle: active ? NightLightService.temperature + " K" : "Off"
+                    active: NightLightService.enabled
+                    onToggled: NightLightService.setEnabled(!NightLightService.enabled)
+                }
+
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: root._i.airplane
+                    title: "Airplane mode"
+                    subtitle: active ? "On" : "Off"
+                    active: AirplaneService.enabled
+                    onToggled: AirplaneService.setEnabled(!AirplaneService.enabled)
+                }
+
+                QuickTile {
+                    Layout.fillWidth: true
+                    icon: root._i.power
+                    title: "Power mode"
+                    subtitle: root._powerSubtitle
+                    active: PowerProfiles.profile !== PowerProfile.Balanced
+                    expandable: true
+                    onToggled: PowerProfiles.profile = root._nextProfile()
+                    onExpandRequested: console.log("TODO: expand power mode")
                 }
             }
-        }
 
-        // ── Toggles: 2 columns x 3 rows ──────────────
-        GridLayout {
-            Layout.fillWidth: true
-            columns: 2
-            columnSpacing: 10
-            rowSpacing: 8
-
-            QuickTile {
+            QuickSlider {
                 Layout.fillWidth: true
-                icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
-                title: "Wi-Fi"
-                subtitle: root._wifiSubtitle
-                active: NetworkService.enabled
+                Layout.topMargin: 4
+                icon: root._i.brightness
+                value: BrightnessService.value
+                onMoved: v => BrightnessService.setValue(Math.max(0.02, v))   // never go fully black
+            }
+
+            QuickSlider {
+                Layout.fillWidth: true
+                icon: VolumeService.muted ? root._i.volumeOff : root._i.volume
+                value: VolumeService.volume
+                dimmed: VolumeService.muted
                 expandable: true
-                onToggled: NetworkService.enabled = !NetworkService.enabled
-                onExpandRequested: console.log("TODO: expand Wi-Fi")
-            }
-
-            // Assumes showNotifications is your "do not disturb" switch
-            QuickTile {
-                Layout.fillWidth: true
-                icon: root._i.focus
-                title: "Focus"
-                subtitle: active ? "On" : "Off"
-                active: !NotificationService.showNotifications
-                onToggled: NotificationService.showNotifications = !NotificationService.showNotifications
-            }
-
-            QuickTile {
-                Layout.fillWidth: true
-                icon: root._btOn ? root._i.bluetooth : root._i.bluetoothOff
-                title: "Bluetooth"
-                subtitle: root._btSubtitle
-                active: root._btOn
-                expandable: true
-                onToggled: { if (root._bt) root._bt.enabled = !root._bt.enabled }
-                onExpandRequested: console.log("TODO: expand Bluetooth")
-            }
-
-            QuickTile {
-                Layout.fillWidth: true
-                icon: root._i.night
-                title: "Night light"
-                subtitle: active ? NightLightService.temperature + " K" : "Off"
-                active: NightLightService.enabled
-                onToggled: NightLightService.setEnabled(!NightLightService.enabled)
-            }
-
-            QuickTile {
-                Layout.fillWidth: true
-                icon: root._i.airplane
-                title: "Airplane mode"
-                subtitle: active ? "On" : "Off"
-                active: AirplaneService.enabled
-                onToggled: AirplaneService.setEnabled(!AirplaneService.enabled)
-            }
-
-            QuickTile {
-                Layout.fillWidth: true
-                icon: root._i.power
-                title: "Power mode"
-                subtitle: root._powerSubtitle
-                active: PowerProfiles.profile !== PowerProfile.Balanced
-                expandable: true
-                onToggled: PowerProfiles.profile = root._nextProfile()
-                onExpandRequested: console.log("TODO: expand power mode")
+                onMoved: v => VolumeService.setVolume(v)
+                onIconClicked: VolumeService.toggleMute()
+                onExpandRequested: console.log("TODO: expand sound")
             }
         }
 
-        // ── Sliders ──────────────────────────────────
-        QuickSlider {
-            Layout.fillWidth: true
-            icon: root._i.brightness
-            value: BrightnessService.value
-            onMoved: v => BrightnessService.setValue(Math.max(0.02, v))   // never go fully black
-        }
-
-        QuickSlider {
-            Layout.fillWidth: true
-            icon: VolumeService.muted ? root._i.volumeOff : root._i.volume
-            value: VolumeService.volume
-            dimmed: VolumeService.muted
-            expandable: true
-            onMoved: v => VolumeService.setVolume(v)
-            onIconClicked: VolumeService.toggleMute()
-            onExpandRequested: console.log("TODO: expand sound")
-        }
-
-        // ── Bottom area ──────────────────────────────
-        Rectangle {
+        // ── Right: header buttons + network ──────────
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 26
-            color: root._c["BG_FOCUSED"]
-            border.width: 1
-            border.color: Qt.alpha(root._c["FG"], 0.07)
+            spacing: 10
 
-            readonly property int count: NotificationService.history.length
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.preferredHeight: 40
+                spacing: 10
 
-            Column {
-                anchors.centerIn: parent
-                spacing: 4
-
+                // Battery chip (status only)
                 Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 36; height: 36; radius: 18
-                    color: root._c["BG_SELECTED"]
+                    visible: BatteryService.hasBattery
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: height / 2
+                    color: root._c["BG_FOCUSED"]
+                    border.width: 1
+                    border.color: Qt.alpha(root._c["FG"], 0.07)
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: root._i.bell
-                        font.family: root._font
-                        font.pixelSize: 17
-                        color: root._c["FG_MUTED"]
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
+                        spacing: 10
+
+                        // Little battery icon
+                        Item {
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 13
+
+                            Rectangle {
+                                width: 25; height: parent.height
+                                radius: 3
+                                color: "transparent"
+                                border.width: 1
+                                border.color: root._c["FG_MUTED"]
+
+                                Rectangle {
+                                    x: 2; y: 2
+                                    height: parent.height - 4
+                                    width: Math.max(0, (parent.width - 4) * BatteryService.chargePercent / 100)
+                                    radius: 1.5
+                                    color: BatteryService.chargePercent <= 20 ? root._c["ERROR_HIGH"]
+                                         : BatteryService.shortState === "Charging" ? root._c["SUCCESS"]
+                                         : root._c["FG"]
+                                }
+                            }
+                            Rectangle {      // battery nub
+                                x: 26
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2; height: 5; radius: 1
+                                color: root._c["FG_MUTED"]
+                            }
+                        }
+
+                        Text {
+                            text: BatteryService.shortState
+                            font.pixelSize: 13
+                            color: root._c["FG_MUTED"]
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: BatteryService.chargePercent + "%"
+                            font.pixelSize: 14
+                            font.bold: true
+                            color: root._c["FG"]
+                        }
                     }
                 }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: parent.parent.count === 0 ? "All caught up"
-                                                    : parent.parent.count + " notifications"
-                    font.pixelSize: 13
-                    font.bold: true
-                    color: root._c["FG"]
+                Item { visible: !BatteryService.hasBattery; Layout.fillWidth: true }
+
+                CircleButton {
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 40
+                    icon: root._i.camera
+                    onClicked: root.screenshotRequested()
                 }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: parent.parent.count === 0 ? "Nothing new" : "Open the Dashboard to read them"
-                    font.pixelSize: 11
-                    color: root._c["FG_MUTED"]
+                CircleButton {
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 40
+                    icon: root._i.session
+                    iconColor: root._c["ANSI_RED"]
+                    onClicked: root.sessionRequested()
                 }
+            }
+
+            NetworkCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
             }
         }
     }

@@ -19,7 +19,7 @@ Item {
     signal toggled()
     signal expandRequested()
 
-    implicitHeight: 44
+    implicitHeight: 54
 
     readonly property var _c: ActiveTheme.colors
     readonly property string _font: "JetBrainsMono Nerd Font"
@@ -66,7 +66,7 @@ Item {
             anchors.centerIn: parent
             text: root.icon
             font.family: root._font
-            font.pixelSize: 18
+            font.pixelSize: Math.round(knob.width * 0.45)
             color: root.active ? root._c["BG_DEEP"] : root._c["FG_MUTED"]
 
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -95,7 +95,7 @@ Item {
             width: parent.width
             text: root.title
             elide: Text.ElideRight
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.bold: true
             color: root._c["FG"]
         }
@@ -104,7 +104,7 @@ Item {
             text: root.subtitle
             visible: text !== ""
             elide: Text.ElideRight
-            font.pixelSize: 11
+            font.pixelSize: 12
             color: root._c["FG_MUTED"]
         }
     }

@@ -169,8 +169,24 @@ PanelWindow {
 
         DashboardPage   { id: dashboardPage;    visible: false }
         MediaPage       { id: mediaPage;        visible: false }
-        SystemPage      { id: systemPage;       visible: false }
         PerformancePage { id: performancePage;  visible: false }
+        SystemPage {
+            id: systemPage
+            visible: false
+
+            onSessionRequested: root.toggleSessionMenu()
+            onScreenshotRequested: {
+                root.reset()                    // close the control center first
+                screenshotTimer.restart()
+            }
+        }
+
+        Timer {
+            id: screenshotTimer
+            interval: 500                       // let the pill finish closing
+            onTriggered: ScreenshotService.captureRegion()
+        }
+
         property int _controlCenterCurrentIndex: 0
         readonly property var _controlCenterTabs: [
             { name: "Dashboard",    item: dashboardPage,    icon: "\udb81\udd6e" },

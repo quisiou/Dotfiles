@@ -18,7 +18,7 @@ Item {
     signal iconClicked()
     signal expandRequested()
 
-    implicitHeight: 36
+    implicitHeight: 40
 
     readonly property var _c: ActiveTheme.colors
     readonly property string _font: "JetBrainsMono Nerd Font"
@@ -66,7 +66,7 @@ Item {
             anchors.centerIn: parent
             text: root.icon
             font.family: root._font
-            font.pixelSize: 17
+            font.pixelSize: Math.round(root.height * 0.4)
             color: root._c["BG_DEEP"]
         }
 

@@ -2,6 +2,7 @@
 
 
 Calendar 1.0 Calendar.qml
+CircleButton 1.0 CircleButton.qml
 ClipboardLog 1.0 ClipboardLog.qml
 ClockText 1.0 ClockText.qml
 FillMeter 1.0 FillMeter.qml
@@ -10,12 +11,14 @@ Grid 1.0 Grid.qml
 GridBlock 1.0 GridBlock.qml
 Marquee 1.0 Marquee.qml
 MorphingContainer 1.0 MorphingContainer.qml
+NetworkCard 1.0 NetworkCard.qml
 NotificationLog 1.0 NotificationLog.qml
 OrbitMenu 1.0 OrbitMenu.qml
 QuickSlider 1.0 QuickSlider.qml
 QuickTile 1.0 QuickTile.qml
 RingMeter 1.0 RingMeter.qml
 SlideBar 1.0 SlideBar.qml
+Sparkline 1.0 Sparkline.qml
 SystemInfoMenu 1.0 SystemInfoMenu.qml
 Tooltip 1.0 Tooltip.qml
 WeatherMenu 1.0 WeatherMenu.qml
