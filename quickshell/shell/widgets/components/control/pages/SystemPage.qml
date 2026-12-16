@@ -85,13 +85,13 @@ Item {
     function refresh() {
         active = true
         AirplaneService.refresh()
-        NetworkStatsService.active = true       // sample traffic only while visible
+        NetworkService.active = true       // sample traffic only while visible
     }
 
     // Called after completely switching to another page (animation finished)
     function leave() {
         active = false
-        NetworkStatsService.active = false
+        NetworkService.active = false
     }
 
     RowLayout {
@@ -124,7 +124,7 @@ Item {
                     subtitle: root._wifiSubtitle
                     active: NetworkService.enabled
                     expandable: true
-                    onToggled: NetworkService.enabled = !NetworkService.enabled
+                    onToggled: NetworkService.setEnabled(!NetworkService.enabled)
                     onExpandRequested: console.log("TODO: expand Wi-Fi")
                 }
 

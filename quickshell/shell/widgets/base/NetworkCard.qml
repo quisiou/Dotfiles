@@ -33,7 +33,7 @@ Rectangle {
         property string arrow: ""
         property color arrowColor: "white"
         property real rate: 0
-        readonly property var parts: NetworkStatsService.rateParts(rate)
+        readonly property var parts: NetworkService.rateParts(rate)
 
         Layout.fillWidth: true
         Layout.fillHeight: false
@@ -99,11 +99,11 @@ Rectangle {
 
             Stat {
                 label: "Download"; arrow: "↓"; arrowColor: root._c["SUCCESS"]
-                rate: NetworkStatsService.rxRate
+                rate: NetworkService.rxRate
             }
             Stat {
                 label: "Upload"; arrow: "↑"; arrowColor: root._c["ANSI_BLUE"]
-                rate: NetworkStatsService.txRate
+                rate: NetworkService.txRate
             }
         }
 
@@ -111,10 +111,10 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 40
-            points: NetworkStatsService.historySize
+            points: NetworkService.historySize
             series: [
-                { values: NetworkStatsService.rxHistory, color: root._c["SUCCESS"] },
-                { values: NetworkStatsService.txHistory, color: root._c["ANSI_BLUE"] }
+                { values: NetworkService.rxHistory, color: root._c["SUCCESS"] },
+                { values: NetworkService.txHistory, color: root._c["ANSI_BLUE"] }
             ]
         }
 
@@ -135,7 +135,7 @@ Rectangle {
             }
             InfoRow {
                 label: "IP address"
-                value: NetworkStatsService.ipAddress !== "" ? NetworkStatsService.ipAddress : "—"
+                value: NetworkService.ipAddress !== "" ? NetworkService.ipAddress : "—"
             }
         }
     }
