@@ -1,12 +1,12 @@
 # quickshell/modules/Services/Bluetooth/CMakeLists.txt
 
 
-target_sources(elysianshell-services PRIVATE
-    BluetoothService.hpp
-    BluetoothService.cpp
+set_source_files_properties(BluetoothService.qml
+    PROPERTIES
+        QT_QML_SINGLETON_TYPE TRUE
 )
 
-target_include_directories(elysianshell-services PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+qt_target_qml_sources(elysianshell-services
+    QML_FILES
+        BluetoothService.qml
 )
-

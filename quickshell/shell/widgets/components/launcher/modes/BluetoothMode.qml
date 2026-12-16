@@ -19,26 +19,12 @@ Item {
     // Plain property (not a function): Launcher's Instantiator listens for
     // entriesChanged and calls refresh() automatically, so nothing external
     // needs to know when Bluetooth state changes.
-    property var entries: []
-
-    function _rebuild() {
-        entries = BluetoothDeviceModel.deviceList().map(dev => ({
-            id:       "bt:" + dev.path,
-            name:     dev.alias || dev.name,
-            icon:     dev.icon ? "image://icon/" + dev.icon : "",
-            comment:  dev.address + " · " + (dev.connected ? "Connected ✓" : "Disconnected"),
-            stayOpen: true,
-            action:   (function(p) {
-                return () => BluetoothDeviceModel.toggle(p)
-            })(dev.path)
-        }))
-    }
-
-    Connections {
-        target: BluetoothDeviceModel
-        function onDataChanged() { root._rebuild() }
-        function onModelReset()  { root._rebuild() }
-    }
-
-    Component.onCompleted: _rebuild()
+    property var entries: BluetoothService.devices.map(dev => ({
+        id:       "bt:" + dev.address,
+        name:     dev.name,
+        icon:     dev.icon ? Quickshell.iconPath(dev.icon) : "",
+        comment:  dev.address + " · " + (dev.connected ? "Connected ✓" : "Disconnected"),
+        stayOpen: true,
+        action:   () => BluetoothService.toggle(dev)
+    }))
 }

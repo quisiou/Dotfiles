@@ -3,7 +3,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import ElysianShell.Themes
 import ElysianShell.Services
@@ -43,9 +42,6 @@ Item {
 
     // ── Derived state ────────────────────────────────
 
-    readonly property var _bt: Bluetooth.defaultAdapter
-    readonly property bool _btOn: _bt?.enabled ?? false
-
     readonly property string _wifiSubtitle: {
         if (!NetworkService.enabled)                        return "Off"
         if (NetworkService.connectionType === "wifi")       return NetworkService.ssid
@@ -54,11 +50,11 @@ Item {
     }
 
     readonly property string _btSubtitle: {
-        if (!_btOn)                                 return "Off"
-        const n = BluetoothDeviceModel.connectedCount
-        if (n === 0)                                return "On"
-        if (n === 1)                                return BluetoothDeviceModel.connectedNames[0]
-        return n + " connected"
+        if (!BluetoothService.enabled) return "Off"
+        const names = BluetoothService.connectedNames
+        if (names.length === 0) return "On"
+        if (names.length === 1) return names[0]
+        return names.length + " connected"
     }
 
     readonly property string _powerSubtitle: {
@@ -140,12 +136,12 @@ Item {
 
                 QuickTile {
                     Layout.fillWidth: true
-                    icon: root._btOn ? root._i.bluetooth : root._i.bluetoothOff
+                    icon: BluetoothService.enabled ? root._i.bluetooth : root._i.bluetoothOff
                     title: "Bluetooth"
                     subtitle: root._btSubtitle
-                    active: root._btOn
+                    active: BluetoothService.enabled
                     expandable: true
-                    onToggled: { if (root._bt) root._bt.enabled = !root._bt.enabled }
+                    onToggled: BluetoothService.setEnabled(!BluetoothService.enabled)
                     onExpandRequested: console.log("TODO: expand Bluetooth")
                 }
 

@@ -8,8 +8,6 @@ import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
 
-// Link state comes from Quickshell.Networking (NetworkManager).
-// Traffic stats only run while `active` (the System page sets it).
 Singleton {
     id: root
 
@@ -17,7 +15,7 @@ Singleton {
     readonly property bool enabled: Networking.wifiEnabled
 
     function setEnabled(on: bool): void {
-        if (connectionType === "ethernet") return      // same rule the C++ version had
+        if (connectionType === "ethernet") return
         Networking.wifiEnabled = on
     }
 

@@ -28,5 +28,4 @@ add_subdirectory(Workspace)
 target_link_libraries(elysianshell-services PRIVATE
     Qt6::Core
     Qt6::Quick
-    Qt6::DBus
 )
