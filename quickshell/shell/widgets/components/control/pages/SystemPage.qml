@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import ElysianShell.Themes
 import ElysianShell.Services
@@ -77,6 +78,42 @@ Item {
         if (!BluetoothService.enabled)      return _icons + "bluetooth-disabled.svg"
         if (BluetoothService.anyConnected)  return _icons + "bluetooth-paired.svg"
         return _icons + "bluetooth-active.svg"
+    }
+
+    // Flat list for the Bluetooth block: labels and devices in one model
+    readonly property var _btEntries: {
+        if (!BluetoothService.enabled)
+            return [{ key: "off", kind: "note", text: "Turn on Bluetooth to see devices" }]
+
+        const out = [{ key: "h-paired", kind: "label", text: "Paired" }]
+        for (const d of BluetoothService.devices)
+            out.push({ key: d.address, kind: "device", device: d })
+        if (BluetoothService.devices.length === 0)
+            out.push({ key: "n-paired", kind: "note", text: "No paired devices" })
+
+        out.push({ key: "h-avail", kind: "label", text: "Available" })
+        for (const d of BluetoothService.discovered)
+            out.push({ key: d.address, kind: "device", device: d })
+        if (BluetoothService.discovered.length === 0)
+            out.push({ key: "n-avail", kind: "note",
+                       text: BluetoothService.scanning ? "Looking for devices…" : "No devices found" })
+        return out
+    }
+
+    // BlueZ icon name -> Nerd Font glyph
+    function _deviceGlyph(name) {
+        const n = name ?? ""
+        if (n.startsWith("audio-headset") || n.startsWith("audio-headphones"))
+            return String.fromCodePoint(0xF02CB)    // headphones
+        if (n.startsWith("audio-"))      return String.fromCodePoint(0xF04C3)    // speaker
+        if (n === "input-keyboard")      return String.fromCodePoint(0xF030C)
+        if (n === "input-mouse")         return String.fromCodePoint(0xF037D)
+        if (n === "input-gaming")        return String.fromCodePoint(0xF0297)
+        if (n === "phone")               return String.fromCodePoint(0xF011C)
+        if (n === "computer")            return String.fromCodePoint(0xF0322)
+        if (n === "video-display")       return String.fromCodePoint(0xF0379)
+        if (n === "printer")             return String.fromCodePoint(0xF042A)
+        return root._i.bluetooth
     }
 
     // Called when opening a page
@@ -404,6 +441,236 @@ Item {
         }
     }
 
+    // Small muted section title, with an optional "Scanning" hint on the right
+    component SectionLabel: Item {
+        id: lbl
+
+        property string text: ""
+        property bool busy: false
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+
+        Text {
+            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+            text: lbl.text
+            font.pixelSize: 11
+            font.letterSpacing: 0.8
+            font.capitalization: Font.AllUppercase
+            color: lbl.c["FG_MUTED"]
+        }
+
+        Row {
+            visible: lbl.busy
+            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            spacing: 6
+
+            Spinner {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 12; height: 12
+                thickness: 1.5
+                color: lbl.c["FG_MUTED"]
+                running: lbl.busy
+            }
+
+            Text {
+                text: "Scanning"
+                font.pixelSize: 12
+                color: lbl.c["FG_MUTED"]
+            }
+        }
+    }
+
+    // Ring spinner: a spinning arc whose length breathes, like the Windows 11 one
+    component Spinner: Item {
+        id: sp
+
+        property bool running: true
+        property color color: "white"
+        property real thickness: 2
+
+        implicitWidth: 16
+        implicitHeight: 16
+
+        Shape {
+            anchors.fill: parent
+            layer.enabled: true                 // antialiasing
+            layer.samples: 4
+
+            ShapePath {
+                strokeColor: sp.color
+                strokeWidth: sp.thickness
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+
+                PathAngleArc {
+                    id: arc
+                    centerX: sp.width / 2
+                    centerY: sp.height / 2
+                    radiusX: (sp.width - sp.thickness) / 2
+                    radiusY: (sp.height - sp.thickness) / 2
+                    startAngle: -90
+                    sweepAngle: 40
+                }
+            }
+        }
+
+        NumberAnimation {                       // the whole arc turns
+            target: arc; property: "startAngle"
+            from: -90; to: 270
+            duration: 1200
+            loops: Animation.Infinite
+            running: sp.running && sp.visible
+        }
+
+        SequentialAnimation {                   // the arc grows, then shrinks
+            loops: Animation.Infinite
+            running: sp.running && sp.visible
+            NumberAnimation { target: arc; property: "sweepAngle"; from: 40; to: 260; duration: 600; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: arc; property: "sweepAngle"; from: 260; to: 40; duration: 600; easing.type: Easing.InOutQuad }
+        }
+    }
+
+    // One Bluetooth device. Click -> activated(). Paired rows get a ⋯ that turns into a Forget pill.
+    component DeviceRow: Item {
+        id: row
+
+        property var device: null
+        property string glyph: ""
+
+        signal activated()
+        signal forgetRequested()
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property bool connected: device?.connected ?? false
+        readonly property bool paired: device?.paired ?? false
+        readonly property bool working: BluetoothService.workingOf(device)
+        property bool menuOpen: false
+
+        Rectangle {
+            anchors.fill: parent
+            color: row.connected ? row.c["BG_ACTIVE"]
+                 : hover.hovered ? Qt.alpha(row.c["BG_ACTIVE"], 0.5)
+                 : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
+
+        HoverHandler {
+            id: hover
+            onHoveredChanged: if (!hovered) row.menuOpen = false
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { row.menuOpen = false; row.activated() }
+        }
+
+        Rectangle {
+            id: badge
+            width: 32; height: 32; radius: 16
+            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+            color: row.connected ? row.c["SUCCESS"] : row.c["BG_SELECTED"]
+            Behavior on color { ColorAnimation { duration: 150 } }
+
+            Text {
+                anchors.centerIn: parent
+                text: row.glyph
+                font.family: row.iconFont
+                font.pixelSize: 16
+                color: row.connected ? row.c["BG_DEEP"] : row.c["FG_MUTED"]
+            }
+        }
+
+        Column {
+            anchors {
+                left: badge.right; leftMargin: 12
+                right: trailing.left; rightMargin: 8
+                verticalCenter: parent.verticalCenter
+            }
+            spacing: 0
+
+            Text {
+                width: parent.width
+                text: row.device ? (row.device.name || row.device.address) : ""
+                elide: Text.ElideRight
+                font.pixelSize: 14
+                color: row.c["FG"]
+            }
+            Text {
+                width: parent.width
+                text: BluetoothService.statusOf(row.device)
+                elide: Text.ElideRight
+                font.pixelSize: 12
+                color: row.connected ? row.c["SUCCESS"] : row.c["FG_MUTED"]
+            }
+        }
+
+        Row {
+            id: trailing
+            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            spacing: 8
+
+            Text {                                  // battery
+                visible: row.connected && (row.device?.batteryAvailable ?? false)
+                anchors.verticalCenter: parent.verticalCenter
+                text: visible ? Math.round(row.device.battery * 100) + "%" : ""
+                font.pixelSize: 12
+                color: row.c["FG_MUTED"]
+            }
+
+            Spinner {                               // working spinner
+                visible: row.working
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16; height: 16
+                thickness: 2
+                color: row.c["FG_MUTED"]
+                running: row.working
+            }
+
+            Item {                                  // ⋯ button
+                visible: row.paired && !row.working && !row.menuOpen
+                width: 28; height: 28
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(0xF01D8)     // nf-md-dots_horizontal
+                    font.family: row.iconFont
+                    font.pixelSize: 18
+                    color: row.c["FG_MUTED"]
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: row.menuOpen = true
+                }
+            }
+
+            Rectangle {                             // Forget pill
+                visible: row.menuOpen
+                width: forgetText.implicitWidth + 20
+                height: 26; radius: 13
+                anchors.verticalCenter: parent.verticalCenter
+                color: Qt.alpha(row.c["ANSI_RED"], 0.15)
+
+                Text {
+                    id: forgetText
+                    anchors.centerIn: parent
+                    text: "Forget"
+                    font.pixelSize: 12
+                    color: row.c["ANSI_RED"]
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { row.menuOpen = false; row.forgetRequested() }
+                }
+            }
+        }
+    }
+
     // ── Layout ───────────────────────────────────────
 
     RowLayout {
@@ -461,10 +728,81 @@ Item {
                 active: BluetoothService.enabled
                 expandable: true
                 onSwitched: BluetoothService.setEnabled(!BluetoothService.enabled)
-                details: Text {
-                    anchors.centerIn: parent
-                    text: "Bluetooth devices go here"
-                    color: root._c["FG_MUTED"]
+
+                // Scan only while this block is open (collapse on tab switch covers leave())
+                onExpandedChanged: BluetoothService.scanning = expanded
+
+                details: Item {
+                    anchors.fill: parent
+
+                    ListView {
+                        id: btList
+                        anchors.fill: parent
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        // Identity by key: new devices are inserted without resetting the list
+                        model: ScriptModel {
+                            values: root._btEntries
+                            objectProp: "key"
+                        }
+
+                        delegate: Item {
+                            id: entry
+                            required property var modelData
+
+                            width: btList.width
+                            height: modelData.kind === "device" ? 44
+                                  : modelData.kind === "label"  ? 32 : 36
+
+                            Loader {
+                                anchors.fill: parent
+                                sourceComponent: entry.modelData.kind === "device" ? deviceRow
+                                               : entry.modelData.kind === "label"  ? sectionLabel
+                                               : noteText
+                            }
+
+                            Component {
+                                id: deviceRow
+                                DeviceRow {
+                                    device: entry.modelData.device
+                                    glyph: root._deviceGlyph(device?.icon)
+                                    onActivated: BluetoothService.activate(device)
+                                    onForgetRequested: BluetoothService.forget(device)
+                                }
+                            }
+                            Component {
+                                id: sectionLabel
+                                SectionLabel {
+                                    text: entry.modelData.text
+                                    busy: entry.modelData.key === "h-avail" && BluetoothService.scanning
+                                }
+                            }
+                            Component {
+                                id: noteText
+                                Text {
+                                    leftPadding: 16
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: entry.modelData.text
+                                    font.pixelSize: 13
+                                    color: root._c["FG_MUTED"]
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {                     // scroll thumb
+                        readonly property real ratio: btList.visibleArea.heightRatio
+                        visible: ratio < 1
+                        x: parent.width - 7
+                        y: btList.visibleArea.yPosition * parent.height
+                        width: 4
+                        height: Math.max(24, ratio * parent.height)
+                        radius: 2
+                        color: Qt.alpha(root._c["FG"], 0.25)
+                        opacity: btList.moving ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
                 }
             }
 
