@@ -19,6 +19,10 @@ Rectangle {
     property int animationDuration: 220
     property real scrimOpacity: 0.5   // how dark the backdrop gets
     property real expandInset: grid.spacing
+    property real cornerRadius: 12
+    property real scrimRadius: 0      // corner radius of the backdrop
+    readonly property real collapsedHeight:
+        rowSpan * grid.blockHeight + (rowSpan - 1) * grid.spacing
 
     readonly property var grid: parent
 
@@ -60,14 +64,18 @@ Rectangle {
     y: expanded ? expandInset : row * (grid.blockHeight + grid.spacing)
     width: expanded ? grid.width - 2 * expandInset
                     : columnSpan * grid.blockWidth + (columnSpan - 1) * grid.spacing
-    height: expanded ? grid.height - 2 * expandInset
-                     : rowSpan * grid.blockHeight + (rowSpan - 1) * grid.spacing
+    height: expanded ? grid.height - 2 * expandInset : collapsedHeight
 
     z: expanded ? 101 : (_animating ? 100 : 0)
 
     clip: true
-    radius: 12
+    radius: cornerRadius
     color: ActiveTheme.colors["BG_FOCUSED"]
+
+    onExpandedChanged: {
+        if (expanded) grid.current = root
+        else if (grid.current === root) grid.current = null
+    }
 
     Behavior on x {
         enabled: root._animate
@@ -98,6 +106,7 @@ Rectangle {
         parent: root.grid          // lives in the grid, not inside the clipped block
         anchors.fill: parent
         z: 99                      // above other blocks (0), below the expanded one (100)
+        radius: root.scrimRadius
 
         color: "black"
         opacity: root.expanded ? root.scrimOpacity : 0

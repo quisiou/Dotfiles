@@ -1,8 +1,12 @@
 /* quickshell/shell/widgets/components/control/pages/SystemPage.qml */
 
 
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
 import ElysianShell.Themes
 import ElysianShell.Services
 import "../../../base"
@@ -10,14 +14,14 @@ import "../../../base"
 Item {
     id: root
 
-    // The page is as tall as its left column (like the Media page). To match the
-    // Dashboard instead, use 378 and give the two sliders Layout.fillHeight.
-    implicitHeight: leftColumn.implicitHeight
+    // The page is as tall as its left grid
+    implicitHeight: grid.implicitHeight
 
     signal sessionRequested()
     signal screenshotRequested()
 
     readonly property var _c: ActiveTheme.colors
+    readonly property real _leftWidth: (width - 14) * 0.565
 
     // Nerd Font (Material Design) glyphs, all in one place. If one shows as an
     // empty box, fix its code point here.
@@ -54,6 +58,27 @@ Item {
         return names.length + " connected"
     }
 
+    // ── Icons (SVG) ──────────────────────────────────
+
+    readonly property string _icons: Quickshell.shellDir + "/assets/icons/"
+
+    readonly property string _wifiIcon: {
+        if (NetworkService.connectionType === "ethernet") return _icons + "network-wired.svg"
+        if (!NetworkService.enabled)                      return _icons + "network-wireless-offline.svg"
+        const s = NetworkService.strength
+        if (s === 0)  return _icons + "network-wireless-acquiring.svg"
+        if (s >= 80)  return _icons + "network-wireless-80.svg"
+        if (s >= 60)  return _icons + "network-wireless-60.svg"
+        if (s >= 40)  return _icons + "network-wireless-40.svg"
+        return _icons + "network-wireless-20.svg"
+    }
+
+    readonly property string _btIcon: {
+        if (!BluetoothService.enabled)      return _icons + "bluetooth-disabled.svg"
+        if (BluetoothService.anyConnected)  return _icons + "bluetooth-paired.svg"
+        return _icons + "bluetooth-active.svg"
+    }
+
     // Called when opening a page
     function refresh() {
         NetworkService.active = true
@@ -62,179 +87,514 @@ Item {
     // Called after completely switching to another page (animation finished)
     function leave() {
         NetworkService.active = false
+        grid.current?.collapseImmediately()     // never leave a block open behind
     }
+
+    // Escape closes the open block first; otherwise it reaches the control center
+    Keys.onEscapePressed: event => {
+        event.accepted = grid.current !== null
+        grid.collapseCurrent()
+    }
+
+    // ── Local components ─────────────────────────────
+
+    // A GridBlock that collapses as a capsule and morphs into a normal block when expanded.
+    // `details` holds the expanded content, shown under the header.
+    component PillBlock: GridBlock {
+        id: pill
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        property alias details: detailsArea.data
+
+        cornerRadius: 16
+        expandInset: 0                      // cover the whole grid, not grid minus spacing
+        scrimRadius: cornerRadius
+
+        radius: expanded ? cornerRadius : collapsedHeight / 2
+        Behavior on radius {
+            enabled: pill._animate
+            NumberAnimation { duration: pill.animationDuration; easing.type: Easing.OutCubic }
+        }
+
+        border.width: 1
+        border.color: Qt.tint(c["BG_FOCUSED"], Qt.alpha(c["FG"], 0.07))
+
+        color: (!expanded && hover.hovered) ? c["BG_ACTIVE"] : c["BG_FOCUSED"]
+        Behavior on color { ColorAnimation { duration: 120 } }
+
+        HoverHandler { id: hover }
+
+        // Clicks in the expanded body must not fall through to the scrim
+        MouseArea {
+            anchors.fill: detailsArea
+            enabled: pill.expanded
+        }
+
+        Item {
+            id: detailsArea
+            anchors { fill: parent; topMargin: pill.collapsedHeight }
+            opacity: pill.expanded ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: pill.animationDuration / 2 } }
+        }
+    }
+
+    // Classic pill switch (Android/Ubuntu style)
+    component ToggleSwitch: Item {
+        id: sw
+
+        property bool checked: false
+        signal toggled()
+
+        readonly property var c: ActiveTheme.colors
+
+        implicitWidth: 46
+        implicitHeight: 26
+        width: implicitWidth
+        height: implicitHeight
+
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: sw.checked ? sw.c["SUCCESS"] : sw.c["BG_SELECTED"]
+            Behavior on color { ColorAnimation { duration: 150 } }
+        }
+
+        Rectangle {
+            width: sw.height - 6
+            height: width
+            radius: width / 2
+            y: 3
+            x: sw.checked ? sw.width - width - 3 : 3
+            color: sw.checked ? sw.c["BG_DEEP"] : sw.c["FG_MUTED"]
+
+            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 150 } }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sw.toggled()
+        }
+    }
+
+    // Pill with a round knob. Knob -> switched(). Body -> expand (or switched(), if not expandable).
+    // While expanded, the knob gives way to a switch at the top right.
+    component QuickTile: PillBlock {
+        id: tile
+
+        rowSpan: 4
+
+        property string icon: ""
+        property string iconSource: ""      // optional SVG, replaces the glyph
+        property string title: ""
+        property string subtitle: ""
+        property bool active: false
+        property bool expandable: false
+
+        // Expanded tiles show a switch instead of the knob
+        readonly property bool _compact: expandable && expanded
+
+        signal switched()
+
+        Item {                              // header: keeps its size while the block grows
+            id: tileHeader
+            width: tile.width
+            height: tile.collapsedHeight
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: tile.expandable ? tile.toggle() : tile.switched()
+            }
+
+            Rectangle {
+                id: knob
+                width: tileHeader.height - 8
+                height: width
+                radius: width / 2
+                anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
+                color: tile.active ? tile.c["SUCCESS"] : tile.c["BG_SELECTED"]
+                scale: knobArea.pressed ? 0.9 : 1.0
+
+                opacity: tile._compact ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: tile.animationDuration / 2 } }
+                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on scale { NumberAnimation { duration: 90 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    visible: tile.iconSource === ""
+                    text: tile.icon
+                    font.family: tile.iconFont
+                    font.pixelSize: Math.round(knob.width * 0.45)
+                    color: tile.active ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
+
+                Image {
+                    anchors.centerIn: parent
+                    visible: tile.iconSource !== ""
+                    source: tile.iconSource
+                    sourceSize { width: 48; height: 48 }
+                    width: Math.round(knob.width * 0.65)
+                    height: width
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    asynchronous: true
+
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        brightness: 1.0
+                        colorization: 1.0
+                        colorizationColor: tile.active ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
+                        Behavior on colorizationColor { ColorAnimation { duration: 150 } }
+                    }
+                }
+
+                MouseArea {
+                    id: knobArea
+                    anchors.fill: parent
+                    enabled: !tile._compact
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: tile.switched()
+                }
+            }
+
+            Column {
+                anchors {
+                    left: parent.left
+                    leftMargin: tile._compact ? 16 : knob.width + 14
+                    right: tile._compact ? headerSwitch.left
+                                         : (chevron.visible ? chevron.left : parent.right)
+                    rightMargin: 10
+                    verticalCenter: parent.verticalCenter
+                }
+                spacing: 0
+
+                Behavior on anchors.leftMargin {
+                    NumberAnimation { duration: tile.animationDuration; easing.type: Easing.OutCubic }
+                }
+
+                Text {
+                    width: parent.width
+                    text: tile.title
+                    elide: Text.ElideRight
+                    font.pixelSize: 14
+                    font.bold: true
+                    color: tile.c["FG"]
+                }
+                Text {
+                    width: parent.width
+                    text: tile.subtitle
+                    visible: text !== ""
+                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    color: tile.c["FG_MUTED"]
+                }
+            }
+
+            Text {
+                id: chevron
+                visible: tile.expandable && !tile._compact
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                text: String.fromCodePoint(0xF0142)     // nf-md-chevron_right
+                font.family: tile.iconFont
+                font.pixelSize: 16
+                color: tile.c["FG_MUTED"]
+            }
+
+            ToggleSwitch {
+                id: headerSwitch
+                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                checked: tile.active
+                onToggled: tile.switched()
+
+                opacity: tile._compact ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: tile.animationDuration / 2 } }
+            }
+        }
+    }
+
+    // Pill slider. The fill always covers at least the icon circle.
+    // Icon -> iconClicked(), drag anywhere -> moved(v), chevron -> expand.
+    component QuickSlider: PillBlock {
+        id: slider
+
+        columnSpan: 2
+        rowSpan: 3
+
+        property string icon: ""
+        property real value: 0              // 0..1
+        property bool dimmed: false         // e.g. muted
+        property bool expandable: false
+
+        signal moved(real value)
+        signal iconClicked()
+
+        Item {
+            id: sliderHeader
+            width: slider.width
+            height: slider.collapsedHeight
+
+            readonly property real span: Math.max(1, width - height)
+
+            function setFromX(x) {
+                slider.moved(Math.max(0, Math.min(1, (x - height / 2) / span)))
+            }
+
+            Rectangle {
+                height: parent.height
+                width: parent.height + Math.max(0, Math.min(1, slider.value)) * sliderHeader.span
+                radius: height / 2
+                color: slider.dimmed ? Qt.alpha(slider.c["SUCCESS"], 0.35) : slider.c["SUCCESS"]
+                Behavior on color { ColorAnimation { duration: 150 } }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => sliderHeader.setFromX(mouse.x)
+                onPositionChanged: mouse => { if (pressed) sliderHeader.setFromX(mouse.x) }
+            }
+
+            Item {                          // icon, above the drag area
+                width: sliderHeader.height
+                height: sliderHeader.height
+
+                Text {
+                    anchors.centerIn: parent
+                    text: slider.icon
+                    font.family: slider.iconFont
+                    font.pixelSize: Math.round(sliderHeader.height * 0.4)
+                    color: slider.c["BG_DEEP"]
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: slider.iconClicked()
+                }
+            }
+
+            Item {                          // chevron button
+                visible: slider.expandable
+                width: sliderHeader.height
+                height: sliderHeader.height
+                anchors.right: parent.right
+
+                Text {
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(0xF0142)
+                    font.family: slider.iconFont
+                    font.pixelSize: 16
+                    color: slider.c["FG_MUTED"]
+                    rotation: slider.expanded ? 90 : 0
+                    Behavior on rotation { NumberAnimation { duration: slider.animationDuration; easing.type: Easing.OutCubic } }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: slider.toggle()
+                }
+            }
+        }
+    }
+
+    // ── Layout ───────────────────────────────────────
 
     RowLayout {
         anchors.fill: parent
         spacing: 14
 
-        // ── Left: toggles + sliders ──────────────────
-        ColumnLayout {
-            id: leftColumn
+        // ── Left: toggles + sliders, as one Grid ─────
+        Grid {
+            id: grid
 
-            // Nested layouts default to fillWidth/fillHeight = true, so say what we mean
             Layout.fillWidth: false
-            Layout.fillHeight: true
-            Layout.preferredWidth: (root.width - 14) * 0.565
-            Layout.maximumWidth: (root.width - 14) * 0.565
+            Layout.fillHeight: false
+            Layout.preferredWidth: root._leftWidth
+            Layout.maximumWidth: root._leftWidth
             Layout.alignment: Qt.AlignTop
+
+            implicitWidth: root._leftWidth      // avoids a loop through blockWidth
+            columns: 2
+            rows: 18                            // 3 tile rows x 4 + 2 sliders x 3
             spacing: 10
+            blockWidth: (width - spacing) / columns
+            blockHeight: 6
 
-            GridLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: false
-                columns: 2
-                columnSpacing: 10
-                rowSpacing: 10
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
-                    title: "Wi-Fi"
-                    subtitle: root._wifiSubtitle
-                    active: NetworkService.enabled
-                    expandable: true
-                    onToggled: NetworkService.setEnabled(!NetworkService.enabled)
-                    onExpandRequested: console.log("TODO: expand Wi-Fi")
-                }
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: root._i.focus
-                    title: "Focus"
-                    subtitle: active ? "On" : "Off"
-                    active: NotificationService.dnd
-                    onToggled: NotificationService.dnd = !NotificationService.dnd
-                }
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: BluetoothService.enabled ? root._i.bluetooth : root._i.bluetoothOff
-                    title: "Bluetooth"
-                    subtitle: root._btSubtitle
-                    active: BluetoothService.enabled
-                    expandable: true
-                    onToggled: BluetoothService.setEnabled(!BluetoothService.enabled)
-                    onExpandRequested: console.log("TODO: expand Bluetooth")
-                }
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: root._i.night
-                    title: "Night light"
-                    subtitle: active ? NightLightService.temperature + " K" : "Off"
-                    active: NightLightService.enabled
-                    onToggled: NightLightService.setEnabled(!NightLightService.enabled)
-                }
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: root._i.airplane
-                    title: "Airplane mode"
-                    subtitle: active ? "On" : "Off"
-                    active: AirplaneService.enabled
-                    onToggled: AirplaneService.setEnabled(!AirplaneService.enabled)
-                }
-
-                QuickTile {
-                    Layout.fillWidth: true
-                    icon: root._i.power
-                    title: "Power mode"
-                    subtitle: PowerProfileService.label
-                    active: !PowerProfileService.balanced
-                    expandable: true
-                    onToggled: PowerProfileService.cycle()
-                    onExpandRequested: console.log("TODO: expand power mode")
+            QuickTile {
+                column: 0; row: 0
+                icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
+                iconSource: root._wifiIcon
+                title: "Wi-Fi"
+                subtitle: root._wifiSubtitle
+                active: NetworkService.enabled
+                expandable: true
+                onSwitched: NetworkService.setEnabled(!NetworkService.enabled)
+                details: Text {
+                    anchors.centerIn: parent
+                    text: "Wi-Fi networks go here"
+                    color: root._c["FG_MUTED"]
                 }
             }
 
+            QuickTile {
+                column: 1; row: 0
+                icon: root._i.focus
+                title: "Focus"
+                subtitle: active ? "On" : "Off"
+                active: NotificationService.dnd
+                onSwitched: NotificationService.dnd = !NotificationService.dnd
+            }
+
+            QuickTile {
+                column: 0; row: 4
+                icon: BluetoothService.enabled ? root._i.bluetooth : root._i.bluetoothOff
+                iconSource: root._btIcon
+                title: "Bluetooth"
+                subtitle: root._btSubtitle
+                active: BluetoothService.enabled
+                expandable: true
+                onSwitched: BluetoothService.setEnabled(!BluetoothService.enabled)
+                details: Text {
+                    anchors.centerIn: parent
+                    text: "Bluetooth devices go here"
+                    color: root._c["FG_MUTED"]
+                }
+            }
+
+            QuickTile {
+                column: 1; row: 4
+                icon: root._i.night
+                title: "Night light"
+                subtitle: active ? NightLightService.temperature + " K" : "Off"
+                active: NightLightService.enabled
+                onSwitched: NightLightService.setEnabled(!NightLightService.enabled)
+            }
+
+            QuickTile {
+                column: 0; row: 8
+                icon: root._i.airplane
+                iconSource: root._icons + (active ? "airplane-mode-active.svg" : "airplane-mode-disabled.svg")
+                title: "Airplane mode"
+                subtitle: active ? "On" : "Off"
+                active: AirplaneService.enabled
+                onSwitched: AirplaneService.setEnabled(!AirplaneService.enabled)
+            }
+
+            QuickTile {
+                column: 1; row: 8
+                icon: root._i.power
+                title: "Power mode"
+                subtitle: PowerProfileService.label
+                active: !PowerProfileService.balanced
+                onSwitched: PowerProfileService.cycle()
+            }
+
             QuickSlider {
-                Layout.fillWidth: true
-                Layout.topMargin: 4
+                column: 0; row: 12
                 icon: root._i.brightness
                 value: BrightnessService.value
                 onMoved: v => BrightnessService.setValue(Math.max(0.02, v))   // never go fully black
             }
 
             QuickSlider {
-                Layout.fillWidth: true
+                column: 0; row: 15
                 icon: VolumeService.muted ? root._i.volumeOff : root._i.volume
                 value: VolumeService.volume
                 dimmed: VolumeService.muted
-                expandable: true
                 onMoved: v => VolumeService.setVolume(v)
                 onIconClicked: VolumeService.toggleMute()
-                onExpandRequested: console.log("TODO: expand sound")
             }
         }
 
-        // ── Right: header buttons + network ──────────
-        ColumnLayout {
+        // ── Right: header buttons + network, dimmed while a block is open ──
+        Item {
+            id: rightArea
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
 
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: false
-                Layout.preferredHeight: 40
+            ColumnLayout {
+                anchors.fill: parent
                 spacing: 10
 
-                // Battery chip (status only)
-                Rectangle {
-                    visible: BatteryService.hasBattery
+                opacity: grid.current ? 1 - grid.current.scrimOpacity : 1
+                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    radius: height / 2
-                    color: root._c["BG_FOCUSED"]
-                    border.width: 1
-                    border.color: Qt.alpha(root._c["FG"], 0.07)
+                    Layout.fillHeight: false
+                    Layout.preferredHeight: 40
+                    spacing: 10
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        spacing: 10
+                    // Battery chip (status only)
+                    Rectangle {
+                        visible: BatteryService.hasBattery
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: height / 2
+                        color: root._c["BG_FOCUSED"]
+                        border.width: 1
+                        border.color: Qt.alpha(root._c["FG"], 0.07)
 
-                        BatteryIcon {
-                            percent: BatteryService.chargePercent
-                            charging: BatteryService.charging
-                        }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 16
+                            anchors.rightMargin: 16
+                            spacing: 10
 
-                        Text {
-                            text: BatteryService.shortState
-                            font.pixelSize: 13
-                            color: root._c["FG_MUTED"]
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: BatteryService.chargePercent + "%"
-                            font.pixelSize: 14
-                            font.bold: true
-                            color: root._c["FG"]
+                            BatteryIcon {
+                                percent: BatteryService.chargePercent
+                                charging: BatteryService.charging
+                            }
+
+                            Text {
+                                text: BatteryService.shortState
+                                font.pixelSize: 13
+                                color: root._c["FG_MUTED"]
+                            }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                text: BatteryService.chargePercent + "%"
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: root._c["FG"]
+                            }
                         }
                     }
-                }
-                Item { visible: !BatteryService.hasBattery; Layout.fillWidth: true }
+                    Item { visible: !BatteryService.hasBattery; Layout.fillWidth: true }
 
-                CircleButton {
-                    Layout.preferredWidth: 40
-                    Layout.preferredHeight: 40
-                    icon: root._i.camera
-                    onClicked: root.screenshotRequested()
+                    CircleButton {
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
+                        icon: root._i.camera
+                        onClicked: root.screenshotRequested()
+                    }
+                    CircleButton {
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
+                        icon: root._i.session
+                        iconColor: root._c["ANSI_RED"]
+                        onClicked: root.sessionRequested()
+                    }
                 }
-                CircleButton {
-                    Layout.preferredWidth: 40
-                    Layout.preferredHeight: 40
-                    icon: root._i.session
-                    iconColor: root._c["ANSI_RED"]
-                    onClicked: root.sessionRequested()
+
+                NetworkCard {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                 }
             }
 
-            NetworkCard {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+            // Clicking the dimmed right side closes the open block
+            MouseArea {
+                anchors.fill: parent
+                enabled: grid.current !== null
+                onClicked: grid.collapseCurrent()
             }
         }
     }

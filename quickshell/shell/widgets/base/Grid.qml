@@ -16,11 +16,22 @@ Item {
     property real blockHeight: 40
     property real spacing: 12
 
+    property var current: null
+
     // Draw the empty cells, useful to verify the geometry
     property bool showCells: false
 
     implicitWidth: columns * blockWidth + (columns - 1) * spacing
     implicitHeight: rows * blockHeight + (rows - 1) * spacing
+
+    function toggleExclusive(block) {
+        if (current && current !== block) current.collapse()
+        block.toggle()
+    }
+
+    function collapseCurrent() {
+        if (current) current.collapse()
+    }
 
     Repeater {
         model: root.showCells ? root.columns * root.rows : 0
