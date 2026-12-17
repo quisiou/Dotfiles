@@ -12,19 +12,6 @@ Singleton {
     id: root
 
     readonly property var device: UPower.displayDevice
-    readonly property real percentage: device.percentage
-    readonly property string statusText: {
-        switch (device.state) {
-            case UPowerDeviceState.Charging:            return "Charging"
-            case UPowerDeviceState.Discharging:         return "Discharging"
-            case UPowerDeviceState.Empty:               return "Empty"
-            case UPowerDeviceState.FullyCharged:        return "Fully charged"
-            case UPowerDeviceState.PendingCharge:       return "Not drawing power"
-            case UPowerDeviceState.PendingDischarge:    return "Pending discharge"
-            default:                                    return "Unknown"
-        }
-    }
-
     readonly property var battery: {
         const list = UPower.devices.values
         for (let i = 0; i < list.length; i++)
@@ -35,7 +22,7 @@ Singleton {
 
     // ── Live ─────────────────────────────────────────
     readonly property int chargePercent: Math.round(device.percentage * 100)
-
+    readonly property bool charging: device.state === UPowerDeviceState.Charging
     readonly property string shortState: {
         switch (device.state) {
             case UPowerDeviceState.Charging:         return "Charging"

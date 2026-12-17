@@ -5,13 +5,11 @@ import QtQuick
 import Quickshell
 import ElysianShell.Services
 import ElysianShell.Themes
+import "../../../base"
 
 Row {
     id: root
     spacing: 6
-
-    property real _batteryPercentage: BatteryService.percentage
-    property string _batteryStatus: BatteryService.statusText
 
     Image {
         id: volumeIcon
@@ -52,56 +50,12 @@ Row {
         asynchronous: true
     }
 
-    Row {
-        spacing: 1
+    BatteryIcon {
         anchors.verticalCenter: parent.verticalCenter
-
-        Rectangle {
-            id: batteryBody
-            implicitWidth: 25
-            implicitHeight: 15
-            anchors.verticalCenter: parent.verticalCenter
-            radius: 5
-            color: "transparent"
-            border {
-                width: 1.5
-                color: ActiveTheme.colors["FG"]
-            }
-            clip: true
-
-            Rectangle {
-                id: batteryFill
-                anchors {
-                    left: parent.left
-                    top: parent.top
-                    bottom: parent.bottom
-                    margins: 2.5
-                }
-                width: (parent.width - anchors.margins * 2) * root._batteryPercentage
-                radius: 3
-                color: ActiveTheme.colors["ACCENT_LOW"]
-
-                Behavior on width {
-                    NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-                }
-            }
-
-            Text {
-                anchors.centerIn: parent
-                z: 1
-                text: Math.round(root._batteryPercentage * 100)
-                font.pixelSize: 8
-                font.bold: true
-                color: ActiveTheme.colors["BG"]
-            }
-        }
-
-        Rectangle {
-            implicitWidth: 1.5
-            implicitHeight: 6
-            anchors.verticalCenter: parent.verticalCenter
-            radius: height / 2
-            color: ActiveTheme.colors["FG"]
-        }
+        percent: BatteryService.chargePercent
+        charging: BatteryService.charging
+        showPercent: true
+        normalColor: ActiveTheme.colors["ACCENT_LOW"]
+        borderColor: ActiveTheme.colors["FG"]
     }
 }

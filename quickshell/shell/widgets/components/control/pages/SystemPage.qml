@@ -3,7 +3,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.UPower
 import ElysianShell.Themes
 import ElysianShell.Services
 import "../../../base"
@@ -14,8 +13,6 @@ Item {
     // The page is as tall as its left column (like the Media page). To match the
     // Dashboard instead, use 378 and give the two sliders Layout.fillHeight.
     implicitHeight: leftColumn.implicitHeight
-
-    property bool active: false
 
     signal sessionRequested()
     signal screenshotRequested()
@@ -57,36 +54,13 @@ Item {
         return names.length + " connected"
     }
 
-    readonly property string _powerSubtitle: {
-        switch (PowerProfiles.profile) {
-            case PowerProfile.PowerSaver:   return "Power saver"
-            case PowerProfile.Performance:  return "Performance"
-            default:                        return "Balanced"
-        }
-    }
-
-    function _nextProfile() {
-        switch (PowerProfiles.profile) {
-            case PowerProfile.PowerSaver:
-                return PowerProfile.Balanced
-            case PowerProfile.Balanced:
-                return PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance
-                                                           : PowerProfile.PowerSaver
-            default:
-                return PowerProfile.PowerSaver
-        }
-    }
-
     // Called when opening a page
     function refresh() {
-        active = true
-        AirplaneService.refresh()
-        NetworkService.active = true       // sample traffic only while visible
+        NetworkService.active = true
     }
 
     // Called after completely switching to another page (animation finished)
     function leave() {
-        active = false
         NetworkService.active = false
     }
 
@@ -124,14 +98,13 @@ Item {
                     onExpandRequested: console.log("TODO: expand Wi-Fi")
                 }
 
-                // Assumes showNotifications is your "do not disturb" switch
                 QuickTile {
                     Layout.fillWidth: true
                     icon: root._i.focus
                     title: "Focus"
                     subtitle: active ? "On" : "Off"
-                    active: !NotificationService.showNotifications
-                    onToggled: NotificationService.showNotifications = !NotificationService.showNotifications
+                    active: NotificationService.dnd
+                    onToggled: NotificationService.dnd = !NotificationService.dnd
                 }
 
                 QuickTile {
@@ -167,10 +140,10 @@ Item {
                     Layout.fillWidth: true
                     icon: root._i.power
                     title: "Power mode"
-                    subtitle: root._powerSubtitle
-                    active: PowerProfiles.profile !== PowerProfile.Balanced
+                    subtitle: PowerProfileService.label
+                    active: !PowerProfileService.balanced
                     expandable: true
-                    onToggled: PowerProfiles.profile = root._nextProfile()
+                    onToggled: PowerProfileService.cycle()
                     onExpandRequested: console.log("TODO: expand power mode")
                 }
             }
@@ -223,34 +196,9 @@ Item {
                         anchors.rightMargin: 16
                         spacing: 10
 
-                        // Little battery icon
-                        Item {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 13
-
-                            Rectangle {
-                                width: 25; height: parent.height
-                                radius: 3
-                                color: "transparent"
-                                border.width: 1
-                                border.color: root._c["FG_MUTED"]
-
-                                Rectangle {
-                                    x: 2; y: 2
-                                    height: parent.height - 4
-                                    width: Math.max(0, (parent.width - 4) * BatteryService.chargePercent / 100)
-                                    radius: 1.5
-                                    color: BatteryService.chargePercent <= 20 ? root._c["ERROR_HIGH"]
-                                         : BatteryService.shortState === "Charging" ? root._c["SUCCESS"]
-                                         : root._c["FG"]
-                                }
-                            }
-                            Rectangle {      // battery nub
-                                x: 26
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 2; height: 5; radius: 1
-                                color: root._c["FG_MUTED"]
-                            }
+                        BatteryIcon {
+                            percent: BatteryService.chargePercent
+                            charging: BatteryService.charging
                         }
 
                         Text {

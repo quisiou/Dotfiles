@@ -1,6 +1,7 @@
 # quickshell/shell/widgets/base/qmldir
 
 
+BatteryIcon 1.0 BatteryIcon.qml
 Calendar 1.0 Calendar.qml
 CircleButton 1.0 CircleButton.qml
 ClipboardLog 1.0 ClipboardLog.qml

@@ -14,7 +14,7 @@ Singleton {
 
     property list<var> notifications:   []
     property int _seq:                  0
-    property bool showNotifications:    true
+    property bool dnd: false
     property list<string> _ignoredApps: []
     property list<var> history:         []
     property var _live: ({})          // logTime -> Notification
@@ -198,8 +198,8 @@ Singleton {
                 _notif:  notif
             });
 
-            // Show only if showNotifications is true and is not on IgnoreList
-            if (root.showNotifications && !root._ignoredApps.includes(notif.appName)) {
+            // Show only if not in do-not-disturb and the app is not on the ignore list
+            if (!root.dnd && !root._ignoredApps.includes(notif.appName)) {
                 root.notifications = [entry, ...root.notifications];
             }
 

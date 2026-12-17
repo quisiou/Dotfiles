@@ -10,25 +10,9 @@ ShellRoot {
     id: root
 
     // ── Typed proxies for loaded menu items ─────────────────────────────
-    readonly property Widgets.SystemMenu    systemMenu:     systemMenuLoader.item       as Widgets.SystemMenu
     readonly property Widgets.TrayMenu      trayMenu:       trayMenuLoader.item         as Widgets.TrayMenu
     readonly property Widgets.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Widgets.QuickAppsMenu
     readonly property Widgets.ControlMenu   controlMenu:    controlMenuLoader.item      as Widgets.ControlMenu
-
-    Loader {
-        id: systemMenuLoader
-        active: false
-        source: "widgets/SystemMenu.qml"
-        visible: false
-
-        onItemChanged: {
-            let menu = item as Widgets.SystemMenu
-            if (menu) {
-                menu.menuClosed.connect(() => systemMenuLoader.active = false)
-                menu.lockRequested.connect(() => root.controlMenu.lockSession())
-            }
-        }
-    }
 
     Loader {
         id: trayMenuLoader
@@ -68,28 +52,10 @@ ShellRoot {
     function closeOtherMenus(exceptLoader) {
         if (exceptLoader !== controlMenuLoader)
             root.controlMenu.reset()
-        if (exceptLoader !== systemMenuLoader && root.systemMenu?.visible)
-            root.systemMenu.closeMenu()
         if (exceptLoader !== trayMenuLoader && root.trayMenu?.visible)
             root.trayMenu.closeMenu()
         if (exceptLoader !== quickAppsMenuLoader && root.quickAppsMenu?.visible)
             root.quickAppsMenu.closeMenu()
-    }
-
-    IpcHandler {
-        target: "toggleSystemMenu"
-        function handle(): void {
-            if (!systemMenuLoader.active)
-                systemMenuLoader.active = true
-            if (!root.systemMenu) return
-            if (!root.systemMenu.visible) {
-                root.closeOtherMenus(systemMenuLoader)
-                root.systemMenu.openMenu()
-            }
-            else {
-                root.systemMenu.closeMenu()
-            }
-        }
     }
 
     IpcHandler {

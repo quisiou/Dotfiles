@@ -246,11 +246,6 @@ BIND(
     { release = true, description = "[Shell] Toggle app launcher" }
 )
 BIND(
-    Config.mainMod .. " + C",
-    hl.dsp.exec_cmd("qs -c shell ipc call toggleSystemMenu handle"),
-    { description = "[Shell] Toggle system menu" }
-)
-BIND(
     "ALT + TAB",
     hl.dsp.exec_cmd("qs -c shell ipc call toggleTrayMenu handle"),
     { description = "[Shell] Toggle tray menu" }
