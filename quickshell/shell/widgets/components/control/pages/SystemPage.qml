@@ -137,24 +137,41 @@ Item {
         return root._i.bluetooth
     }
 
-    // Output kind (from VolumeService.kindOf) -> Nerd Font glyph
+    // Audio device kind (from VolumeService.kindOf) -> Nerd Font glyph
     function _audioGlyph(kind) {
         switch (kind) {
         case "bluetooth":
         case "headphones": return String.fromCodePoint(0xF02CB)    // headphones
         case "hdmi":       return String.fromCodePoint(0xF0379)    // monitor
         case "usb":        return String.fromCodePoint(0xF0553)    // usb
+        case "webcam":     return String.fromCodePoint(0xF0567)    // webcam
+        case "mic":        return String.fromCodePoint(0xF036C)    // microphone
+        case "mic-off":    return String.fromCodePoint(0xF036D)    // microphone off
+        case "app":        return String.fromCodePoint(0xF0387)    // music note
         default:           return String.fromCodePoint(0xF04C3)    // speaker
         }
     }
 
-    // Flat list for the sound block. Only Output for now; Input can be another section.
+    // Flat list for the sound block: Output, then Input
     readonly property var _audioEntries: {
         const out = [{ key: "h-out", kind: "label", text: "Output" }]
         for (const n of VolumeService.outputs)
             out.push({ key: "o-" + n.id, kind: "device", node: n })
         if (VolumeService.outputs.length === 0)
             out.push({ key: "n-out", kind: "note", text: "No output devices" })
+
+        out.push({ key: "h-in", kind: "label", text: "Input" })
+        for (const n of VolumeService.inputs)
+            out.push({ key: "i-" + n.id, kind: "device", node: n })
+        if (VolumeService.inputs.length === 0)
+            out.push({ key: "n-in", kind: "note", text: "No input devices" })
+
+        out.push({ key: "h-apps", kind: "label", text: "Apps" })
+        for (const n of VolumeService.apps)
+            out.push({ key: "a-" + n.id, kind: "app", node: n })
+        if (VolumeService.apps.length === 0)
+            out.push({ key: "n-apps", kind: "note", text: "Nothing is playing" })
+
         return out
     }
 
@@ -617,9 +634,17 @@ Item {
         property string trailingText: ""        // e.g. battery
         property bool lock: false
         property bool forgettable: false
+        property bool iconTinted: true          // false for colored app icons
+        property real slider: -1                // 0..1 shows a mini slider, < 0 hides it
+        property bool sliderDimmed: false
+        property bool statusAlert: false        // status line in red (e.g. Muted)
+        property string actionGlyph: ""         // non-empty shows a round action button
+        property bool actionAlert: false        // action button in red
 
         signal activated()
         signal forgetRequested()
+        signal sliderMoved(real value)
+        signal actionClicked()
 
         readonly property var c: ActiveTheme.colors
         readonly property string iconFont: "JetBrainsMono Nerd Font"
@@ -673,12 +698,13 @@ Item {
                 visible: row.iconSource !== ""
                 source: row.iconSource
                 sourceSize { width: 48; height: 48 }
-                width: 20; height: 20
+                width: row.iconTinted ? 20 : 22
+                height: width
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 asynchronous: true
 
-                layer.enabled: true
+                layer.enabled: row.iconTinted
                 layer.effect: MultiEffect {
                     brightness: 1.0
                     colorization: 1.0
@@ -705,10 +731,12 @@ Item {
             }
             Text {
                 width: parent.width
+                visible: text !== ""
                 text: row.status
                 elide: Text.ElideRight
                 font.pixelSize: 12
-                color: row.highlighted ? row.c["SUCCESS"] : row.c["FG_MUTED"]
+                color: row.statusAlert ? row.c["ANSI_RED"]
+                     : row.highlighted ? row.c["SUCCESS"] : row.c["FG_MUTED"]
             }
         }
 
@@ -716,6 +744,31 @@ Item {
             id: trailing
             anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
             spacing: 8
+
+            Item {                              // mini slider
+                visible: row.slider >= 0
+                width: 120; height: 20
+                anchors.verticalCenter: parent.verticalCenter
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width; height: 6; radius: 3
+                    color: row.c["BG_SELECTED"]
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, Math.min(1, row.slider)) * parent.width
+                    height: 6; radius: 3
+                    color: row.sliderDimmed ? Qt.alpha(row.c["SUCCESS"], 0.35) : row.c["SUCCESS"]
+                    Behavior on color { ColorAnimation { duration: 150 } }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: mouse => row.sliderMoved(Math.max(0, Math.min(1, mouse.x / width)))
+                    onPositionChanged: mouse => { if (pressed) row.sliderMoved(Math.max(0, Math.min(1, mouse.x / width))) }
+                }
+            }
 
             Text {
                 visible: row.trailingText !== ""
@@ -780,6 +833,27 @@ Item {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: { row.menuOpen = false; row.forgetRequested() }
+                }
+            }
+
+            Rectangle {                         // action button
+                visible: row.actionGlyph !== ""
+                width: 28; height: 28; radius: 14
+                anchors.verticalCenter: parent.verticalCenter
+                color: row.actionAlert ? Qt.alpha(row.c["ANSI_RED"], 0.18) : row.c["BG_SELECTED"]
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: row.actionGlyph
+                    font.family: row.iconFont
+                    font.pixelSize: 16
+                    color: row.actionAlert ? row.c["ANSI_RED"] : row.c["FG_MUTED"]
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: row.actionClicked()
                 }
             }
         }
@@ -1191,12 +1265,13 @@ Item {
                             required property var modelData
 
                             width: audioList.width
-                            height: modelData.kind === "device" ? 44
-                                  : modelData.kind === "label"  ? 32 : 36
+                            height: (modelData.kind === "device" || modelData.kind === "app") ? 44
+                                  : modelData.kind === "label" ? 32 : 36
 
                             Loader {
                                 anchors.fill: parent
                                 sourceComponent: aEntry.modelData.kind === "device" ? audioRow
+                                               : aEntry.modelData.kind === "app"    ? appRow
                                                : aEntry.modelData.kind === "label"  ? audioLabel
                                                : audioNote
                             }
@@ -1205,13 +1280,39 @@ Item {
                                 id: audioRow
                                 ListRow {
                                     readonly property var nd: aEntry.modelData.node
-                                    glyph: root._audioGlyph(VolumeService.kindOf(nd))
+                                    readonly property bool isMic: !!nd && !nd.isSink
+                                    readonly property bool isDef: VolumeService.isDefault(nd)
+                                    readonly property bool micMuted: isMic && VolumeService.nodeMuted(nd)
+
+                                    glyph: root._audioGlyph(micMuted ? "mic-off" : VolumeService.kindOf(nd))
                                     title: VolumeService.labelOf(nd)
-                                    status: VolumeService.isDefault(nd)
-                                            ? "In use · " + VolumeService.subtitleOf(nd)
-                                            : VolumeService.subtitleOf(nd)
-                                    highlighted: VolumeService.isDefault(nd)
+                                    status: micMuted ? "Muted"
+                                          : isDef ? "In use · " + VolumeService.subtitleOf(nd)
+                                          : VolumeService.subtitleOf(nd)
+                                    statusAlert: micMuted
+                                    highlighted: isDef
+
+                                    // Mute button: only on the microphone in use
+                                    actionGlyph: (isMic && isDef) ? root._audioGlyph(micMuted ? "mic-off" : "mic") : ""
+                                    actionAlert: micMuted
+                                    onActionClicked: VolumeService.toggleNodeMute(nd)
+
                                     onActivated: VolumeService.setDefault(nd)
+                                }
+                            }
+                            Component {
+                                id: appRow
+                                ListRow {
+                                    readonly property var nd: aEntry.modelData.node
+                                    glyph: root._audioGlyph("app")
+                                    iconSource: VolumeService.appIconOf(nd)
+                                    iconTinted: false
+                                    title: VolumeService.appLabelOf(nd)
+                                    status: VolumeService.nodeMuted(nd) ? "Muted" : ""
+                                    slider: VolumeService.nodeVolume(nd)
+                                    sliderDimmed: VolumeService.nodeMuted(nd)
+                                    onSliderMoved: v => VolumeService.setNodeVolume(nd, v)
+                                    onActivated: VolumeService.toggleNodeMute(nd)
                                 }
                             }
                             Component {
