@@ -12,10 +12,11 @@ if [ -f "$HOME/.last_dir" ]; then
 	export OLDPWD="$(cat $HOME/.last_dir)"
 fi
 
-# System's command completions must be enabled by user manually.
-# If you use a declarative configuration (like NixOS), do it there.
-# Otherwise, you can create this file and place the commands in it.
-[ -f "$HOME/.config/zsh/enable_completions.zsh" ] && . "$HOME/.config/zsh/enable_completions.zsh"
+# Initialize completions if not already initialized
+if ! (( $+functions[compdef] )); then
+    autoload -Uz compinit
+    compinit
+fi
 
 # Source custom zsh files
 [ -f "$HOME/.config/zsh/alias.zsh" ] && . "$HOME/.config/zsh/alias.zsh"
