@@ -11,6 +11,16 @@ Row {
     id: root
     spacing: 6
 
+    // Shown only while the default microphone is muted
+    Text {
+        visible: VolumeService.sourceMuted
+        anchors.verticalCenter: parent.verticalCenter
+        text: String.fromCodePoint(0xF036D)         // nf-md-microphone_off
+        font.family: "JetBrainsMono Nerd Font"
+        font.pixelSize: 20
+        color: ActiveTheme.colors["ANSI_RED"]
+    }
+
     Image {
         id: volumeIcon
         anchors.verticalCenter: parent.verticalCenter

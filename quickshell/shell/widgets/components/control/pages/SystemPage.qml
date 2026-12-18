@@ -254,7 +254,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: sw.checked ? sw.c["SUCCESS"] : sw.c["BG_SELECTED"]
+            color: sw.checked ? sw.c["ACCENT_LOW"] : sw.c["BG_SELECTED"]
             Behavior on color { ColorAnimation { duration: 150 } }
         }
 
@@ -314,7 +314,7 @@ Item {
                 height: width
                 radius: width / 2
                 anchors { left: parent.left; leftMargin: tile._inset; verticalCenter: parent.verticalCenter }
-                color: tile.active ? tile.c["SUCCESS"] : tile.c["BG_SELECTED"]
+                color: tile.active ? tile.c["ACCENT_LOW"] : tile.c["BG_SELECTED"]
                 scale: knobArea.pressed ? 0.9 : 1.0
 
                 opacity: tile._compact ? 0 : 1
@@ -466,7 +466,7 @@ Item {
                 height: parent.height
                 width: parent.height + Math.max(0, Math.min(1, slider.value)) * sliderHeader.span
                 radius: height / 2
-                color: slider.dimmed ? Qt.alpha(slider.c["SUCCESS"], 0.35) : slider.c["SUCCESS"]
+                color: slider.dimmed ? Qt.alpha(slider.c["ACCENT_LOW"], 0.35) : slider.c["ACCENT_LOW"]
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
@@ -681,7 +681,7 @@ Item {
             id: badge
             width: 32; height: 32; radius: 16
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-            color: row.highlighted ? row.c["SUCCESS"] : row.c["BG_SELECTED"]
+            color: row.highlighted ? row.c["ACCENT_LOW"] : row.c["BG_SELECTED"]
             Behavior on color { ColorAnimation { duration: 150 } }
 
             Text {
@@ -736,7 +736,7 @@ Item {
                 elide: Text.ElideRight
                 font.pixelSize: 12
                 color: row.statusAlert ? row.c["ANSI_RED"]
-                     : row.highlighted ? row.c["SUCCESS"] : row.c["FG_MUTED"]
+                     : row.highlighted ? row.c["ACCENT_LOW"] : row.c["FG_MUTED"]
             }
         }
 
@@ -759,7 +759,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(0, Math.min(1, row.slider)) * parent.width
                     height: 6; radius: 3
-                    color: row.sliderDimmed ? Qt.alpha(row.c["SUCCESS"], 0.35) : row.c["SUCCESS"]
+                    color: row.sliderDimmed ? Qt.alpha(row.c["ACCENT_LOW"], 0.35) : row.c["ACCENT_LOW"]
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
                 MouseArea {
@@ -890,7 +890,7 @@ Item {
             radius: 17
             color: pw.c["BG_DEEP"]
             border.width: 1
-            border.color: input.activeFocus ? pw.c["SUCCESS"]
+            border.color: input.activeFocus ? pw.c["ACCENT_LOW"]
                                             : Qt.tint(pw.c["BG_FOCUSED"], Qt.alpha(pw.c["FG"], 0.07))
 
             TextInput {
@@ -902,7 +902,7 @@ Item {
                 clip: true
                 font.pixelSize: 13
                 color: pw.c["FG"]
-                selectionColor: pw.c["SUCCESS"]
+                selectionColor: pw.c["ACCENT_LOW"]
                 selectedTextColor: pw.c["BG_DEEP"]
 
                 onAccepted: pw.submit()
@@ -926,7 +926,7 @@ Item {
                     text: String.fromCodePoint(pw.reveal ? 0xF06D1 : 0xF06D0)   // eye-off / eye
                     font.family: pw.iconFont
                     font.pixelSize: 16
-                    color: pw.reveal ? pw.c["SUCCESS"] : pw.c["FG_MUTED"]
+                    color: pw.reveal ? pw.c["ACCENT_LOW"] : pw.c["FG_MUTED"]
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -942,7 +942,7 @@ Item {
             width: connectText.implicitWidth + 24
             height: 34
             radius: 17
-            color: pw.valid ? pw.c["SUCCESS"] : pw.c["BG_SELECTED"]
+            color: pw.valid ? pw.c["ACCENT_LOW"] : pw.c["BG_SELECTED"]
             Behavior on color { ColorAnimation { duration: 120 } }
 
             Text {
