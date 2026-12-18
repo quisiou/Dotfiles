@@ -15,8 +15,8 @@ import "../../../base"
 Item {
     id: root
 
-    // The page is as tall as its left grid
-    implicitHeight: grid.implicitHeight
+    // The page is as tall as its left quickGrid
+    implicitHeight: quickGrid.implicitHeight
 
     signal sessionRequested()
     signal screenshotRequested()
@@ -39,7 +39,10 @@ Item {
         volume:       String.fromCodePoint(0xF057E),
         volumeOff:    String.fromCodePoint(0xF0581),
         camera:       String.fromCodePoint(0xF0100),
-        session:      String.fromCodePoint(0xF0425)
+        session:      String.fromCodePoint(0xF0425),
+        saver:        String.fromCodePoint(0xF032A),
+        balanced:     String.fromCodePoint(0xF05D1),
+        performance:  String.fromCodePoint(0xF0241)
     })
 
     // ── Derived state ────────────────────────────────
@@ -183,13 +186,13 @@ Item {
     // Called after completely switching to another page (animation finished)
     function leave() {
         NetworkService.active = false
-        grid.current?.collapseImmediately()     // never leave a block open behind
+        quickGrid.current?.collapseImmediately()     // never leave a block open behind
     }
 
     // Escape closes the open block first; otherwise it reaches the control center
     Keys.onEscapePressed: event => {
-        event.accepted = grid.current !== null
-        grid.collapseCurrent()
+        event.accepted = quickGrid.current !== null
+        quickGrid.collapseCurrent()
     }
 
     // ── Local components ─────────────────────────────
@@ -205,7 +208,7 @@ Item {
         property real detailsTop: collapsedHeight
 
         cornerRadius: 16
-        expandInset: 0                      // cover the whole grid, not grid minus spacing
+        expandInset: 0                      // cover the whole quickGrid, not quickGrid minus spacing
         scrimRadius: cornerRadius
 
         radius: expanded ? cornerRadius : collapsedHeight / 2
@@ -290,6 +293,7 @@ Item {
         property string subtitle: ""
         property bool active: false
         property bool expandable: false
+        property bool hideHeaderWhenExpanded: false
 
         // Expanded tiles show a switch instead of the knob
         readonly property bool _compact: expandable && expanded
@@ -301,6 +305,13 @@ Item {
             id: tileHeader
             width: tile.width
             height: tile.collapsedHeight
+            y: tile.hideHeaderWhenExpanded
+                ? tile.row * (tile.grid.blockHeight + tile.grid.spacing) - tile.y
+                : 0
+            opacity: (tile.hideHeaderWhenExpanded && tile.expanded) ? 0 : 1
+            visible: opacity > 0
+
+            Behavior on opacity { NumberAnimation { duration: tile.animationDuration / 4 } }
 
             MouseArea {
                 anchors.fill: parent
@@ -987,7 +998,7 @@ Item {
 
         // ── Left: toggles + sliders, as one Grid ─────
         Grid {
-            id: grid
+            id: quickGrid
 
             Layout.fillWidth: false
             Layout.fillHeight: false
@@ -1219,12 +1230,140 @@ Item {
             }
 
             QuickTile {
+                id: powerTile
                 column: 1; row: 8
                 icon: root._i.power
                 title: "Power mode"
                 subtitle: PowerProfileService.label
                 active: !PowerProfileService.balanced
-                onSwitched: PowerProfileService.cycle()
+                expandable: true
+                hideHeaderWhenExpanded: true
+                onSwitched: PowerProfileService.cycle()     // knob still cycles quickly
+
+                // Picker geometry: the current mode stays exactly where the tile was
+                readonly property real _pad: 6
+                readonly property real _gap: 4
+                readonly property int  _count: PowerProfileService.modes.length
+                readonly property int  _balancedIndex: PowerProfileService.modes.findIndex(
+                                           m => m.profile === "balanced")
+                readonly property int  _index: _balancedIndex >= 0 ? _balancedIndex
+                                                    : Math.floor(_count / 2)
+                readonly property real _homeY: row * (quickGrid.blockHeight + quickGrid.spacing)
+                readonly property real _p: expandedHeight > collapsedHeight
+                    ? Math.max(0, Math.min(1, (height - collapsedHeight) / (expandedHeight - collapsedHeight)))
+                    : 0
+
+                cornerRadius: collapsedHeight / 2 + _pad
+                scrimRadius: 16                             // keep the backdrop's quickGrid corners
+                detailsTop: 0                               // rows start at the very top
+
+                expandedX: column * (quickGrid.blockWidth + quickGrid.spacing)
+                expandedWidth: quickGrid.blockWidth
+                expandedHeight: _count * collapsedHeight + (_count - 1) * _gap + 2 * _pad
+                expandedY: Math.max(0, Math.min(quickGrid.height - expandedHeight,
+                               _homeY - _pad - _index * (collapsedHeight + _gap)))
+
+                details: Item {
+                    anchors.fill: parent
+
+                    Column {
+                        anchors { fill: parent; margins: powerTile._pad }
+                        spacing: powerTile._gap
+
+                        Repeater {
+                            model: PowerProfileService.modes
+
+                            delegate: Item {
+                                id: opt
+                                required property var modelData
+                                required property int index
+                                readonly property bool selected: modelData.profile === PowerProfileService.current
+
+                                width: parent.width
+                                height: powerTile.collapsedHeight
+
+                                readonly property real _slotY: powerTile.y + powerTile._pad
+                                    + index * (powerTile.collapsedHeight + powerTile._gap)
+
+                                transform: Translate {
+                                    y: opt.selected ? (1 - powerTile._p) * (powerTile._homeY - opt._slotY) : 0
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: height / 2
+                                    color: opt.selected ? powerTile.c["BG_ACTIVE"]
+                                         : optHover.hovered ? Qt.alpha(powerTile.c["BG_ACTIVE"], 0.5)
+                                         : "transparent"
+                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                }
+
+                                HoverHandler { id: optHover }
+
+                                Rectangle {
+                                    id: optKnob
+                                    height: opt.height - 2 * powerTile._inset
+                                    width: height
+                                    radius: width / 2
+                                    anchors { left: parent.left; leftMargin: powerTile._inset; verticalCenter: parent.verticalCenter }
+                                    color: opt.selected ? powerTile.c["ACCENT_LOW"] : powerTile.c["BG_SELECTED"]
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: root._i[opt.modelData.key]
+                                        font.family: powerTile.iconFont
+                                        font.pixelSize: Math.round(optKnob.width * 0.45)
+                                        color: opt.selected ? powerTile.c["BG_DEEP"] : powerTile.c["FG_MUTED"]
+                                    }
+                                }
+
+                                Column {
+                                    anchors {
+                                        left: optKnob.right; leftMargin: 10
+                                        right: optCheck.left; rightMargin: 10
+                                        verticalCenter: parent.verticalCenter
+                                    }
+                                    spacing: 0
+                                    Text {
+                                        width: parent.width
+                                        text: opt.modelData.label
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 14
+                                        font.bold: true
+                                        color: powerTile.c["FG"]
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: opt.modelData.hint
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 12
+                                        color: powerTile.c["FG_MUTED"]
+                                    }
+                                }
+
+                                Text {
+                                    id: optCheck
+                                    visible: opt.selected
+                                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                                    text: String.fromCodePoint(0xF012C)         // nf-md-check
+                                    font.family: powerTile.iconFont
+                                    font.pixelSize: 18
+                                    color: powerTile.c["ACCENT_LOW"]
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        PowerProfileService.setProfile(opt.modelData.profile)
+                                        powerTile.collapse()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             QuickSlider {
@@ -1358,7 +1497,7 @@ Item {
                 anchors.fill: parent
                 spacing: 10
 
-                opacity: grid.current ? 1 - grid.current.scrimOpacity : 1
+                opacity: quickGrid.current ? 1 - quickGrid.current.scrimOpacity : 1
                 Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
                 RowLayout {
@@ -1428,8 +1567,8 @@ Item {
             // Clicking the dimmed right side closes the open block
             MouseArea {
                 anchors.fill: parent
-                enabled: grid.current !== null
-                onClicked: grid.collapseCurrent()
+                enabled: quickGrid.current !== null
+                onClicked: quickGrid.collapseCurrent()
             }
         }
     }

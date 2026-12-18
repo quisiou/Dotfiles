@@ -19,6 +19,10 @@ Rectangle {
     property int animationDuration: 220
     property real scrimOpacity: 0.5   // how dark the backdrop gets
     property real expandInset: grid.spacing
+    property real expandedX:      expandInset
+    property real expandedY:      expandInset
+    property real expandedWidth:  grid.width  - 2 * expandInset
+    property real expandedHeight: grid.height - 2 * expandInset
     property real cornerRadius: 12
     property real scrimRadius: 0      // corner radius of the backdrop
     readonly property real collapsedHeight:
@@ -60,11 +64,11 @@ Rectangle {
         expanded ? collapse() : expand()
     }
 
-    x: expanded ? expandInset : column * (grid.blockWidth + grid.spacing)
-    y: expanded ? expandInset : row * (grid.blockHeight + grid.spacing)
-    width: expanded ? grid.width - 2 * expandInset
+    x: expanded ? expandedX : column * (grid.blockWidth + grid.spacing)
+    y: expanded ? expandedY : row * (grid.blockHeight + grid.spacing)
+    width: expanded ? expandedWidth
                     : columnSpan * grid.blockWidth + (columnSpan - 1) * grid.spacing
-    height: expanded ? grid.height - 2 * expandInset : collapsedHeight
+    height: expanded ? expandedHeight : collapsedHeight
 
     z: expanded ? 101 : (_animating ? 100 : 0)
 

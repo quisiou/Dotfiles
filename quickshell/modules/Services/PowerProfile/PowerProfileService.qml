@@ -19,7 +19,23 @@ Singleton {
         }
     }
 
+    readonly property int current: PowerProfiles.profile
     readonly property bool balanced: PowerProfiles.profile === PowerProfile.Balanced
+
+    // What the picker lists, top to bottom. Performance only exists on some machines.
+    readonly property var modes: {
+        const list = [
+            { profile: PowerProfile.PowerSaver, key: "saver",    label: "Power saver", hint: "Battery first" },
+            { profile: PowerProfile.Balanced,   key: "balanced", label: "Balanced",    hint: "Default" }
+        ]
+        if (PowerProfiles.hasPerformanceProfile)
+            list.push({ profile: PowerProfile.Performance, key: "performance", label: "Performance", hint: "Max speed" })
+        return list
+    }
+
+    function setProfile(profile): void {
+        PowerProfiles.profile = profile
+    }
 
     // saver -> balanced -> performance (only if this machine has it) -> saver
     function cycle(): void {
