@@ -137,6 +137,27 @@ Item {
         return root._i.bluetooth
     }
 
+    // Output kind (from VolumeService.kindOf) -> Nerd Font glyph
+    function _audioGlyph(kind) {
+        switch (kind) {
+        case "bluetooth":
+        case "headphones": return String.fromCodePoint(0xF02CB)    // headphones
+        case "hdmi":       return String.fromCodePoint(0xF0379)    // monitor
+        case "usb":        return String.fromCodePoint(0xF0553)    // usb
+        default:           return String.fromCodePoint(0xF04C3)    // speaker
+        }
+    }
+
+    // Flat list for the sound block. Only Output for now; Input can be another section.
+    readonly property var _audioEntries: {
+        const out = [{ key: "h-out", kind: "label", text: "Output" }]
+        for (const n of VolumeService.outputs)
+            out.push({ key: "o-" + n.id, kind: "device", node: n })
+        if (VolumeService.outputs.length === 0)
+            out.push({ key: "n-out", kind: "note", text: "No output devices" })
+        return out
+    }
+
     // Called when opening a page
     function refresh() {
         NetworkService.active = true
@@ -164,6 +185,7 @@ Item {
         readonly property var c: ActiveTheme.colors
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         property alias details: detailsArea.data
+        property real detailsTop: collapsedHeight
 
         cornerRadius: 16
         expandInset: 0                      // cover the whole grid, not grid minus spacing
@@ -185,13 +207,13 @@ Item {
 
         // Clicks in the expanded body must not fall through to the scrim
         MouseArea {
-            anchors.fill: detailsArea
+            anchors { fill: parent; topMargin: pill.detailsTop }
             enabled: pill.expanded
         }
 
         Item {
             id: detailsArea
-            anchors { fill: parent; topMargin: pill.collapsedHeight }
+            anchors { fill: parent; topMargin: pill.detailsTop }
             opacity: pill.expanded ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: pill.animationDuration / 2 } }
@@ -381,6 +403,7 @@ Item {
 
     // Pill slider. The fill always covers at least the icon circle.
     // Icon -> iconClicked(), drag anywhere -> moved(v), chevron -> expand.
+    // Expanded: the slider moves inside the block, on its own track.
     component QuickSlider: PillBlock {
         id: slider
 
@@ -395,9 +418,17 @@ Item {
         signal moved(real value)
         signal iconClicked()
 
+        readonly property bool _compact: expandable && expanded
+        property real _pad: _compact ? 8 : 0
+        Behavior on _pad { NumberAnimation { duration: slider.animationDuration; easing.type: Easing.OutCubic } }
+
+        detailsTop: collapsedHeight + 16    // header + its padding
+
         Item {
             id: sliderHeader
-            width: slider.width
+            x: slider._pad
+            y: slider._pad
+            width: slider.width - 2 * slider._pad
             height: slider.collapsedHeight
 
             readonly property real span: Math.max(1, width - height)
@@ -406,7 +437,15 @@ Item {
                 slider.moved(Math.max(0, Math.min(1, (x - height / 2) / span)))
             }
 
-            Rectangle {
+            Rectangle {                     // track, only visible while expanded
+                anchors.fill: parent
+                radius: height / 2
+                color: slider.c["BG_SELECTED"]
+                opacity: slider._compact ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: slider.animationDuration / 2 } }
+            }
+
+            Rectangle {                     // fill
                 height: parent.height
                 width: parent.height + Math.max(0, Math.min(1, slider.value)) * sliderHeader.span
                 radius: height / 2
@@ -439,7 +478,18 @@ Item {
                 }
             }
 
+            Text {                          // percentage, while expanded
+                anchors { right: chevronButton.left; verticalCenter: parent.verticalCenter }
+                opacity: slider._compact ? 1 : 0
+                visible: opacity > 0
+                text: Math.round(slider.value * 100) + "%"
+                font.pixelSize: 12
+                color: slider.c["FG_MUTED"]
+                Behavior on opacity { NumberAnimation { duration: slider.animationDuration / 2 } }
+            }
+
             Item {                          // chevron button
+                id: chevronButton
                 visible: slider.expandable
                 width: sliderHeader.height
                 height: sliderHeader.height
@@ -1115,8 +1165,85 @@ Item {
                 icon: VolumeService.muted ? root._i.volumeOff : root._i.volume
                 value: VolumeService.volume
                 dimmed: VolumeService.muted
+                expandable: true
                 onMoved: v => VolumeService.setVolume(v)
                 onIconClicked: VolumeService.toggleMute()
+
+                // Track and bind the output devices only while this block is open
+                onExpandedChanged: VolumeService.listing = expanded
+
+                details: Item {
+                    anchors.fill: parent
+
+                    ListView {
+                        id: audioList
+                        anchors.fill: parent
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        model: ScriptModel {
+                            values: root._audioEntries
+                            objectProp: "key"
+                        }
+
+                        delegate: Item {
+                            id: aEntry
+                            required property var modelData
+
+                            width: audioList.width
+                            height: modelData.kind === "device" ? 44
+                                  : modelData.kind === "label"  ? 32 : 36
+
+                            Loader {
+                                anchors.fill: parent
+                                sourceComponent: aEntry.modelData.kind === "device" ? audioRow
+                                               : aEntry.modelData.kind === "label"  ? audioLabel
+                                               : audioNote
+                            }
+
+                            Component {
+                                id: audioRow
+                                ListRow {
+                                    readonly property var nd: aEntry.modelData.node
+                                    glyph: root._audioGlyph(VolumeService.kindOf(nd))
+                                    title: VolumeService.labelOf(nd)
+                                    status: VolumeService.isDefault(nd)
+                                            ? "In use · " + VolumeService.subtitleOf(nd)
+                                            : VolumeService.subtitleOf(nd)
+                                    highlighted: VolumeService.isDefault(nd)
+                                    onActivated: VolumeService.setDefault(nd)
+                                }
+                            }
+                            Component {
+                                id: audioLabel
+                                SectionLabel { text: aEntry.modelData.text }
+                            }
+                            Component {
+                                id: audioNote
+                                Text {
+                                    leftPadding: 16
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: aEntry.modelData.text
+                                    font.pixelSize: 13
+                                    color: root._c["FG_MUTED"]
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {                     // scroll thumb
+                        readonly property real ratio: audioList.visibleArea.heightRatio
+                        visible: ratio < 1
+                        x: parent.width - 7
+                        y: audioList.visibleArea.yPosition * parent.height
+                        width: 4
+                        height: Math.max(24, ratio * parent.height)
+                        radius: 2
+                        color: Qt.alpha(root._c["FG"], 0.25)
+                        opacity: audioList.moving ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
+                }
             }
         }
 

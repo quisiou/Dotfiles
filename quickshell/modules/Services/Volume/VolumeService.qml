@@ -65,4 +65,56 @@ Singleton {
     function toggleMute(): void {
         if (sink?.audio) sink.audio.muted = !sink.audio.muted
     }
+
+    // ── Output devices ───────────────────────────────
+    // The UI sets `listing` while the device list is visible. Only then are the
+    // sinks bound, which is what makes their properties (bus, form factor) valid.
+    property bool listing: false
+
+    // Hardware sinks (not application streams), alphabetical
+    readonly property var outputs: Pipewire.nodes.values
+        .filter(n => n.audio && n.isSink && !n.isStream)
+        .sort((a, b) => labelOf(a).toLowerCase().localeCompare(labelOf(b).toLowerCase()))
+
+    PwObjectTracker { objects: root.listing ? root.outputs : [] }
+
+    function labelOf(node): string {
+        return node?.description || node?.nickname || node?.name || ""
+    }
+
+    function isDefault(node): bool {
+        return !!node && !!sink && node.id === sink.id
+    }
+
+    // A hint to Pipewire: it may refuse if it can't use the node
+    function setDefault(node): void {
+        if (node) Pipewire.preferredDefaultAudioSink = node
+    }
+
+    // "bluetooth", "hdmi", "usb", "headphones" or "speaker"
+    function kindOf(node): string {
+        const ready = node?.ready                        // re-evaluate once the node is bound
+        const name = (node?.name ?? "").toLowerCase()
+        const desc = (node?.description ?? "").toLowerCase()
+
+        if (name.startsWith("bluez")) return "bluetooth"
+        if (name.includes("hdmi") || desc.includes("hdmi") || desc.includes("displayport"))
+            return "hdmi"
+
+        const p = ready ? node.properties : null
+        if (p?.["device.bus"] === "usb") return "usb"
+        const form = p?.["device.form-factor"] ?? ""
+        if (form === "headphone" || form === "headset") return "headphones"
+        return "speaker"
+    }
+
+    function subtitleOf(node): string {
+        switch (kindOf(node)) {
+        case "bluetooth":  return "Bluetooth"
+        case "hdmi":       return "HDMI"
+        case "usb":        return "USB"
+        case "headphones": return "Headphones"
+        default:           return "Built-in"
+        }
+    }
 }
