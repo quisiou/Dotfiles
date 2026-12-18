@@ -63,15 +63,18 @@ Item {
 
     readonly property string _icons: Quickshell.shellDir + "/assets/icons/"
 
+    function _signalIcon(percent) {
+        if (percent === 0)  return _icons + "network-wireless-acquiring.svg"
+        if (percent >= 80)  return _icons + "network-wireless-80.svg"
+        if (percent >= 60)  return _icons + "network-wireless-60.svg"
+        if (percent >= 40)  return _icons + "network-wireless-40.svg"
+        return _icons + "network-wireless-20.svg"
+    }
+
     readonly property string _wifiIcon: {
         if (NetworkService.connectionType === "ethernet") return _icons + "network-wired.svg"
         if (!NetworkService.enabled)                      return _icons + "network-wireless-offline.svg"
-        const s = NetworkService.strength
-        if (s === 0)  return _icons + "network-wireless-acquiring.svg"
-        if (s >= 80)  return _icons + "network-wireless-80.svg"
-        if (s >= 60)  return _icons + "network-wireless-60.svg"
-        if (s >= 40)  return _icons + "network-wireless-40.svg"
-        return _icons + "network-wireless-20.svg"
+        return _signalIcon(NetworkService.strength)
     }
 
     readonly property string _btIcon: {
@@ -83,7 +86,7 @@ Item {
     // Flat list for the Bluetooth block: labels and devices in one model
     readonly property var _btEntries: {
         if (!BluetoothService.enabled)
-            return [{ key: "off", kind: "note", text: "Turn on Bluetooth to see devices" }]
+            return [{ key: "off", kind: "note", text: "Turn on Bluetooth to scan for devices" }]
 
         const out = [{ key: "h-paired", kind: "label", text: "Paired" }]
         for (const d of BluetoothService.devices)
@@ -97,6 +100,24 @@ Item {
         if (BluetoothService.discovered.length === 0)
             out.push({ key: "n-avail", kind: "note",
                        text: BluetoothService.scanning ? "Looking for devices…" : "No devices found" })
+        return out
+    }
+
+    // Flat list for the Wi-Fi block
+    readonly property var _wifiEntries: {
+        if (!NetworkService.enabled)
+            return [{ key: "off", kind: "note", text: "Turn on Wi-Fi to scan for networks" }]
+
+        const out = []
+        for (const n of NetworkService.networks) {
+            out.push({ key: n.name, kind: "network", network: n })
+            if (NetworkService.promptFor === n && NetworkService.canPsk(n))
+                out.push({ key: "pw-" + n.name, kind: "password", network: n })
+        }
+
+        if (out.length === 0)
+            out.push({ key: "empty", kind: "note",
+                       text: NetworkService.scanning ? "Looking for networks…" : "No networks found" })
         return out
     }
 
@@ -233,6 +254,7 @@ Item {
 
         // Expanded tiles show a switch instead of the knob
         readonly property bool _compact: expandable && expanded
+        readonly property real _inset: 7
 
         signal switched()
 
@@ -249,10 +271,10 @@ Item {
 
             Rectangle {
                 id: knob
-                width: tileHeader.height - 8
+                width: tileHeader.height - 2 * tile._inset
                 height: width
                 radius: width / 2
-                anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: tile._inset; verticalCenter: parent.verticalCenter }
                 color: tile.active ? tile.c["SUCCESS"] : tile.c["BG_SELECTED"]
                 scale: knobArea.pressed ? 0.9 : 1.0
 
@@ -304,7 +326,7 @@ Item {
             Column {
                 anchors {
                     left: parent.left
-                    leftMargin: tile._compact ? 16 : knob.width + 14
+                    leftMargin: tile._compact ? 16 : knob.width + tile._inset + 10
                     right: tile._compact ? headerSwitch.left
                                          : (chevron.visible ? chevron.left : parent.right)
                     rightMargin: 10
@@ -531,55 +553,88 @@ Item {
         }
     }
 
-    // One Bluetooth device. Click -> activated(). Paired rows get a ⋯ that turns into a Forget pill.
-    component DeviceRow: Item {
+    // Generic list row: icon badge, title, status, optional trailing bits, optional Forget.
+    // Click -> activated(). A ⋯ (when forgettable) turns into a Forget pill.
+    component ListRow: Item {
         id: row
 
-        property var device: null
+        property string title: ""
+        property string status: ""
         property string glyph: ""
+        property string iconSource: ""          // optional SVG, tinted, replaces the glyph
+        property bool highlighted: false        // e.g. connected
+        property bool working: false
+        property string trailingText: ""        // e.g. battery
+        property bool lock: false
+        property bool forgettable: false
 
         signal activated()
         signal forgetRequested()
 
         readonly property var c: ActiveTheme.colors
         readonly property string iconFont: "JetBrainsMono Nerd Font"
-        readonly property bool connected: device?.connected ?? false
-        readonly property bool paired: device?.paired ?? false
-        readonly property bool working: BluetoothService.workingOf(device)
+        readonly property color _iconColor: highlighted ? c["BG_DEEP"] : c["FG_MUTED"]
         property bool menuOpen: false
 
-        Rectangle {
-            anchors.fill: parent
-            color: row.connected ? row.c["BG_ACTIVE"]
-                 : hover.hovered ? Qt.alpha(row.c["BG_ACTIVE"], 0.5)
-                 : "transparent"
-            Behavior on color { ColorAnimation { duration: 120 } }
-        }
+        // Highlight, hover and click area: inset and rounded, like the launcher entries
+        Item {
+            id: hit
+            anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
 
-        HoverHandler {
-            id: hover
-            onHoveredChanged: if (!hovered) row.menuOpen = false
-        }
+            Rectangle {
+                anchors.fill: parent
+                radius: 12
+                color: row.highlighted ? row.c["BG_ACTIVE"]
+                     : hover.hovered ? Qt.alpha(row.c["BG_ACTIVE"], 0.5)
+                     : "transparent"
+                Behavior on color { ColorAnimation { duration: 120 } }
+            }
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { row.menuOpen = false; row.activated() }
+            HoverHandler {
+                id: hover
+                onHoveredChanged: if (!hovered) row.menuOpen = false
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { row.menuOpen = false; row.activated() }
+            }
         }
 
         Rectangle {
             id: badge
             width: 32; height: 32; radius: 16
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-            color: row.connected ? row.c["SUCCESS"] : row.c["BG_SELECTED"]
+            color: row.highlighted ? row.c["SUCCESS"] : row.c["BG_SELECTED"]
             Behavior on color { ColorAnimation { duration: 150 } }
 
             Text {
                 anchors.centerIn: parent
+                visible: row.iconSource === ""
                 text: row.glyph
                 font.family: row.iconFont
                 font.pixelSize: 16
-                color: row.connected ? row.c["BG_DEEP"] : row.c["FG_MUTED"]
+                color: row._iconColor
+            }
+
+            Image {
+                anchors.centerIn: parent
+                visible: row.iconSource !== ""
+                source: row.iconSource
+                sourceSize { width: 48; height: 48 }
+                width: 20; height: 20
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                asynchronous: true
+
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    brightness: 1.0
+                    colorization: 1.0
+                    colorizationColor: row._iconColor
+                    Behavior on colorizationColor { ColorAnimation { duration: 150 } }
+                }
             }
         }
 
@@ -593,34 +648,43 @@ Item {
 
             Text {
                 width: parent.width
-                text: row.device ? (row.device.name || row.device.address) : ""
+                text: row.title
                 elide: Text.ElideRight
                 font.pixelSize: 14
                 color: row.c["FG"]
             }
             Text {
                 width: parent.width
-                text: BluetoothService.statusOf(row.device)
+                text: row.status
                 elide: Text.ElideRight
                 font.pixelSize: 12
-                color: row.connected ? row.c["SUCCESS"] : row.c["FG_MUTED"]
+                color: row.highlighted ? row.c["SUCCESS"] : row.c["FG_MUTED"]
             }
         }
 
         Row {
             id: trailing
-            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
             spacing: 8
 
-            Text {                                  // battery
-                visible: row.connected && (row.device?.batteryAvailable ?? false)
+            Text {
+                visible: row.trailingText !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                text: visible ? Math.round(row.device.battery * 100) + "%" : ""
+                text: row.trailingText
                 font.pixelSize: 12
                 color: row.c["FG_MUTED"]
             }
 
-            Spinner {                               // working spinner
+            Text {                              // lock
+                visible: row.lock
+                anchors.verticalCenter: parent.verticalCenter
+                text: String.fromCodePoint(0xF033E)     // nf-md-lock
+                font.family: row.iconFont
+                font.pixelSize: 14
+                color: row.c["FG_MUTED"]
+            }
+
+            Spinner {
                 visible: row.working
                 anchors.verticalCenter: parent.verticalCenter
                 width: 16; height: 16
@@ -629,8 +693,8 @@ Item {
                 running: row.working
             }
 
-            Item {                                  // ⋯ button
-                visible: row.paired && !row.working && !row.menuOpen
+            Item {                              // ⋯ button
+                visible: row.forgettable && !row.working && !row.menuOpen
                 width: 28; height: 28
                 anchors.verticalCenter: parent.verticalCenter
 
@@ -648,7 +712,7 @@ Item {
                 }
             }
 
-            Rectangle {                             // Forget pill
+            Rectangle {                         // Forget pill
                 visible: row.menuOpen
                 width: forgetText.implicitWidth + 20
                 height: 26; radius: 13
@@ -667,6 +731,126 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: { row.menuOpen = false; row.forgetRequested() }
                 }
+            }
+        }
+    }
+
+    // Inline password prompt, shown right under a network that asked for one
+    component PasswordRow: Item {
+        id: pw
+
+        property string hint: "Password"
+        signal submitted(string psk)
+        signal cancelled()
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property bool valid: input.text.length >= 8        // WPA minimum
+        property bool reveal: false
+
+        function submit() {
+            if (!valid) return
+            pw.submitted(input.text)
+            input.text = ""
+        }
+
+        Component.onCompleted: input.forceActiveFocus()
+
+        Rectangle {
+            anchors {
+                left: parent.left; leftMargin: 60
+                right: connectPill.left; rightMargin: 8
+                verticalCenter: parent.verticalCenter
+            }
+            height: 34
+            radius: 17
+            color: pw.c["BG_DEEP"]
+            border.width: 1
+            border.color: input.activeFocus ? pw.c["SUCCESS"]
+                                            : Qt.tint(pw.c["BG_FOCUSED"], Qt.alpha(pw.c["FG"], 0.07))
+
+            TextInput {
+                id: input
+                anchors { fill: parent; leftMargin: 14; rightMargin: 40 }
+                verticalAlignment: TextInput.AlignVCenter
+                echoMode: pw.reveal ? TextInput.Normal : TextInput.Password
+                passwordCharacter: "•"
+                clip: true
+                font.pixelSize: 13
+                color: pw.c["FG"]
+                selectionColor: pw.c["SUCCESS"]
+                selectedTextColor: pw.c["BG_DEEP"]
+
+                onAccepted: pw.submit()
+                Keys.onEscapePressed: event => { event.accepted = true; pw.cancelled() }
+
+                Text {
+                    visible: input.text === ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pw.hint
+                    font.pixelSize: 13
+                    color: pw.c["FG_MUTED"]
+                }
+            }
+
+            Item {                                      // show / hide password
+                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                width: 28; height: 28
+
+                Text {
+                    anchors.centerIn: parent
+                    text: String.fromCodePoint(pw.reveal ? 0xF06D1 : 0xF06D0)   // eye-off / eye
+                    font.family: pw.iconFont
+                    font.pixelSize: 16
+                    color: pw.reveal ? pw.c["SUCCESS"] : pw.c["FG_MUTED"]
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: { pw.reveal = !pw.reveal; input.forceActiveFocus() }
+                }
+            }
+        }
+
+        Rectangle {
+            id: connectPill
+            anchors { right: cancelButton.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            width: connectText.implicitWidth + 24
+            height: 34
+            radius: 17
+            color: pw.valid ? pw.c["SUCCESS"] : pw.c["BG_SELECTED"]
+            Behavior on color { ColorAnimation { duration: 120 } }
+
+            Text {
+                id: connectText
+                anchors.centerIn: parent
+                text: "Connect"
+                font.pixelSize: 13
+                color: pw.valid ? pw.c["BG_DEEP"] : pw.c["FG_MUTED"]
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pw.submit()
+            }
+        }
+
+        Item {
+            id: cancelButton
+            anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+            width: 28; height: 28
+
+            Text {
+                anchors.centerIn: parent
+                text: String.fromCodePoint(0xF0156)         // nf-md-close
+                font.family: pw.iconFont
+                font.pixelSize: 16
+                color: pw.c["FG_MUTED"]
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pw.cancelled()
             }
         }
     }
@@ -703,10 +887,88 @@ Item {
                 active: NetworkService.enabled
                 expandable: true
                 onSwitched: NetworkService.setEnabled(!NetworkService.enabled)
-                details: Text {
-                    anchors.centerIn: parent
-                    text: "Wi-Fi networks go here"
-                    color: root._c["FG_MUTED"]
+
+                // Scan only while this block is open
+                onExpandedChanged: NetworkService.scanning = expanded
+
+                details: Item {
+                    anchors.fill: parent
+
+                    ListView {
+                        id: wifiList
+                        anchors.fill: parent
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        model: ScriptModel {
+                            values: root._wifiEntries
+                            objectProp: "key"
+                        }
+
+                        delegate: Item {
+                            id: wEntry
+                            required property var modelData
+
+                            width: wifiList.width
+                            height: modelData.kind === "network" ? 44
+                                  : modelData.kind === "password" ? 56 : 36
+
+                            Loader {
+                                anchors.fill: parent
+                                sourceComponent: wEntry.modelData.kind === "network" ? networkRow
+                                               : wEntry.modelData.kind === "password" ? passwordRow
+                                               : wifiNote
+                            }
+
+                            Component {
+                                id: networkRow
+                                ListRow {
+                                    readonly property var n: wEntry.modelData.network
+                                    glyph: root._i.wifi
+                                    iconSource: root._signalIcon(Math.round((n?.signalStrength ?? 0) * 100))
+                                    title: n?.name ?? ""
+                                    status: NetworkService.statusOf(n)
+                                    highlighted: n?.connected ?? false
+                                    working: NetworkService.workingOf(n)
+                                    lock: NetworkService.secured(n)
+                                    forgettable: n?.known ?? false
+                                    onActivated: NetworkService.activate(n)
+                                    onForgetRequested: NetworkService.forget(n)
+                                }
+                            }
+                            Component {
+                                id: passwordRow
+                                PasswordRow {
+                                    hint: NetworkService.wrongPassword ? "Wrong password, try again" : "Password"
+                                    onSubmitted: psk => NetworkService.submitPassword(psk)
+                                    onCancelled: NetworkService.cancelPrompt()
+                                }
+                            }
+                            Component {
+                                id: wifiNote
+                                Text {
+                                    leftPadding: 16
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: wEntry.modelData.text
+                                    font.pixelSize: 13
+                                    color: root._c["FG_MUTED"]
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {                     // scroll thumb
+                        readonly property real ratio: wifiList.visibleArea.heightRatio
+                        visible: ratio < 1
+                        x: parent.width - 7
+                        y: wifiList.visibleArea.yPosition * parent.height
+                        width: 4
+                        height: Math.max(24, ratio * parent.height)
+                        radius: 2
+                        color: Qt.alpha(root._c["FG"], 0.25)
+                        opacity: wifiList.moving ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 250 } }
+                    }
                 }
             }
 
@@ -764,11 +1026,18 @@ Item {
 
                             Component {
                                 id: deviceRow
-                                DeviceRow {
-                                    device: entry.modelData.device
-                                    glyph: root._deviceGlyph(device?.icon)
-                                    onActivated: BluetoothService.activate(device)
-                                    onForgetRequested: BluetoothService.forget(device)
+                                ListRow {
+                                    readonly property var d: entry.modelData.device
+                                    glyph: root._deviceGlyph(d?.icon)
+                                    title: d ? (d.name || d.address) : ""
+                                    status: BluetoothService.statusOf(d)
+                                    highlighted: d?.connected ?? false
+                                    working: BluetoothService.workingOf(d)
+                                    trailingText: (highlighted && (d?.batteryAvailable ?? false))
+                                                  ? Math.round(d.battery * 100) + "%" : ""
+                                    forgettable: d?.paired ?? false
+                                    onActivated: BluetoothService.activate(d)
+                                    onForgetRequested: BluetoothService.forget(d)
                                 }
                             }
                             Component {

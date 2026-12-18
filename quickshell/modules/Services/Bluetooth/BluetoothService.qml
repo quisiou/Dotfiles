@@ -4,6 +4,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Bluetooth
 import QtQuick
 
@@ -92,14 +93,33 @@ Singleton {
             const d = root._pending
             if (d && d.paired) {
                 d.trusted = true            // let it reconnect on its own later
-                d.connect()
-                root._pending = null
+                connectLater.restart()
             }
         }
         function onPairingChanged() {
             const d = root._pending
             if (d && !d.pairing && !d.paired) root._pending = null    // failed or cancelled
         }
+    }
+
+    // Many devices connect on their own right after pairing. Wait a moment, then ask BlueZ
+    // to bring the profiles up. (Quickshell's connect() can't be used here: right after
+    // pairing the link is up, `connected` is true, and it refuses.)
+    Timer {
+        id: connectLater
+        interval: 700
+        onTriggered: {
+            const d = root._pending
+            root._pending = null
+            if (d && d.paired) root._connectProfiles(d)
+        }
+    }
+
+    Process { id: connector }
+
+    function _connectProfiles(device): void {
+        connector.command = ["bluetoothctl", "connect", device.address]
+        connector.running = true
     }
 
     function pairAndConnect(device): void {

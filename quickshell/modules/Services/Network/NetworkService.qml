@@ -42,6 +42,136 @@ Singleton {
     // wifiDevice.scannerEnabled, network.connect(), network.connectWithPsk(), network.forget() ...
     readonly property var wifiDevice: _wifi
 
+    // ── Wi-Fi list ───────────────────────────────────
+    // The UI sets `scanning` while the Wi-Fi block is open; the scan also needs Wi-Fi on.
+    property bool scanning: false
+
+    Binding {
+        target: root.wifiDevice
+        property: "scannerEnabled"
+        value: root.scanning && root.enabled
+        when: root.wifiDevice !== null
+        restoreMode: Binding.RestoreNone
+    }
+
+    // Connected first, then saved, then the rest. Inside each group: signal in the same
+    // 20% steps as the icons (so rows only move when the icon would change), then by name.
+    readonly property var networks: {
+        const seen = new Set()
+        const list = []
+        for (const n of (wifiDevice?.networks.values ?? [])) {
+            if (n.name === "" || seen.has(n.name)) continue     // hidden SSIDs, duplicates
+            seen.add(n.name)
+            list.push(n)
+        }
+        const tier = n => Math.floor(n.signalStrength * 5)
+        return list.sort((a, b) =>
+            (Number(b.connected) - Number(a.connected))
+            || (Number(b.known) - Number(a.known))
+            || (tier(b) - tier(a))
+            || a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    }
+
+    // ── Connecting ───────────────────────────────────
+    property var promptFor: null        // network that needs a password first
+    property bool wrongPassword: false  // the password we just sent was rejected
+    property var failed: null           // network whose last attempt failed
+    property var _pending: null
+    property bool _sentPsk: false
+
+    Connections {
+        target: root._pending
+        ignoreUnknownSignals: true
+
+        function onConnectionFailed(reason) {
+            const n = root._pending
+            if (!n) return
+            console.log("wifi: connection to", n.name, "failed, reason", reason)
+            if (reason === ConnectionFailReason.NoSecrets) {
+                root.wrongPassword = root._sentPsk       // we already gave one: it was wrong
+                root.promptFor = n
+            } else {
+                root.failed = n
+            }
+            root._pending = null
+        }
+        function onConnectedChanged() {
+            if (root._pending?.connected) root._pending = null
+        }
+    }
+
+    function secured(network): bool {
+        const s = network?.security
+        return s !== WifiSecurityType.Open && s !== WifiSecurityType.Owe
+    }
+
+    function canPsk(network): bool {
+        const s = network?.security
+        return s === WifiSecurityType.WpaPsk || s === WifiSecurityType.Wpa2Psk
+            || s === WifiSecurityType.Sae
+    }
+
+    // The one action a row click does
+    function activate(network): void {
+        if (!network) return
+        promptFor = null
+        failed = null
+        wrongPassword = false
+        _sentPsk = false
+
+        if (network.connected) { network.disconnect(); return }
+
+        // A secured network we have no profile for needs a password first
+        if (!network.known && secured(network)) { promptFor = network; return }
+
+        _pending = network
+        network.connect()
+    }
+
+    function submitPassword(psk: string): void {
+        const n = promptFor
+        if (!n) return
+        promptFor = null
+        failed = null
+        _sentPsk = true
+        _pending = n
+        n.connectWithPsk(psk)
+    }
+
+    function cancelPrompt(): void {
+        promptFor = null
+        wrongPassword = false
+    }
+
+    function forget(network): void {
+        if (!network) return
+        if (promptFor === network) promptFor = null
+        network.forget()
+    }
+
+    function qualityOf(strength: real): string {
+        return strength >= 0.8 ? "Excellent" : strength >= 0.6 ? "Good"
+             : strength >= 0.4 ? "Fair" : "Weak"
+    }
+
+    function workingOf(network): bool {
+        return !!network && network.stateChanging
+    }
+
+    // One line of status for a row
+    function statusOf(network): string {
+        if (!network) return ""
+        if (network.stateChanging) return network.connected ? "Disconnecting…" : "Connecting…"
+        if (promptFor === network) {
+            if (!canPsk(network)) return "Enterprise (not supported)"
+            return wrongPassword ? "Wrong password" : "Password required"
+        }
+        if (failed === network) return "Couldn't connect"
+        if (network.connected) return "Connected · " + qualityOf(network.signalStrength)
+        if (network.known) return "Saved"
+        return secured(network) ? "Secured" : "Open"
+    }
+
     // ── Link speed (kbit/s) ──────────────────────────
     // Ethernet: from Quickshell. Wi-Fi: not in the API, sampled with `iw` while `active`.
     property int _wifiBitrate: 0
