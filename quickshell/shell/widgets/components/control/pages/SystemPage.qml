@@ -4,6 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
@@ -111,11 +112,15 @@ Item {
     property var _frozenNetworks: null
     readonly property var _shownNetworks: _frozenNetworks ?? NetworkService.networks
 
+    function _updateFreeze() {
+        const open = NetworkService.promptFor !== null || NetworkService.adding
+        _frozenNetworks = open ? NetworkService.networks.slice() : null
+    }
+
     Connections {
         target: NetworkService
-        function onPromptForChanged() {
-            root._frozenNetworks = NetworkService.promptFor ? NetworkService.networks.slice() : null
-        }
+        function onPromptForChanged() { root._updateFreeze() }
+        function onAddingChanged() { root._updateFreeze() }
     }
 
     // Flat list for the Wi-Fi block
@@ -141,6 +146,8 @@ Item {
         if (out.length === 0)
             out.push({ key: "empty", kind: "note",
                        text: NetworkService.scanning ? "Looking for networks…" : "No networks found" })
+
+        out.push({ key: "add", kind: "add" })
         return out
     }
 
@@ -648,6 +655,39 @@ Item {
             running: sp.running && sp.visible
             NumberAnimation { target: arc; property: "sweepAngle"; from: 40; to: 260; duration: 600; easing.type: Easing.InOutQuad }
             NumberAnimation { target: arc; property: "sweepAngle"; from: 260; to: 40; duration: 600; easing.type: Easing.InOutQuad }
+        }
+    }
+
+    // Scroll bar with the same look as the clipboard and notification lists, but always
+    // visible while the content overflows (not only while scrolling)
+    component ListBar: ScrollBar {
+        id: bar
+
+        readonly property real thickness: 9
+        readonly property bool shown: size < 1.0
+
+        policy: ScrollBar.AlwaysOn
+        implicitWidth: thickness
+
+        contentItem: Rectangle {
+            implicitWidth: bar.thickness
+            radius: width / 2
+            color: bar.pressed ? ActiveTheme.colors["ACCENT_LOW"]
+                 : bar.hovered ? Qt.alpha(ActiveTheme.colors["FG"], 0.60)
+                 : Qt.alpha(ActiveTheme.colors["FG"], 0.38)
+            opacity: bar.shown ? 1 : 0
+
+            Behavior on color   { ColorAnimation  { duration: 150; easing.type: Easing.InOutCubic } }
+            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+        }
+
+        background: Rectangle {
+            implicitWidth: bar.thickness
+            radius: width / 2
+            color: Qt.alpha(ActiveTheme.colors["FG"], 0.06)
+            opacity: bar.shown ? 1 : 0
+
+            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
         }
     }
 
@@ -1194,6 +1234,7 @@ Item {
         property bool advanced: false
 
         property bool editing: false
+        property bool embedded: false           // used inside the "Add network" form
         property var profile: null
         signal forgetRequested()
 
@@ -1237,30 +1278,36 @@ Item {
             if (l && !l.some(o => o[0] === inner)) inner = l[0][0]
         }
 
-        function submit(): void {
-            if (!valid) return
-            ep.submitted({
+        function config(): var {
+            return {
                 kind: kind, eap: eap, inner: inner,
                 identity: user.text, password: pass.text, anonymous: anon.text,
                 ca: ca, caPath: caPath.text,
                 clientCert: certPath.text, privateKey: keyPath.text,
                 keyPassword: keyPass.text
-            })
+            }
+        }
+
+        function focusUser(): void { user.input.forceActiveFocus() }
+
+        function submit(): void {
+            if (!valid) return
+            ep.submitted(config())
             pass.text = ""
             keyPass.text = ""
         }
 
         implicitHeight: col.implicitHeight + 12
 
-        Component.onCompleted: { applyProfile(); user.input.forceActiveFocus() }
+        Component.onCompleted: { applyProfile(); if (!ep.embedded) user.input.forceActiveFocus() }
         Keys.onEscapePressed: event => { event.accepted = true; ep.cancelled() }
 
         ColumnLayout {
             id: col
             anchors {
-                left: parent.left; leftMargin: 60
-                right: parent.right; rightMargin: 18
-                top: parent.top; topMargin: 2
+                left: parent.left; leftMargin: ep.embedded ? 0 : 60
+                right: parent.right; rightMargin: ep.embedded ? 0 : 18
+                top: parent.top; topMargin: ep.embedded ? 0 : 2
             }
             spacing: 8
 
@@ -1432,6 +1479,7 @@ Item {
 
             // Buttons
             RowLayout {
+                visible: !ep.embedded
                 Layout.fillWidth: true
                 Layout.topMargin: 4
                 spacing: 8
@@ -1648,6 +1696,211 @@ Item {
         }
     }
 
+    // "Add network…": last row of the Wi-Fi list. Opens a form for hidden networks and
+    // networks that aren't in range.
+    component AddNetworkRow: Item {
+        id: an
+
+        property bool open: false
+        property bool busy: false
+        property string error: ""
+        signal toggled()
+        signal submitted(var cfg)
+
+        readonly property var c: ActiveTheme.colors
+
+        property string sec: "wpa2"
+        property bool hidden: true
+
+        readonly property var secOptions: [["open", "Open"], ["wpa2", "WPA2"],
+                                           ["wpa3", "WPA3"], ["eap", "Enterprise"]]
+        readonly property bool isEap: sec === "eap"
+        readonly property bool isPsk: sec === "wpa2" || sec === "wpa3"
+
+        readonly property bool valid: {
+            if (busy || ssid.text.trim().length === 0) return false
+            if (isPsk) return pass.text.length >= 8
+            if (isEap) return enterprise.valid
+            return true
+        }
+
+        function submit(): void {
+            if (!valid) return
+            const cfg = isEap ? enterprise.config() : { password: pass.text }
+            cfg.ssid = ssid.text.trim()
+            cfg.sec = sec
+            cfg.hidden = hidden
+            an.submitted(cfg)
+        }
+
+        // A fresh form every time it opens
+        onOpenChanged: {
+            if (!open) return
+            ssid.text = ""
+            pass.text = ""
+            sec = "wpa2"
+            hidden = true
+            ssid.input.forceActiveFocus()
+        }
+
+        implicitHeight: 44 + (open ? formCol.implicitHeight + 12 : 0)
+
+        Keys.onEscapePressed: event => {
+            event.accepted = true
+            if (open) an.toggled()
+        }
+
+        ListRow {
+            id: header
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: 44
+            glyph: String.fromCodePoint(0xF0415)        // nf-md-plus
+            title: "Add network…"
+            status: "Hidden, or not in range"
+            highlighted: an.open
+            working: an.busy
+            onActivated: an.toggled()
+        }
+
+        ColumnLayout {
+            id: formCol
+            visible: an.open
+            anchors {
+                left: parent.left; leftMargin: 60
+                right: parent.right; rightMargin: 18
+                top: header.bottom; topMargin: 2
+            }
+            spacing: 8
+
+            EntField {
+                id: ssid
+                Layout.fillWidth: true
+                hint: "Network name (SSID)"
+                onAccepted: {
+                    if (an.isPsk) pass.input.forceActiveFocus()
+                    else if (an.isEap) enterprise.focusUser()
+                    else an.submit()
+                }
+            }
+
+            EntLabel { text: "SECURITY"; Layout.leftMargin: 14; Layout.topMargin: 4 }
+            EntSeg {
+                Layout.fillWidth: true
+                options: an.secOptions
+                current: an.sec
+                onPicked: value => an.sec = value
+            }
+
+            EntField {
+                id: pass
+                visible: an.isPsk
+                Layout.fillWidth: true
+                hint: "Password"
+                secret: true
+                onAccepted: an.submit()
+            }
+
+            Text {
+                visible: an.sec === "open"
+                Layout.leftMargin: 6
+                text: "No password needed."
+                font.pixelSize: 12
+                color: an.c["FG_MUTED"]
+            }
+
+            EnterpriseRow {
+                id: enterprise
+                visible: an.isEap
+                Layout.fillWidth: true
+                embedded: true
+                kind: "eap"
+                onCancelled: an.toggled()
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 12
+
+                Column {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    Text {
+                        text: "Hidden network"
+                        font.pixelSize: 13
+                        color: an.c["FG"]
+                    }
+                    Text {
+                        text: "It doesn’t broadcast its name"
+                        font.pixelSize: 12
+                        color: an.c["FG_MUTED"]
+                    }
+                }
+                ToggleSwitch {
+                    checked: an.hidden
+                    onToggled: an.hidden = !an.hidden
+                }
+            }
+
+            Text {
+                visible: an.error !== ""
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: an.error
+                font.pixelSize: 12
+                color: an.c["ANSI_RED"]
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    implicitWidth: anCancel.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: an.c["BG_SELECTED"]
+
+                    Text {
+                        id: anCancel
+                        anchors.centerIn: parent
+                        text: "Cancel"
+                        font.pixelSize: 13
+                        color: an.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: an.toggled()
+                    }
+                }
+                Rectangle {
+                    implicitWidth: anConnect.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: an.valid ? an.c["ACCENT_LOW"] : an.c["BG_SELECTED"]
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    Text {
+                        id: anConnect
+                        anchors.centerIn: parent
+                        text: an.busy ? "Connecting…" : "Connect"
+                        font.pixelSize: 13
+                        color: an.valid ? an.c["BG_DEEP"] : an.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: an.submit()
+                    }
+                }
+            }
+        }
+    }
+
     // ── Layout ───────────────────────────────────────
 
     RowLayout {
@@ -1693,6 +1946,8 @@ Item {
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
 
+                        ScrollBar.vertical: ListBar {}
+
                         model: ScriptModel {
                             values: root._wifiEntries
                             objectProp: "key"
@@ -1702,11 +1957,14 @@ Item {
                             id: wEntry
                             required property var modelData
 
+                            // What the loaded row wants to be (forms size themselves)
+                            readonly property real _wanted: (entryLoader.item as Item)?.implicitHeight ?? 0
+
                             width: wifiList.width
                             height: modelData.kind === "network" ? 44
                                   : modelData.kind === "password" ? 56
-                                  : (modelData.kind === "enterprise" || modelData.kind === "pskedit")
-                                        ? (entryLoader.item?.implicitHeight ?? 0)
+                                  : (modelData.kind === "enterprise" || modelData.kind === "pskedit") ? _wanted
+                                  : modelData.kind === "add" ? (_wanted > 0 ? _wanted : 44)
                                   : 36
 
                             Loader {
@@ -1716,6 +1974,7 @@ Item {
                                                : wEntry.modelData.kind === "password" ? passwordRow
                                                : wEntry.modelData.kind === "enterprise" ? enterpriseRow
                                                : wEntry.modelData.kind === "pskedit" ? pskEditRow
+                                               : wEntry.modelData.kind === "add" ? addRow
                                                : wifiNote
                             }
 
@@ -1770,6 +2029,17 @@ Item {
                                 }
                             }
                             Component {
+                                id: addRow
+                                AddNetworkRow {
+                                    open: NetworkService.adding
+                                    busy: NetworkService.addBusy
+                                    error: NetworkService.addError
+                                    onToggled: NetworkService.adding ? NetworkService.cancelAdd()
+                                                                     : NetworkService.startAdd()
+                                    onSubmitted: cfg => NetworkService.addNetwork(cfg)
+                                }
+                            }
+                            Component {
                                 id: wifiNote
                                 Text {
                                     leftPadding: 16
@@ -1779,6 +2049,19 @@ Item {
                                     color: root._c["FG_MUTED"]
                                 }
                             }
+                        }
+                    }
+
+                    // Bring the "Add network…" form into view once, when it opens
+                    Timer {
+                        id: scrollToAdd
+                        interval: 60
+                        onTriggered: wifiList.positionViewAtIndex(wifiList.count - 1, ListView.Beginning)
+                    }
+                    Connections {
+                        target: NetworkService
+                        function onAddingChanged() {
+                            if (NetworkService.adding) scrollToAdd.restart()
                         }
                     }
 
@@ -1827,6 +2110,8 @@ Item {
                         anchors.fill: parent
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
+
+                        ScrollBar.vertical: ListBar {}
 
                         // Identity by key: new devices are inserted without resetting the list
                         model: ScriptModel {
@@ -2083,6 +2368,8 @@ Item {
                         anchors.fill: parent
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
+
+                        ScrollBar.vertical: ListBar {}
 
                         model: ScriptModel {
                             values: root._audioEntries

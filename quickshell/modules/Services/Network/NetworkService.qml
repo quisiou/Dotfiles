@@ -289,6 +289,87 @@ Singleton {
         }
     }
 
+    // ── Adding a network by hand (hidden, or not in range) ──
+    property bool adding: false         // the "Add network…" form is open
+    property bool addBusy: false
+    property string addError: ""
+
+    function startAdd(): void {
+        promptFor = null
+        failed = null
+        failedReason = ""
+        wrongPassword = false
+        addError = ""
+        adding = true
+    }
+
+    function cancelAdd(): void {
+        adding = false
+        addError = ""
+    }
+
+    // cfg: { ssid, sec: "open" | "wpa2" | "wpa3" | "eap", hidden, password, ...enterprise fields }
+    function _addProps(cfg): var {
+        const p = ["802-11-wireless.hidden", cfg.hidden ? "yes" : "no"]
+        switch (cfg.sec) {
+        case "wpa2":
+            return p.concat(["wifi-sec.key-mgmt", "wpa-psk",
+                             "wifi-sec.psk", cfg.password, "wifi-sec.psk-flags", "0"])
+        case "wpa3":
+            return p.concat(["wifi-sec.key-mgmt", "sae",
+                             "wifi-sec.psk", cfg.password, "wifi-sec.psk-flags", "0"])
+        case "eap":
+            return p.concat(_nmProps(cfg))
+        default:
+            return p
+        }
+    }
+
+    function addNetwork(cfg): void {
+        if (addBusy || !wifiDevice) return
+        addError = ""
+        addBusy = true
+        addProc.command = ["bash", "-c", _addScript, "_", cfg.ssid, wifiDevice.name]
+                          .concat(_addProps(cfg))
+        addProc.running = true
+    }
+
+    // Creates the profile and connects. If connecting fails, the new profile is removed again,
+    // so a typo doesn't leave a broken saved network behind.
+    readonly property string _addScript: `
+        ssid=$1; ifname=$2; shift 2
+        if nmcli connection show id "$ssid" >/dev/null 2>&1; then
+            echo "already exists" >&2
+            exit 3
+        fi
+        nmcli connection add type wifi con-name "$ssid" ifname "$ifname" ssid "$ssid" "$@" || exit 1
+        nmcli -w 30 connection up id "$ssid" ifname "$ifname" && exit 0
+        nmcli connection delete id "$ssid" >/dev/null 2>&1
+        exit 1
+    `
+
+    Process {
+        id: addProc
+        stderr: StdioCollector { id: addErr }
+        onExited: code => {
+            root.addBusy = false
+            if (code === 0) { root.adding = false; root.addError = ""; return }
+
+            const lines = addErr.text.trim().split("\n")
+            const msg = lines[lines.length - 1] ?? ""
+            console.log("wifi: adding network failed:", msg)
+
+            if (code === 3)
+                root.addError = "A saved network with this name already exists."
+            else if (/secrets|supplicant|authentication|802-1x|password|psk/i.test(msg))
+                root.addError = "Couldn’t sign in. Check the password or credentials."
+            else if (/not available|no suitable|not found|took too long|timed out|timeout/i.test(msg))
+                root.addError = "Network not found. Check the name, or move closer."
+            else
+                root.addError = "Couldn’t connect."
+        }
+    }
+
     // ── Editing a saved profile ──────────────────────
     function edit(network): void {
         if (!network) return
@@ -304,9 +385,10 @@ Singleton {
         }
     }
 
-    // Closing the form always ends edit mode
+    // Closing the form always ends edit mode; opening one closes the "Add network" form
     onPromptForChanged: {
-        if (!promptFor) { editing = false; profile = null }
+        if (promptFor) adding = false
+        else { editing = false; profile = null }
     }
 
     // "802-1x.eap:ttls" lines -> { "802-1x.eap": "ttls" }

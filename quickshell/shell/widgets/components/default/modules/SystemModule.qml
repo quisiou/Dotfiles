@@ -38,6 +38,22 @@ Row {
         asynchronous: true
     }
 
+    // Shown only while Bluetooth is on and at least one device is connected
+    Image {
+        visible: BluetoothService.enabled && BluetoothService.anyConnected
+        anchors.verticalCenter: parent.verticalCenter
+        source: Quickshell.shellDir + "/assets/icons/bluetooth-paired.svg"
+        sourceSize {
+            width:  48
+            height: 48
+        }
+        width:  24
+        height: 24
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        asynchronous: true
+    }
+
     Image {
         id: networkIcon
         anchors.verticalCenter: parent.verticalCenter
