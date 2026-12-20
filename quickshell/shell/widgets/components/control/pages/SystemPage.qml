@@ -106,16 +106,36 @@ Item {
         return out
     }
 
+    // While a sign-in form is open the list is frozen, so nothing is rebuilt or reordered
+    // under the form. It unfreezes as soon as the form closes.
+    property var _frozenNetworks: null
+    readonly property var _shownNetworks: _frozenNetworks ?? NetworkService.networks
+
+    Connections {
+        target: NetworkService
+        function onPromptForChanged() {
+            root._frozenNetworks = NetworkService.promptFor ? NetworkService.networks.slice() : null
+        }
+    }
+
     // Flat list for the Wi-Fi block
     readonly property var _wifiEntries: {
         if (!NetworkService.enabled)
             return [{ key: "off", kind: "note", text: "Turn on Wi-Fi to scan for networks" }]
 
         const out = []
-        for (const n of NetworkService.networks) {
+        for (const n of root._shownNetworks) {
+            if (!n) continue                    // a frozen network can disappear
             out.push({ key: n.name, kind: "network", network: n })
-            if (NetworkService.promptFor === n && NetworkService.canPsk(n))
-                out.push({ key: "pw-" + n.name, kind: "password", network: n })
+
+            if (NetworkService.promptFor === n) {
+                const kind = NetworkService.promptKind(n)
+                if (kind === "psk")
+                    out.push({ key: (NetworkService.editing ? "pe-" : "pw-") + n.name,
+                        kind: NetworkService.editing ? "pskedit" : "password", network: n })
+                else if (kind === "eap" || kind === "leap")
+                    out.push({ key: "eap-" + n.name, kind: "enterprise", network: n })
+            }
         }
 
         if (out.length === 0)
@@ -656,6 +676,9 @@ Item {
         signal forgetRequested()
         signal sliderMoved(real value)
         signal actionClicked()
+        signal editRequested()
+        property bool editable: false           // "…" opens the editor instead of the Forget pill
+        property bool formOpen: false           // this row's edit form is showing
 
         readonly property var c: ActiveTheme.colors
         readonly property string iconFont: "JetBrainsMono Nerd Font"
@@ -808,7 +831,7 @@ Item {
             }
 
             Item {                              // ⋯ button
-                visible: row.forgettable && !row.working && !row.menuOpen
+                visible: (row.forgettable || row.editable) && !row.working && !row.menuOpen
                 width: 28; height: 28
                 anchors.verticalCenter: parent.verticalCenter
 
@@ -817,12 +840,12 @@ Item {
                     text: String.fromCodePoint(0xF01D8)     // nf-md-dots_horizontal
                     font.family: row.iconFont
                     font.pixelSize: 18
-                    color: row.c["FG_MUTED"]
+                    color: row.formOpen ? row.c["WARNING"] : row.c["FG_MUTED"]
                 }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: row.menuOpen = true
+                    onClicked: row.editable ? row.editRequested() : row.menuOpen = true
                 }
             }
 
@@ -990,6 +1013,641 @@ Item {
         }
     }
 
+    // ── Enterprise Wi-Fi form ────────────────────────
+
+    // Pill text field; `secret` adds a show/hide eye
+    component EntField: Rectangle {
+        id: fld
+
+        property alias text: ti.text
+        property alias input: ti
+        property string hint: ""
+        property bool secret: false
+        property bool reveal: false
+        property Item nextInput: null
+        signal accepted()
+
+        readonly property var c: ActiveTheme.colors
+
+        implicitHeight: 34
+        radius: 17
+        color: c["BG_DEEP"]
+        border.width: 1
+        border.color: ti.activeFocus ? c["ACCENT_LOW"]
+                                     : Qt.tint(c["BG_FOCUSED"], Qt.alpha(c["FG"], 0.07))
+
+        TextInput {
+            id: ti
+            anchors { fill: parent; leftMargin: 14; rightMargin: fld.secret ? 40 : 14 }
+            verticalAlignment: TextInput.AlignVCenter
+            echoMode: fld.secret && !fld.reveal ? TextInput.Password : TextInput.Normal
+            passwordCharacter: "•"
+            clip: true
+            font.pixelSize: 13
+            color: fld.c["FG"]
+            selectionColor: fld.c["ACCENT_LOW"]
+            selectedTextColor: fld.c["BG_DEEP"]
+            KeyNavigation.tab: fld.nextInput
+            onAccepted: fld.accepted()
+
+            Text {
+                visible: ti.text === ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: fld.hint
+                font.pixelSize: 13
+                color: fld.c["FG_MUTED"]
+            }
+        }
+
+        Item {
+            visible: fld.secret
+            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            width: 28; height: 28
+
+            Text {
+                anchors.centerIn: parent
+                text: String.fromCodePoint(fld.reveal ? 0xF06D1 : 0xF06D0)
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: 16
+                color: fld.reveal ? fld.c["ACCENT_LOW"] : fld.c["FG_MUTED"]
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { fld.reveal = !fld.reveal; ti.forceActiveFocus() }
+            }
+        }
+    }
+
+    // Segmented control. options: [[value, label], ...]
+    component EntSeg: Rectangle {
+        id: seg
+
+        property var options: []
+        property string current: ""
+        signal picked(string value)
+
+        readonly property var c: ActiveTheme.colors
+
+        implicitHeight: 34
+        radius: 17
+        color: c["BG_DEEP"]
+        border.width: 1
+        border.color: Qt.tint(c["BG_FOCUSED"], Qt.alpha(c["FG"], 0.07))
+
+        Row {
+            anchors { fill: parent; margins: 3 }
+            spacing: 2
+
+            Repeater {
+                model: seg.options
+
+                delegate: Rectangle {
+                    id: opt
+                    required property var modelData
+                    readonly property bool on: modelData[0] === seg.current
+
+                    width: (seg.width - 6 - (seg.options.length - 1) * 2) / seg.options.length
+                    height: parent.height
+                    radius: 14
+                    color: on ? seg.c["ACCENT_LOW"] : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: opt.modelData[1]
+                        font.pixelSize: 12
+                        color: opt.on ? seg.c["BG_DEEP"] : seg.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: seg.picked(opt.modelData[0])
+                    }
+                }
+            }
+        }
+    }
+
+    // Small selectable pill (presets, inner methods)
+    component EntChip: Rectangle {
+        id: chip
+
+        property string label: ""
+        property bool selected: false
+        signal clicked()
+
+        readonly property var c: ActiveTheme.colors
+
+        implicitWidth: chipText.implicitWidth + 24
+        implicitHeight: 28
+        radius: 14
+        color: selected ? c["ACCENT_LOW"] : c["BG_SELECTED"]
+        Behavior on color { ColorAnimation { duration: 120 } }
+
+        Text {
+            id: chipText
+            anchors.centerIn: parent
+            text: chip.label
+            font.pixelSize: 12
+            color: chip.selected ? chip.c["BG_DEEP"] : chip.c["FG_MUTED"]
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: chip.clicked()
+        }
+    }
+
+    // Section label
+    component EntLabel: Text {
+        font.pixelSize: 11
+        color: ActiveTheme.colors["FG_MUTED"]
+    }
+
+    // The sign-in form itself. kind: "eap" (WPA/WPA2 Enterprise) or "leap"
+    component EnterpriseRow: Item {
+        id: ep
+
+        property string kind: "eap"
+        property bool wrong: false
+        signal submitted(var cfg)
+        signal cancelled()
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+
+        // Same inner methods nmtui offers
+        readonly property var eapOptions: [["peap", "PEAP"], ["ttls", "TTLS"],
+                                           ["pwd", "PWD"], ["tls", "TLS"]]
+        readonly property var caOptions: [["system", "System"], ["file", "Path…"],
+                                          ["none", "Don’t check"]]
+        readonly property var innerOptions: ({
+            peap: [["mschapv2", "MSCHAPv2"], ["md5", "MD5"], ["gtc", "GTC"]],
+            ttls: [["pap", "PAP"], ["mschap", "MSCHAP"], ["mschapv2", "MSCHAPv2"],
+                   ["mschapv2-noeap", "MSCHAPv2 (no EAP)"], ["chap", "CHAP"],
+                   ["md5", "MD5"], ["gtc", "GTC"]]
+        })
+
+        property string eap: "peap"
+        property string inner: "mschapv2"
+        property string ca: "none"
+        property bool advanced: false
+
+        property bool editing: false
+        property var profile: null
+        signal forgetRequested()
+
+        function applyProfile(): void {
+            const p = profile
+            if (!p) return
+            if (eapOptions.some(o => o[0] === p.eap)) {
+                eap = p.eap
+                inner = p.inner !== "" ? p.inner : (innerOptions[p.eap]?.[0]?.[0] ?? "")
+            }
+            user.text = p.identity
+            pass.text = p.password
+            keyPass.text = p.keyPassword
+            anon.text = p.anonymous
+            ca = p.ca
+            caPath.text = p.caPath
+            certPath.text = p.clientCert
+            keyPath.text = p.privateKey
+            advanced = !presetPeap && !presetTtls || ca !== "none" || p.anonymous !== ""
+        }
+        onProfileChanged: applyProfile()
+
+        readonly property bool isEap: kind === "eap"
+        readonly property bool isTls: isEap && eap === "tls"
+        readonly property bool hasInner: isEap && (eap === "peap" || eap === "ttls")
+        readonly property bool presetPeap: eap === "peap" && inner === "mschapv2"
+        readonly property bool presetTtls: eap === "ttls" && inner === "pap"
+
+        readonly property bool valid: {
+            if (user.text.length === 0) return false
+            if (isTls) {
+                if (certPath.text.length === 0 || keyPath.text.length === 0) return false
+            } else if (pass.text.length === 0 && !editing) return false
+            if (isEap && eap !== "pwd" && ca === "file" && caPath.text.length === 0) return false
+            return true
+        }
+
+        function setEap(m: string): void {
+            eap = m
+            const l = innerOptions[m]
+            if (l && !l.some(o => o[0] === inner)) inner = l[0][0]
+        }
+
+        function submit(): void {
+            if (!valid) return
+            ep.submitted({
+                kind: kind, eap: eap, inner: inner,
+                identity: user.text, password: pass.text, anonymous: anon.text,
+                ca: ca, caPath: caPath.text,
+                clientCert: certPath.text, privateKey: keyPath.text,
+                keyPassword: keyPass.text
+            })
+            pass.text = ""
+            keyPass.text = ""
+        }
+
+        implicitHeight: col.implicitHeight + 12
+
+        Component.onCompleted: { applyProfile(); user.input.forceActiveFocus() }
+        Keys.onEscapePressed: event => { event.accepted = true; ep.cancelled() }
+
+        ColumnLayout {
+            id: col
+            anchors {
+                left: parent.left; leftMargin: 60
+                right: parent.right; rightMargin: 18
+                top: parent.top; topMargin: 2
+            }
+            spacing: 8
+
+            // Presets
+            Flow {
+                visible: ep.isEap
+                Layout.fillWidth: true
+                Layout.preferredHeight: childrenRect.height
+                spacing: 6
+
+                EntChip {
+                    label: "PEAP · MSCHAPv2"
+                    selected: ep.presetPeap
+                    onClicked: { ep.eap = "peap"; ep.inner = "mschapv2" }
+                }
+                EntChip {
+                    label: "TTLS · PAP"
+                    selected: ep.presetTtls
+                    onClicked: { ep.eap = "ttls"; ep.inner = "pap" }
+                }
+                EntChip {
+                    label: "Custom"
+                    selected: !ep.presetPeap && !ep.presetTtls
+                    onClicked: ep.advanced = true
+                }
+            }
+
+            // Main fields
+            EntField {
+                id: user
+                Layout.fillWidth: true
+                hint: ep.wrong ? "Wrong credentials, try again"
+                               : (ep.isTls ? "Identity" : "Username")
+                nextInput: ep.isTls ? certPath.input : pass.input
+                onAccepted: nextInput.forceActiveFocus()
+            }
+            EntField {
+                id: pass
+                visible: !ep.isTls
+                Layout.fillWidth: true
+                hint: ep.editing ? "Password (leave empty to keep)" : "Password"
+                secret: true
+                onAccepted: ep.submit()
+            }
+            EntField {
+                id: certPath
+                visible: ep.isTls
+                Layout.fillWidth: true
+                hint: "Client certificate path"
+                nextInput: keyPath.input
+                onAccepted: keyPath.input.forceActiveFocus()
+            }
+            EntField {
+                id: keyPath
+                visible: ep.isTls
+                Layout.fillWidth: true
+                hint: "Private key path"
+                nextInput: keyPass.input
+                onAccepted: keyPass.input.forceActiveFocus()
+            }
+            EntField {
+                id: keyPass
+                visible: ep.isTls
+                Layout.fillWidth: true
+                hint: "Key password (optional)"
+                secret: true
+                onAccepted: ep.submit()
+            }
+
+            // Advanced toggle
+            Item {
+                visible: ep.isEap
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24
+
+                Row {
+                    anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                    spacing: 4
+
+                    Text {
+                        text: "Advanced"
+                        font.pixelSize: 12
+                        color: ep.advanced ? ep.c["ACCENT_LOW"] : ep.c["FG_MUTED"]
+                    }
+                    Text {
+                        text: String.fromCodePoint(ep.advanced ? 0xF0143 : 0xF0140)
+                        font.family: ep.iconFont
+                        font.pixelSize: 14
+                        color: ep.advanced ? ep.c["ACCENT_LOW"] : ep.c["FG_MUTED"]
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: ep.advanced = !ep.advanced
+                }
+            }
+
+            // Advanced options
+            ColumnLayout {
+                visible: ep.isEap && ep.advanced
+                Layout.fillWidth: true
+                spacing: 6
+
+                EntLabel { text: "EAP METHOD"; Layout.leftMargin: 14; Layout.topMargin: 4 }
+                EntSeg {
+                    Layout.fillWidth: true
+                    options: ep.eapOptions
+                    current: ep.eap
+                    onPicked: value => ep.setEap(value)
+                }
+
+                EntLabel {
+                    visible: ep.hasInner
+                    text: "INNER AUTHENTICATION"
+                    Layout.leftMargin: 14; Layout.topMargin: 6
+                }
+                Flow {
+                    visible: ep.hasInner
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: childrenRect.height
+                    spacing: 6
+
+                    Repeater {
+                        model: ep.innerOptions[ep.eap] ?? []
+
+                        delegate: EntChip {
+                            required property var modelData
+                            label: modelData[1]
+                            selected: modelData[0] === ep.inner
+                            onClicked: ep.inner = modelData[0]
+                        }
+                    }
+                }
+
+                EntLabel {
+                    visible: ep.hasInner
+                    text: "ANONYMOUS IDENTITY"
+                    Layout.leftMargin: 14; Layout.topMargin: 6
+                }
+                EntField {
+                    id: anon
+                    visible: ep.hasInner
+                    Layout.fillWidth: true
+                    hint: "Optional"
+                    onAccepted: ep.submit()
+                }
+
+                EntLabel {
+                    visible: ep.eap !== "pwd"
+                    text: "CA CERTIFICATE"
+                    Layout.leftMargin: 14; Layout.topMargin: 6
+                }
+                EntSeg {
+                    visible: ep.eap !== "pwd"
+                    Layout.fillWidth: true
+                    options: ep.caOptions
+                    current: ep.ca
+                    onPicked: value => ep.ca = value
+                }
+                EntField {
+                    id: caPath
+                    visible: ep.eap !== "pwd" && ep.ca === "file"
+                    Layout.fillWidth: true
+                    hint: "Path to CA certificate"
+                    onAccepted: ep.submit()
+                }
+            }
+
+            // Buttons
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 8
+
+                Rectangle {
+                    visible: ep.editing
+                    implicitWidth: epForget.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: Qt.alpha(ep.c["ANSI_RED"], 0.15)
+
+                    Row {
+                        id: epForget
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: String.fromCodePoint(0xF01B4)
+                            font.family: ep.iconFont
+                            font.pixelSize: 14
+                            color: ep.c["ANSI_RED"]
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Forget"
+                            font.pixelSize: 13
+                            color: ep.c["ANSI_RED"]
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ep.forgetRequested()
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    implicitWidth: cancelLabel.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: ep.c["BG_SELECTED"]
+
+                    Text {
+                        id: cancelLabel
+                        anchors.centerIn: parent
+                        text: "Cancel"
+                        font.pixelSize: 13
+                        color: ep.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ep.cancelled()
+                    }
+                }
+                Rectangle {
+                    implicitWidth: connectLabel.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: ep.valid ? ep.c["ACCENT_LOW"] : ep.c["BG_SELECTED"]
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    Text {
+                        id: connectLabel
+                        anchors.centerIn: parent
+                        text: ep.editing ? "Save" : "Connect"
+                        font.pixelSize: 13
+                        color: ep.valid ? ep.c["BG_DEEP"] : ep.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: ep.submit()
+                    }
+                }
+            }
+        }
+    }
+
+    // Saved password-only network: shows the saved password (hidden until the eye is
+    // pressed), lets you change it, or forget the network
+    component PskEditRow: Item {
+        id: pe
+
+        property var profile: null
+        signal submitted(string psk)
+        signal cancelled()
+        signal forgetRequested()
+
+        readonly property var c: ActiveTheme.colors
+        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string saved: profile?.psk ?? ""
+        readonly property bool valid: field.text.length >= 8 && field.text !== saved
+
+        function submit(): void {
+            if (valid) pe.submitted(field.text)
+        }
+
+        onProfileChanged: field.text = profile?.psk ?? ""
+
+        implicitHeight: col.implicitHeight + 12
+
+        Component.onCompleted: field.input.forceActiveFocus()
+        Keys.onEscapePressed: event => { event.accepted = true; pe.cancelled() }
+
+        ColumnLayout {
+            id: col
+            anchors {
+                left: parent.left; leftMargin: 60
+                right: parent.right; rightMargin: 18
+                top: parent.top; topMargin: 2
+            }
+            spacing: 8
+
+            EntField {
+                id: field
+                Layout.fillWidth: true
+                hint: "Password"
+                secret: true
+                onAccepted: pe.submit()
+            }
+
+            Text {
+                visible: pe.profile !== null && pe.saved === ""
+                Layout.fillWidth: true
+                leftPadding: 6
+                wrapMode: Text.WordWrap
+                text: "The saved password can’t be read. You can still set a new one."
+                font.pixelSize: 12
+                color: pe.c["FG_MUTED"]
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Rectangle {
+                    implicitWidth: peForget.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: Qt.alpha(pe.c["ANSI_RED"], 0.15)
+
+                    Row {
+                        id: peForget
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: String.fromCodePoint(0xF01B4)     // nf-md-delete
+                            font.family: pe.iconFont
+                            font.pixelSize: 14
+                            color: pe.c["ANSI_RED"]
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Forget"
+                            font.pixelSize: 13
+                            color: pe.c["ANSI_RED"]
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: pe.forgetRequested()
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    implicitWidth: peCancel.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: pe.c["BG_SELECTED"]
+
+                    Text {
+                        id: peCancel
+                        anchors.centerIn: parent
+                        text: "Cancel"
+                        font.pixelSize: 13
+                        color: pe.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: pe.cancelled()
+                    }
+                }
+                Rectangle {
+                    implicitWidth: peSave.implicitWidth + 24
+                    implicitHeight: 34
+                    radius: 17
+                    color: pe.valid ? pe.c["ACCENT_LOW"] : pe.c["BG_SELECTED"]
+                    Behavior on color { ColorAnimation { duration: 120 } }
+
+                    Text {
+                        id: peSave
+                        anchors.centerIn: parent
+                        text: "Save"
+                        font.pixelSize: 13
+                        color: pe.valid ? pe.c["BG_DEEP"] : pe.c["FG_MUTED"]
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: pe.submit()
+                    }
+                }
+            }
+        }
+    }
+
     // ── Layout ───────────────────────────────────────
 
     RowLayout {
@@ -1046,12 +1704,18 @@ Item {
 
                             width: wifiList.width
                             height: modelData.kind === "network" ? 44
-                                  : modelData.kind === "password" ? 56 : 36
+                                  : modelData.kind === "password" ? 56
+                                  : (modelData.kind === "enterprise" || modelData.kind === "pskedit")
+                                        ? (entryLoader.item?.implicitHeight ?? 0)
+                                  : 36
 
                             Loader {
+                                id: entryLoader
                                 anchors.fill: parent
                                 sourceComponent: wEntry.modelData.kind === "network" ? networkRow
                                                : wEntry.modelData.kind === "password" ? passwordRow
+                                               : wEntry.modelData.kind === "enterprise" ? enterpriseRow
+                                               : wEntry.modelData.kind === "pskedit" ? pskEditRow
                                                : wifiNote
                             }
 
@@ -1067,6 +1731,11 @@ Item {
                                     working: NetworkService.workingOf(n)
                                     lock: NetworkService.secured(n)
                                     forgettable: n?.known ?? false
+                                    editable: NetworkService.promptKind(n) !== ""
+                                    formOpen: NetworkService.promptFor === n
+                                    onEditRequested: NetworkService.promptFor === n
+                                                     ? NetworkService.cancelPrompt()
+                                                     : NetworkService.edit(n)
                                     onActivated: NetworkService.activate(n)
                                     onForgetRequested: NetworkService.forget(n)
                                 }
@@ -1077,6 +1746,27 @@ Item {
                                     hint: NetworkService.wrongPassword ? "Wrong password, try again" : "Password"
                                     onSubmitted: psk => NetworkService.submitPassword(psk)
                                     onCancelled: NetworkService.cancelPrompt()
+                                }
+                            }
+                            Component {
+                                id: enterpriseRow
+                                EnterpriseRow {
+                                    kind: NetworkService.promptKind(wEntry.modelData.network)
+                                    wrong: NetworkService.wrongPassword
+                                    editing: NetworkService.editing
+                                    profile: NetworkService.profile
+                                    onSubmitted: cfg => NetworkService.submitEnterprise(cfg)
+                                    onCancelled: NetworkService.cancelPrompt()
+                                    onForgetRequested: NetworkService.forget(wEntry.modelData.network)
+                                }
+                            }
+                            Component {
+                                id: pskEditRow
+                                PskEditRow {
+                                    profile: NetworkService.profile
+                                    onSubmitted: psk => NetworkService.savePsk(psk)
+                                    onCancelled: NetworkService.cancelPrompt()
+                                    onForgetRequested: NetworkService.forget(wEntry.modelData.network)
                                 }
                             }
                             Component {

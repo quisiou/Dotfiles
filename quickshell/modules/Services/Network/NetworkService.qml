@@ -78,6 +78,10 @@ Singleton {
     property var failed: null           // network whose last attempt failed
     property var _pending: null
     property bool _sentPsk: false
+    property var _eapBusy: null         // network being set up through nmcli
+    property string failedReason: ""    // short reason for `failed`, when we have one
+    property bool editing: false        // `promptFor` is a saved profile being edited
+    property var profile: null          // that profile's saved settings, read from nmcli
 
     Connections {
         target: root._pending
@@ -111,11 +115,29 @@ Singleton {
             || s === WifiSecurityType.Sae
     }
 
+    function canEap(network): bool {
+        const s = network?.security
+        return s === WifiSecurityType.WpaEap || s === WifiSecurityType.Wpa2Eap
+    }
+
+    function canLeap(network): bool {
+        return network?.security === WifiSecurityType.Leap
+    }
+
+    // What the UI should ask for: "psk" | "eap" | "leap" | "" (unsupported)
+    function promptKind(network): string {
+        if (canPsk(network))  return "psk"
+        if (canEap(network))  return "eap"
+        if (canLeap(network)) return "leap"
+        return ""
+    }
+
     // The one action a row click does
     function activate(network): void {
         if (!network) return
         promptFor = null
         failed = null
+        failedReason = ""
         wrongPassword = false
         _sentPsk = false
 
@@ -138,6 +160,205 @@ Singleton {
         n.connectWithPsk(psk)
     }
 
+    // The inner method lives in a different NetworkManager property depending on the
+    // EAP method (and, for TTLS, on the inner method itself): [ property, value ]
+    readonly property var _phase2: ({
+        peap: {
+            mschapv2: ["phase2-auth", "mschapv2"],
+            md5:      ["phase2-auth", "md5"],
+            gtc:      ["phase2-auth", "gtc"]
+        },
+        ttls: {
+            pap:              ["phase2-auth",    "pap"],
+            mschap:           ["phase2-auth",    "mschap"],
+            chap:             ["phase2-auth",    "chap"],
+            "mschapv2-noeap": ["phase2-auth",    "mschapv2"],
+            mschapv2:         ["phase2-autheap", "mschapv2"],
+            md5:              ["phase2-autheap", "md5"],
+            gtc:              ["phase2-autheap", "gtc"]
+        }
+    })
+
+    function _path(p: string): string {
+        return (p ?? "").startsWith("~/") ? Quickshell.env("HOME") + p.slice(1) : (p ?? "")
+    }
+
+    // cfg: { kind: "eap" | "leap", eap, inner, identity, password, anonymous,
+    //        ca: "none" | "system" | "file", caPath,
+    //        clientCert, privateKey, keyPassword }
+    function _nmProps(cfg): var {
+        const keepPw = cfg.editing && (cfg.password ?? "") === ""
+
+        if (cfg.kind === "leap") {
+            const l = ["wifi-sec.key-mgmt", "ieee8021x", "wifi-sec.auth-alg", "leap",
+                       "wifi-sec.leap-username", cfg.identity]
+            if (!keepPw) l.push("wifi-sec.leap-password", cfg.password,
+                                "wifi-sec.leap-password-flags", "0")
+            return l
+        }
+
+        const p = ["wifi-sec.key-mgmt", "wpa-eap"]
+        const add = (k, v) => p.push("802-1x." + k, v ?? "")
+
+        add("eap", cfg.eap)
+        add("identity", cfg.identity)
+
+        if (cfg.eap !== "tls" && !keepPw) {
+            add("password", cfg.password)
+            add("password-flags", "0")
+        }
+
+        if (cfg.eap === "peap" || cfg.eap === "ttls") {
+            const [prop, val] = _phase2[cfg.eap][cfg.inner] ?? ["phase2-auth", ""]
+            // Always set both, so switching method on an existing profile clears the other
+            add("phase2-auth",    prop === "phase2-auth"    ? val : "")
+            add("phase2-autheap", prop === "phase2-autheap" ? val : "")
+            add("anonymous-identity", cfg.anonymous)
+        }
+
+        if (cfg.eap === "tls") {
+            add("client-cert", _path(cfg.clientCert))
+            add("private-key", _path(cfg.privateKey))
+            if (!(cfg.editing && (cfg.keyPassword ?? "") === "")) {
+                add("private-key-password", cfg.keyPassword)
+                add("private-key-password-flags", "0")
+            }
+        }
+
+        if (cfg.eap !== "pwd") {
+            add("ca-cert", cfg.ca === "file" ? _path(cfg.caPath) : "")
+            add("system-ca-certs", cfg.ca === "system" ? "yes" : "no")
+        }
+        return p
+    }
+
+    function submitEnterprise(cfg): void {
+        const n = promptFor
+        if (!n || _eapBusy || !wifiDevice) return
+        cfg.editing = editing               // read before clearing promptFor resets it
+        promptFor = null
+        failed = null
+        failedReason = ""
+        wrongPassword = false
+        _eapBusy = n
+
+        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name]
+                          .concat(_nmProps(cfg))
+        eapProc.running = true
+    }
+
+    function savePsk(psk: string): void {
+        const n = promptFor
+        if (!n || _eapBusy || !wifiDevice) return
+        promptFor = null
+        failed = null
+        failedReason = ""
+        wrongPassword = false
+        _eapBusy = n
+
+        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name,
+                           "wifi-sec.psk", psk, "wifi-sec.psk-flags", "0"]
+        eapProc.running = true
+    }
+
+    // Updates the profile if one with this name exists (e.g. made in nmtui),
+    // otherwise creates it, then brings it up.
+    readonly property string _eapScript: `
+        ssid=$1; ifname=$2; shift 2
+        if nmcli connection show id "$ssid" >/dev/null 2>&1; then
+            nmcli connection modify id "$ssid" "$@" || exit 1
+        else
+            nmcli connection add type wifi con-name "$ssid" ifname "$ifname" ssid "$ssid" "$@" || exit 1
+        fi
+        nmcli connection up id "$ssid" ifname "$ifname"
+    `
+
+    Process {
+        id: eapProc
+        stderr: StdioCollector { id: eapErr }
+        onExited: code => {
+            const n = root._eapBusy
+            root._eapBusy = null
+            if (!n || code === 0) return
+            const msg = eapErr.text.trim().split("\n").pop()
+            console.log("wifi: enterprise connect to", n.name, "failed:", msg)
+            root.failedReason = /secrets|supplicant|authentication|802-1x/i.test(msg)
+                ? (root.promptKind(n) === "psk" ? "Wrong password" : "Wrong username or password")
+                : ""
+            root.failed = n
+        }
+    }
+
+    // ── Editing a saved profile ──────────────────────
+    function edit(network): void {
+        if (!network) return
+        failed = null
+        failedReason = ""
+        wrongPassword = false
+        profile = null
+        editing = network.known
+        promptFor = network
+        if (network.known) {
+            readProc.command = ["nmcli", "-t", "-s", "connection", "show", "id", network.name]
+            readProc.running = true
+        }
+    }
+
+    // Closing the form always ends edit mode
+    onPromptForChanged: {
+        if (!promptFor) { editing = false; profile = null }
+    }
+
+    // "802-1x.eap:ttls" lines -> { "802-1x.eap": "ttls" }
+    function _parseProfile(text: string): var {
+        const out = {}
+        for (const line of text.split("\n")) {
+            const i = line.indexOf(":")
+            if (i < 0) continue
+            const v = line.slice(i + 1).replace(/\\(.)/g, "$1")     // terse mode escapes : and \
+            out[line.slice(0, i)] = (v === "--") ? "" : v
+        }
+        return out
+    }
+
+    // NetworkManager properties -> the form's fields (the reverse of _nmProps)
+    function _formFromProfile(p): var {
+        const sec = "802-11-wireless-security."
+        const strip = s => (s ?? "").replace(/^file:\/\//, "")
+
+        const eap = (p["802-1x.eap"] ?? "").split(",")[0]
+        const p2  = p["802-1x.phase2-auth"] ?? ""
+        const p2e = p["802-1x.phase2-autheap"] ?? ""
+
+        let inner = ""
+        if (eap === "ttls")      inner = p2e !== "" ? p2e : (p2 === "mschapv2" ? "mschapv2-noeap" : p2)
+        else if (eap === "peap") inner = p2 !== "" ? p2 : p2e
+
+        const caPath = strip(p["802-1x.ca-cert"])
+        return {
+            eap: eap,
+            inner: inner,
+            identity: p["802-1x.identity"] || p[sec + "leap-username"] || "",
+            password: p["802-1x.password"] || p[sec + "leap-password"] || "",
+            anonymous: p["802-1x.anonymous-identity"] ?? "",
+            ca: caPath !== "" ? "file" : (p["802-1x.system-ca-certs"] === "yes" ? "system" : "none"),
+            caPath: caPath,
+            clientCert: strip(p["802-1x.client-cert"]),
+            privateKey: strip(p["802-1x.private-key"]),
+            keyPassword: p["802-1x.private-key-password"] ?? "",
+            psk: p[sec + "psk"] ?? ""
+        }
+    }
+
+    Process {
+        id: readProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (root.editing) root.profile = root._formFromProfile(root._parseProfile(text))
+            }
+        }
+    }
+
     function cancelPrompt(): void {
         promptFor = null
         wrongPassword = false
@@ -155,18 +376,24 @@ Singleton {
     }
 
     function workingOf(network): bool {
-        return !!network && network.stateChanging
+        return !!network && (network.stateChanging || _eapBusy === network)
     }
 
     // One line of status for a row
     function statusOf(network): string {
         if (!network) return ""
+        if (_eapBusy === network) return "Connecting…"
         if (network.stateChanging) return network.connected ? "Disconnecting…" : "Connecting…"
         if (promptFor === network) {
-            if (!canPsk(network)) return "Enterprise (not supported)"
-            return wrongPassword ? "Wrong password" : "Password required"
+            if (editing) return "Editing"
+            switch (promptKind(network)) {
+            case "psk":  return wrongPassword ? "Wrong password" : "Password required"
+            case "eap":
+            case "leap": return wrongPassword ? "Wrong credentials" : "Sign-in required"
+            default:     return "Not supported"
+            }
         }
-        if (failed === network) return "Couldn't connect"
+        if (failed === network) return failedReason !== "" ? failedReason : "Couldn't connect"
         if (network.connected) return "Connected · " + qualityOf(network.signalStrength)
         if (network.known) return "Saved"
         return secured(network) ? "Secured" : "Open"
