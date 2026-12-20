@@ -156,7 +156,7 @@ Variants {
                                             color:            Colors.map["FG"]
                                             font.pixelSize:   15
                                             font.bold:        true
-                                            font.family:      "JetBrainsMono Nerd Font"
+                                            font.family: Icons.font
 
                                             anchors {
                                                 left:           parent.left
@@ -188,7 +188,7 @@ Variants {
                                             text:             card.entry?.body ?? ""
                                             color:            Colors.map["FG_DARK"]
                                             font.pixelSize:   13
-                                            font.family:      "JetBrainsMono Nerd Font"
+                                            font.family: Icons.font
 
                                             anchors {
                                                 left:           parent.left
@@ -246,7 +246,7 @@ Variants {
                                 text:    card.entry?.appName?.charAt(0)?.toUpperCase() ?? "?"
                                 color:   card.accentColor
                                 font.pixelSize: 20
-                                font.family:    "JetBrainsMono Nerd Font"
+                                font.family: Icons.font
                                 visible: (card.entry?.icon ?? "") === ""
                             }
                         }

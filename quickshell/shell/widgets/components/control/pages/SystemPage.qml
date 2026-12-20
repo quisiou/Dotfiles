@@ -25,27 +25,6 @@ Item {
     readonly property var _c: Colors.map
     readonly property real _leftWidth: (width - 14) * 0.565
 
-    // Nerd Font (Material Design) glyphs, all in one place. If one shows as an
-    // empty box, fix its code point here.
-    readonly property var _i: ({
-        wifi:         String.fromCodePoint(0xF05A9),
-        wifiOff:      String.fromCodePoint(0xF05AA),
-        bluetooth:    String.fromCodePoint(0xF00AF),
-        bluetoothOff: String.fromCodePoint(0xF00B2),
-        airplane:     String.fromCodePoint(0xF001D),
-        focus:        String.fromCodePoint(0xF0377),
-        night:        String.fromCodePoint(0xF0594),
-        power:        String.fromCodePoint(0xF04C5),
-        brightness:   String.fromCodePoint(0xF05A8),
-        volume:       String.fromCodePoint(0xF057E),
-        volumeOff:    String.fromCodePoint(0xF0581),
-        camera:       String.fromCodePoint(0xF0100),
-        session:      String.fromCodePoint(0xF0425),
-        saver:        String.fromCodePoint(0xF032A),
-        balanced:     String.fromCodePoint(0xF05D1),
-        performance:  String.fromCodePoint(0xF0241)
-    })
-
     // ── Derived state ────────────────────────────────
 
     readonly property string _wifiSubtitle: {
@@ -147,37 +126,6 @@ Item {
         return out
     }
 
-    // BlueZ icon name -> Nerd Font glyph
-    function _deviceGlyph(name) {
-        const n = name ?? ""
-        if (n.startsWith("audio-headset") || n.startsWith("audio-headphones"))
-            return String.fromCodePoint(0xF02CB)    // headphones
-        if (n.startsWith("audio-"))      return String.fromCodePoint(0xF04C3)    // speaker
-        if (n === "input-keyboard")      return String.fromCodePoint(0xF030C)
-        if (n === "input-mouse")         return String.fromCodePoint(0xF037D)
-        if (n === "input-gaming")        return String.fromCodePoint(0xF0297)
-        if (n === "phone")               return String.fromCodePoint(0xF011C)
-        if (n === "computer")            return String.fromCodePoint(0xF0322)
-        if (n === "video-display")       return String.fromCodePoint(0xF0379)
-        if (n === "printer")             return String.fromCodePoint(0xF042A)
-        return root._i.bluetooth
-    }
-
-    // Audio device kind (from VolumeService.kindOf) -> Nerd Font glyph
-    function _audioGlyph(kind) {
-        switch (kind) {
-        case "bluetooth":
-        case "headphones": return String.fromCodePoint(0xF02CB)    // headphones
-        case "hdmi":       return String.fromCodePoint(0xF0379)    // monitor
-        case "usb":        return String.fromCodePoint(0xF0553)    // usb
-        case "webcam":     return String.fromCodePoint(0xF0567)    // webcam
-        case "mic":        return String.fromCodePoint(0xF036C)    // microphone
-        case "mic-off":    return String.fromCodePoint(0xF036D)    // microphone off
-        case "app":        return String.fromCodePoint(0xF0387)    // music note
-        default:           return String.fromCodePoint(0xF04C3)    // speaker
-        }
-    }
-
     // Flat list for the sound block: Output, then Input
     readonly property var _audioEntries: {
         const out = [{ key: "h-out", kind: "label", text: "Output" }]
@@ -226,7 +174,7 @@ Item {
         id: pill
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
         property alias details: detailsArea.data
         property real detailsTop: collapsedHeight
 
@@ -433,7 +381,7 @@ Item {
                 id: chevron
                 visible: tile.expandable && !tile._compact
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                text: String.fromCodePoint(0xF0142)     // nf-md-chevron_right
+                text: Icons.glyph("chevron-right-md")     // nf-md-chevron_right
                 font.family: tile.iconFont
                 font.pixelSize: 16
                 color: tile.c["FG_MUTED"]
@@ -548,7 +496,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: String.fromCodePoint(0xF0142)
+                    text: Icons.glyph("chevron-right-md")
                     font.family: slider.iconFont
                     font.pixelSize: 16
                     color: slider.c["FG_MUTED"]
@@ -572,7 +520,7 @@ Item {
         property bool busy: false
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
 
         Text {
             anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
@@ -717,7 +665,7 @@ Item {
         property bool formOpen: false           // this row's edit form is showing
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
         readonly property color _iconColor: highlighted ? c["BG_DEEP"] : c["FG_MUTED"]
         property bool menuOpen: false
 
@@ -851,7 +799,7 @@ Item {
             Text {                              // lock
                 visible: row.lock
                 anchors.verticalCenter: parent.verticalCenter
-                text: String.fromCodePoint(0xF033E)     // nf-md-lock
+                text: Icons.glyph("lock-md")     // nf-md-lock
                 font.family: row.iconFont
                 font.pixelSize: 14
                 color: row.c["FG_MUTED"]
@@ -873,7 +821,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: String.fromCodePoint(0xF01D8)     // nf-md-dots_horizontal
+                    text: Icons.glyph("more")     // nf-md-dots_horizontal
                     font.family: row.iconFont
                     font.pixelSize: 18
                     color: row.formOpen ? row.c["WARNING"] : row.c["FG_MUTED"]
@@ -938,7 +886,7 @@ Item {
         signal cancelled()
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
         readonly property bool valid: input.text.length >= 8        // WPA minimum
         property bool reveal: false
 
@@ -993,7 +941,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: String.fromCodePoint(pw.reveal ? 0xF06D1 : 0xF06D0)   // eye-off / eye
+                    text: Icons.glyph(pw.reveal ? "eye-off" : "eye")   // eye-off / eye
                     font.family: pw.iconFont
                     font.pixelSize: 16
                     color: pw.reveal ? pw.c["ACCENT_LOW"] : pw.c["FG_MUTED"]
@@ -1036,7 +984,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: String.fromCodePoint(0xF0156)         // nf-md-close
+                text: Icons.glyph("close-md")         // nf-md-close
                 font.family: pw.iconFont
                 font.pixelSize: 16
                 color: pw.c["FG_MUTED"]
@@ -1102,8 +1050,8 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: String.fromCodePoint(fld.reveal ? 0xF06D1 : 0xF06D0)
-                font.family: "JetBrainsMono Nerd Font"
+                text: Icons.glyph(fld.reveal ? "eye-off" : "eye")
+                font.family: Icons.font
                 font.pixelSize: 16
                 color: fld.reveal ? fld.c["ACCENT_LOW"] : fld.c["FG_MUTED"]
             }
@@ -1210,7 +1158,7 @@ Item {
         signal cancelled()
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
 
         // Same inner methods nmtui offers
         readonly property var eapOptions: [["peap", "PEAP"], ["ttls", "TTLS"],
@@ -1391,7 +1339,7 @@ Item {
                         color: ep.advanced ? ep.c["ACCENT_LOW"] : ep.c["FG_MUTED"]
                     }
                     Text {
-                        text: String.fromCodePoint(ep.advanced ? 0xF0143 : 0xF0140)
+                        text: Icons.glyph(ep.advanced ? "chevron-up-md" : "chevron-down-md")
                         font.family: ep.iconFont
                         font.pixelSize: 14
                         color: ep.advanced ? ep.c["ACCENT_LOW"] : ep.c["FG_MUTED"]
@@ -1524,7 +1472,7 @@ Item {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: String.fromCodePoint(0xF01B4)
+                            text: Icons.glyph("delete")
                             font.family: ep.iconFont
                             font.pixelSize: 14
                             color: ep.c["ANSI_RED"]
@@ -1599,7 +1547,7 @@ Item {
         signal forgetRequested()
 
         readonly property var c: Colors.map
-        readonly property string iconFont: "JetBrainsMono Nerd Font"
+        readonly property string iconFont: Icons.font
         readonly property string saved: profile?.psk ?? ""
         readonly property bool savedAuto: profile?.autoconnect ?? true
 
@@ -1692,7 +1640,7 @@ Item {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: String.fromCodePoint(0xF01B4)     // nf-md-delete
+                            text: Icons.glyph("delete")     // nf-md-delete
                             font.family: pe.iconFont
                             font.pixelSize: 14
                             color: pe.c["ANSI_RED"]
@@ -1814,7 +1762,7 @@ Item {
             id: header
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 44
-            glyph: String.fromCodePoint(0xF0415)        // nf-md-plus
+            glyph: Icons.glyph("plus")        // nf-md-plus
             title: "Add network…"
             status: "Hidden, or not in range"
             highlighted: an.open
@@ -1986,7 +1934,7 @@ Item {
 
             QuickTile {
                 column: 0; row: 0
-                icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
+                icon: NetworkService.enabled ? Icons.glyph("wifi") : Icons.glyph("wifi-off")
                 iconSource: Icons.svg(NetworkService.iconName)
                 title: "Wi-Fi"
                 subtitle: root._wifiSubtitle
@@ -2027,6 +1975,7 @@ Item {
                         anchors { fill: parent; topMargin: wifiTabs.visible ? 44 : 0 }
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
+                        cacheBuffer: 100000     // short list: keep all rows alive so contentHeight is exact, not estimated
 
                         ScrollBar.vertical: ListBar {}
 
@@ -2064,7 +2013,7 @@ Item {
                                 id: networkRow
                                 ListRow {
                                     readonly property var n: wEntry.modelData.network
-                                    glyph: n?.savedOnly ? root._i.wifiOff : root._i.wifi
+                                    glyph: n?.savedOnly ? Icons.glyph("wifi-off") : Icons.glyph("wifi")
                                     iconSource: n?.savedOnly ? ""
                                         : Icons.svg(NetworkService.signalIconName(Math.round((n?.signalStrength ?? 0) * 100)))
                                     title: n?.name ?? ""
@@ -2152,7 +2101,7 @@ Item {
 
             QuickTile {
                 column: 1; row: 0
-                icon: root._i.focus
+                icon: Icons.glyph("focus")
                 title: "Focus"
                 subtitle: active ? "On" : "Off"
                 active: NotificationService.dnd
@@ -2161,7 +2110,7 @@ Item {
 
             QuickTile {
                 column: 0; row: 4
-                icon: BluetoothService.enabled ? root._i.bluetooth : root._i.bluetoothOff
+                icon: BluetoothService.enabled ? Icons.glyph("bluetooth") : Icons.glyph("bluetooth-off")
                 iconSource: Icons.svg(BluetoothService.iconName)
                 title: "Bluetooth"
                 subtitle: root._btSubtitle
@@ -2208,7 +2157,7 @@ Item {
                                 id: deviceRow
                                 ListRow {
                                     readonly property var d: entry.modelData.device
-                                    glyph: root._deviceGlyph(d?.icon)
+                                    glyph: Icons.bluetoothDevice(d?.icon)
                                     title: d ? (d.name || d.address) : ""
                                     status: BluetoothService.statusOf(d)
                                     highlighted: d?.connected ?? false
@@ -2244,7 +2193,7 @@ Item {
 
             QuickTile {
                 column: 1; row: 4
-                icon: root._i.night
+                icon: Icons.glyph("night")
                 title: "Night light"
                 subtitle: active ? NightLightService.temperature + " K" : "Off"
                 active: NightLightService.enabled
@@ -2253,7 +2202,7 @@ Item {
 
             QuickTile {
                 column: 0; row: 8
-                icon: root._i.airplane
+                icon: Icons.glyph("airplane")
                 iconSource: Icons.svg(active ? "airplane-mode-active" : "airplane-mode-disabled")
                 title: "Airplane mode"
                 subtitle: active ? "On" : "Off"
@@ -2264,7 +2213,7 @@ Item {
             QuickTile {
                 id: powerTile
                 column: 1; row: 8
-                icon: root._i.power
+                icon: Icons.glyph("power")
                 title: "Power mode"
                 subtitle: PowerProfileService.label
                 active: !PowerProfileService.balanced
@@ -2343,7 +2292,7 @@ Item {
 
                                     Text {
                                         anchors.centerIn: parent
-                                        text: root._i[opt.modelData.key]
+                                        text: Icons.glyph("power-" + opt.modelData.key)
                                         font.family: powerTile.iconFont
                                         font.pixelSize: Math.round(optKnob.width * 0.45)
                                         color: opt.selected ? powerTile.c["BG_DEEP"] : powerTile.c["FG_MUTED"]
@@ -2378,7 +2327,7 @@ Item {
                                     id: optCheck
                                     visible: opt.selected
                                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                                    text: String.fromCodePoint(0xF012C)         // nf-md-check
+                                    text: Icons.glyph("check-md")         // nf-md-check
                                     font.family: powerTile.iconFont
                                     font.pixelSize: 18
                                     color: powerTile.c["ACCENT_LOW"]
@@ -2400,14 +2349,14 @@ Item {
 
             QuickSlider {
                 column: 0; row: 12
-                icon: root._i.brightness
+                icon: Icons.glyph("brightness")
                 value: BrightnessService.value
                 onMoved: v => BrightnessService.setValue(Math.max(0.02, v))   // never go fully black
             }
 
             QuickSlider {
                 column: 0; row: 15
-                icon: VolumeService.muted ? root._i.volumeOff : root._i.volume
+                icon: VolumeService.muted ? Icons.glyph("volume-off") : Icons.glyph("volume")
                 value: VolumeService.volume
                 dimmed: VolumeService.muted
                 expandable: true
@@ -2457,7 +2406,7 @@ Item {
                                     readonly property bool isDef: VolumeService.isDefault(nd)
                                     readonly property bool micMuted: isMic && VolumeService.nodeMuted(nd)
 
-                                    glyph: root._audioGlyph(micMuted ? "mic-off" : VolumeService.kindOf(nd))
+                                    glyph: Icons.audioKind(micMuted ? "mic-off" : VolumeService.kindOf(nd))
                                     title: VolumeService.labelOf(nd)
                                     status: micMuted ? "Muted"
                                           : isDef ? "In use · " + VolumeService.subtitleOf(nd)
@@ -2466,7 +2415,7 @@ Item {
                                     highlighted: isDef
 
                                     // Mute button: only on the microphone in use
-                                    actionGlyph: (isMic && isDef) ? root._audioGlyph(micMuted ? "mic-off" : "mic") : ""
+                                    actionGlyph: (isMic && isDef) ? Icons.audioKind(micMuted ? "mic-off" : "mic") : ""
                                     actionAlert: micMuted
                                     onActionClicked: VolumeService.toggleNodeMute(nd)
 
@@ -2477,7 +2426,7 @@ Item {
                                 id: appRow
                                 ListRow {
                                     readonly property var nd: aEntry.modelData.node
-                                    glyph: root._audioGlyph("app")
+                                    glyph: Icons.audioKind("app")
                                     iconSource: VolumeService.appIconOf(nd)
                                     iconTinted: false
                                     title: VolumeService.appLabelOf(nd)
@@ -2567,13 +2516,13 @@ Item {
                     CircleButton {
                         Layout.preferredWidth: 40
                         Layout.preferredHeight: 40
-                        icon: root._i.camera
+                        icon: Icons.glyph("camera")
                         onClicked: root.screenshotRequested()
                     }
                     CircleButton {
                         Layout.preferredWidth: 40
                         Layout.preferredHeight: 40
-                        icon: root._i.session
+                        icon: Icons.glyph("session")
                         iconColor: root._c["ANSI_RED"]
                         onClicked: root.sessionRequested()
                     }

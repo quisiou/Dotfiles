@@ -28,7 +28,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: root.icon
-        font.family: "JetBrainsMono Nerd Font"
+        font.family: Icons.font
         font.pixelSize: Math.round(root.height * 0.42)
         color: root.iconColor
     }
