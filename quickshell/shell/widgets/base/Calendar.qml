@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Rectangle {
     id: root
@@ -90,7 +90,7 @@ Rectangle {
             Layout.preferredWidth: root.s(16)
             Layout.preferredHeight: root.s(16)
             radius: root.s(4)
-            color: navMouseArea.containsMouse ? ActiveTheme.colors["ACCENT_LOW"] : "transparent"
+            color: navMouseArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
 
@@ -99,7 +99,7 @@ Rectangle {
                 anchors.centerIn: parent
                 font.pixelSize: root.s(15)
                 font.bold: true
-                color: navMouseArea.containsMouse ? ActiveTheme.colors["BG"] : ActiveTheme.colors["FG"]
+                color: navMouseArea.containsMouse ? Colors.map["BG"] : Colors.map["FG"]
 
                 Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
             }
@@ -143,7 +143,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: root.s(14)
                     font.bold: true
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                 }
 
                 Text {
@@ -153,7 +153,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: root.s(14)
                     font.bold: true
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                     visible: false
                 }
 
@@ -232,7 +232,7 @@ Rectangle {
                     width: root.s(26)
                     height: width
                     radius: width / 2
-                    color: dayCell.model.today ? ActiveTheme.colors["ACCENT_LOW"] : "transparent"
+                    color: dayCell.model.today ? Colors.map["ACCENT_LOW"] : "transparent"
                 }
 
                 Text {
@@ -242,12 +242,12 @@ Rectangle {
                     color: {
                         const dow = dayCell.model.date.getDay()
                         if (dayCell.model.today)
-                            return ActiveTheme.colors["BG"]
+                            return Colors.map["BG"]
                         if ((dow === 0 || dow === 6) && dayCell.model.month === dg.month)
-                            return ActiveTheme.colors["ANSI_RED"]
+                            return Colors.map["ANSI_RED"]
                         if (dayCell.model.month === dg.month)
-                            return ActiveTheme.colors["FG_LIGHT"]
-                        return ActiveTheme.colors["FG_GHOST"]
+                            return Colors.map["FG_LIGHT"]
+                        return Colors.map["FG_GHOST"]
                     }
                 }
             }
@@ -288,7 +288,7 @@ Rectangle {
                 text: model.narrowName
                 font.pixelSize: root.s(14)
                 font.bold: true
-                color: ActiveTheme.colors["FG"]
+                color: Colors.map["FG"]
             }
         }
 

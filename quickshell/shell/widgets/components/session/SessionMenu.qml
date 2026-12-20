@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -40,12 +40,12 @@ Item {
         property var sessionActions: [
             {
                 title: "Lock",
-                icon: "object-locked.svg",
+                icon: "object-locked",
                 action: () => root.lockRequested()
             },
             {
                 title: "Logout",
-                icon: "system-log-out.svg",
+                icon: "system-log-out",
                 action: () => Quickshell.execDetached([
                     "bash", "-c",
                     "loginctl terminate-session \"${XDG_SESSION_ID:-$(loginctl session-status | head -1 | awk '{print $1}')}\""
@@ -53,12 +53,12 @@ Item {
             },
             {
                 title: "Reboot",
-                icon: "system-reboot.svg",
+                icon: "system-reboot",
                 action: () => Quickshell.execDetached(["systemctl", "reboot"])
             },
             {
                 title: "Shutdown",
-                icon: "system-shutdown.svg",
+                icon: "system-shutdown",
                 action: () => Quickshell.execDetached(["systemctl", "poweroff"])
             }
         ]
@@ -76,10 +76,10 @@ Item {
                 width: 64
                 height: 64
                 radius: root.cornerRadius - root.padding
-                color: isCurrent ? ActiveTheme.colors["BG_STRIPE"]
+                color: isCurrent ? Colors.map["BG_STRIPE"]
                     : mouseArea.containsMouse ? "#3a3a3a" : "#2a2a2a"
                 border.width: isCurrent ? 2 : 0
-                border.color: ActiveTheme.colors["ACCENT_DIM"]
+                border.color: Colors.map["ACCENT_DIM"]
 
                 Behavior on color { ColorAnimation { duration: root._animDuration } }
                 Behavior on border.color { ColorAnimation { duration: root._animDuration } }
@@ -90,7 +90,7 @@ Item {
                     spacing: 4
 
                     Image {
-                        source: Quickshell.shellDir + "/assets/icons/" + btn.modelData.icon
+                        source: Icons.svg(btn.modelData.icon)
                         sourceSize {
                             width:  48
                             height: 48

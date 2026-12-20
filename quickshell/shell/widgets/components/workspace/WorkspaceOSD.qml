@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import ElysianShell.Services
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: workspaceOsd
@@ -43,7 +43,7 @@ Item {
 
                 border {
                     width: 0
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                 }
 
                 Behavior on color { ColorAnimation { duration: workspaceOsd._animDuration } }

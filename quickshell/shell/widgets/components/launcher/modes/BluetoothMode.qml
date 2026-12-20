@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import ElysianShell.Services
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -12,7 +13,7 @@ Item {
     readonly property string prefix:      "bluetooth"
     readonly property string label:       "Bluetooth"
     readonly property string placeholder: "Select device to toggle connection"
-    readonly property string icon:        Quickshell.shellDir + "/assets/icons/bluetooth-active.svg"
+    readonly property string icon: Icons.svg("bluetooth-active")
     readonly property string displayMode: "items"
 
     // ── Public API — reactive entries ───────────────────────────────────────

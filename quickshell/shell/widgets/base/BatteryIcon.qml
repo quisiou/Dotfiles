@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Row {
     id: root
@@ -10,12 +10,12 @@ Row {
     property real percent: 0                    // 0-100
     property bool charging: false
     property bool showPercent: false
-    property color normalColor: ActiveTheme.colors["FG"]
-    property color borderColor: ActiveTheme.colors["FG_MUTED"]
+    property color normalColor: Colors.map["FG"]
+    property color borderColor: Colors.map["FG_MUTED"]
 
     readonly property color _fill:
-        percent <= 20 ? ActiveTheme.colors["ERROR_HIGH"]
-        : charging    ? ActiveTheme.colors["SUCCESS"]
+        percent <= 20 ? Colors.map["ERROR_HIGH"]
+        : charging    ? Colors.map["SUCCESS"]
         :               normalColor
 
     spacing: 1
@@ -68,7 +68,7 @@ Row {
                 y: labelEmpty.y - fillClip.y
                 text: labelEmpty.text
                 font: labelEmpty.font
-                color: ActiveTheme.colors["BG"]
+                color: Colors.map["BG"]
             }
         }
     }

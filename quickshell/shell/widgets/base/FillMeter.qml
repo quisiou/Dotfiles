@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -23,7 +23,7 @@ Item {
     property real smoothLevel: level
     Behavior on smoothLevel { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
 
-    property color liquidColor: ActiveTheme.colors["ACCENT_LOW"]
+    property color liquidColor: Colors.map["ACCENT_LOW"]
     property real waveAmplitude: 5
     property real waveLengthFactor: 1.5
     property int animDuration: 2000
@@ -77,7 +77,7 @@ Item {
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.lineWidth = 1.5;
-            ctx.strokeStyle = ActiveTheme.colors["FG_MUTED"];
+            ctx.strokeStyle = Colors.map["FG_MUTED"];
             ctx.stroke();
         }
     }
@@ -90,7 +90,7 @@ Item {
         text: root._infoText
         font.pixelSize: 24
         font.weight: Font.Medium
-        color: ActiveTheme.colors["FG"]
+        color: Colors.map["FG"]
     }
 
     Text {
@@ -99,7 +99,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         text: root._infoSubText
         font.pixelSize: 12
-        color: ActiveTheme.colors["FG_MUTED"]
+        color: Colors.map["FG_MUTED"]
         visible: root._infoSubText.length > 0
     }
 }

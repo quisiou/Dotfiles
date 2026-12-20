@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import ElysianShell.Services
-import ElysianShell.Themes
+import ElysianShell.Theme
 import "../../../base"
 
 Row {
@@ -18,15 +18,13 @@ Row {
         text: String.fromCodePoint(0xF036D)         // nf-md-microphone_off
         font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 20
-        color: ActiveTheme.colors["ANSI_RED"]
+        color: Colors.map["ANSI_RED"]
     }
 
     Image {
         id: volumeIcon
         anchors.verticalCenter: parent.verticalCenter
-        source: VolumeService.muted
-                    ? Quickshell.shellDir + "/assets/icons/audio-volume-muted.svg"
-                    : Quickshell.shellDir + "/assets/icons/audio-volume-high.svg"
+        source: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
         sourceSize {
             width:  48
             height: 48
@@ -42,7 +40,7 @@ Row {
     Image {
         visible: BluetoothService.enabled && BluetoothService.anyConnected
         anchors.verticalCenter: parent.verticalCenter
-        source: Quickshell.shellDir + "/assets/icons/bluetooth-paired.svg"
+        source: Icons.svg("bluetooth-paired")
         sourceSize {
             width:  48
             height: 48
@@ -57,14 +55,7 @@ Row {
     Image {
         id: networkIcon
         anchors.verticalCenter: parent.verticalCenter
-        source: NetworkService.connectionType === "ethernet"
-            ?                                   Quickshell.shellDir + "/assets/icons/network-wired.svg"
-            : !NetworkService.enabled       ?   Quickshell.shellDir + "/assets/icons/network-wireless-offline.svg"
-            : NetworkService.strength === 0 ?   Quickshell.shellDir + "/assets/icons/network-wireless-acquiring.svg"
-            : NetworkService.strength >= 80 ?   Quickshell.shellDir + "/assets/icons/network-wireless-80.svg"
-            : NetworkService.strength >= 60 ?   Quickshell.shellDir + "/assets/icons/network-wireless-60.svg"
-            : NetworkService.strength >= 40 ?   Quickshell.shellDir + "/assets/icons/network-wireless-40.svg"
-            :                                   Quickshell.shellDir + "/assets/icons/network-wireless-20.svg"
+        source: Icons.svg(NetworkService.iconName)
         sourceSize {
             width:  48
             height: 48
@@ -81,7 +72,7 @@ Row {
         percent: BatteryService.chargePercent
         charging: BatteryService.charging
         showPercent: true
-        normalColor: ActiveTheme.colors["ACCENT_LOW"]
-        borderColor: ActiveTheme.colors["FG"]
+        normalColor: Colors.map["ACCENT_LOW"]
+        borderColor: Colors.map["FG"]
     }
 }

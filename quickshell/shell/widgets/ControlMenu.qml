@@ -9,7 +9,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import QtQuick
 import ElysianShell.Services
-import ElysianShell.Themes
+import ElysianShell.Theme
 import "base"
 import "components/auth"
 import "components/control"
@@ -125,7 +125,7 @@ PanelWindow {
             topMargin: panwin.pillGap * root.detach
             horizontalCenter: parent.horizontalCenter
         }
-        color: ActiveTheme.colors["BG"]
+        color: Colors.map["BG"]
         cornerRadius: panwin.topbarHeight / 2
 
         // ── Public API ────────────────────────────────────────────────────────────
@@ -312,9 +312,7 @@ PanelWindow {
                     Image {
                         id: volumeIcon
                         anchors.verticalCenter: parent.verticalCenter
-                        source: VolumeService.muted
-                                    ? Quickshell.shellDir + "/assets/icons/audio-volume-muted.svg"
-                                    : Quickshell.shellDir + "/assets/icons/audio-volume-high.svg"
+                        source: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
                         sourceSize {
                             width:  48
                             height: 48
@@ -355,7 +353,7 @@ PanelWindow {
                     Image {
                         id: brightnessIcon
                         anchors.verticalCenter: parent.verticalCenter
-                        source: Quickshell.shellDir + "/assets/icons/brightness.svg"
+                        source: Icons.svg("brightness")
                         sourceSize {
                             width:  48
                             height: 48

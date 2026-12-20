@@ -5,7 +5,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Hyprland
-import ElysianShell.Themes
+import ElysianShell.Theme
 import QtQuick
 
 Singleton {
@@ -47,13 +47,13 @@ Singleton {
     }
 
     // Pure function, called from a QML binding — property reads inside
-    // (ActiveTheme.colors[...]) are still tracked, so bindings that call
+    // (Colors.map[...]) are still tracked, so bindings that call
     // this stay reactive to theme changes even though `states` itself
     // is a plain pre-computed array.
     function colorFor(active, exists) {
-        return active ? ActiveTheme.colors["SECONDARY"]
-             : exists ? ActiveTheme.colors["WARNING"]
-             :          ActiveTheme.colors["FG_HINT"]
+        return active ? Colors.map["SECONDARY"]
+             : exists ? Colors.map["WARNING"]
+             :          Colors.map["FG_HINT"]
     }
 
     function activate(workspaceId) {

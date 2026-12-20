@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -34,7 +34,7 @@ Item {
         id: track
         anchors.fill: parent
         radius: width > height ? height / 2 : width / 2
-        color: ActiveTheme.colors["DARK7"]
+        color: Colors.map["DARK7"]
     }
 
     // progressive fill
@@ -49,7 +49,7 @@ Item {
         radius: width > height ? height / 2 : width / 2
         width:  root.growHorizontal ? track.width * root.progress : parent.width
         height: root.growHorizontal ? parent.height : track.height * root.progress
-        color: ActiveTheme.colors["FG"]
+        color: Colors.map["FG"]
 
         Behavior on width {
             enabled: root.growHorizontal && !mouseArea.pressed

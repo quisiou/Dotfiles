@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "../../../base"
 
@@ -44,7 +44,7 @@ Item {
             property int   radius: artSize/2 + 5 // +N is the gap between art and visualizer
             property int   barWidth: VisualizerService.bars * 4 / radius
             property int   maxBarHeight: 40
-            property color barColor: ActiveTheme.colors["ACCENT_LOW"]
+            property color barColor: Colors.map["ACCENT_LOW"]
 
             // Sphere visualizer options
             property int   spherePointCount: VisualizerService.bars * 3
@@ -206,7 +206,7 @@ Item {
                 Text {
                     text: "\udb81\udf5b"
                     font.pixelSize: albumArtMask.height
-                    color: ActiveTheme.colors["FG_MUTED"]
+                    color: Colors.map["FG_MUTED"]
                     visible: !MediaService.hasPlayer
                     anchors.centerIn: parent
                 }
@@ -319,7 +319,7 @@ Item {
                 Marquee {
                     Layout.fillWidth: true
                     text: MediaService.title || "Idle"
-                    color: ActiveTheme.colors["ACCENT_LOW"]
+                    color: Colors.map["ACCENT_LOW"]
                     font.pixelSize: 17
                     font.bold: true
                     centerWhenFits: true
@@ -329,7 +329,7 @@ Item {
                     id: artistText
                     Layout.fillWidth: true
                     text: MediaService.artist || "No media playing"
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                     font.pixelSize: 13
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
@@ -339,7 +339,7 @@ Item {
                     id: albumText
                     Layout.fillWidth: true
                     text: MediaService.album || "No media playing"
-                    color: ActiveTheme.colors["FG_MUTED"]
+                    color: Colors.map["FG_MUTED"]
                     font.pixelSize: 13
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
@@ -360,7 +360,7 @@ Item {
 
                     Text {
                         text: playerControls._formatTime(MediaService.position)
-                        color: ActiveTheme.colors["FG_MUTED"]
+                        color: Colors.map["FG_MUTED"]
                         font.pixelSize: 11
                     }
 
@@ -403,7 +403,7 @@ Item {
 
                     Text {
                         text: playerControls._formatTime(MediaService.duration)
-                        color: ActiveTheme.colors["FG_MUTED"]
+                        color: Colors.map["FG_MUTED"]
                         font.pixelSize: 11
                     }
                 }
@@ -430,7 +430,7 @@ Item {
                             anchors.centerIn: parent
                             text: "\udb81\udcae"
                             font.pixelSize: 30
-                            color: ActiveTheme.colors["FG"]
+                            color: Colors.map["FG"]
                         }
 
                         MouseArea {
@@ -439,7 +439,7 @@ Item {
                             enabled: MediaService.canPrev
                             hoverEnabled: true
 
-                            onEntered:  previousButton.color = ActiveTheme.colors["ACCENT_HIGH"].replace("#", "#40")
+                            onEntered:  previousButton.color = Colors.map["ACCENT_HIGH"].replace("#", "#40")
                             onExited:   previousButton.color = "transparent"
                             onClicked: MediaService.prev()
                         }
@@ -451,7 +451,7 @@ Item {
                         Layout.preferredWidth: 40
                         Layout.preferredHeight: 40
                         radius: Layout.preferredHeight / 2
-                        color: ActiveTheme.colors["ACCENT_LOW"]
+                        color: Colors.map["ACCENT_LOW"]
                         opacity: MediaService.canToggle ? 1 : 0.4
 
                         Behavior on color {
@@ -462,7 +462,7 @@ Item {
                             anchors.centerIn: parent
                             text: MediaService.isPlaying ? "\uf04c" : "\uf04b"
                             font.pixelSize: 25
-                            color: ActiveTheme.colors["BG"]
+                            color: Colors.map["BG"]
                         }
 
                         MouseArea {
@@ -471,8 +471,8 @@ Item {
                             enabled: MediaService.canToggle
                             hoverEnabled: true
 
-                            onEntered:  playPauseButton.color = ActiveTheme.colors["ACCENT_HIGH"]
-                            onExited:   playPauseButton.color = ActiveTheme.colors["ACCENT_LOW"]
+                            onEntered:  playPauseButton.color = Colors.map["ACCENT_HIGH"]
+                            onExited:   playPauseButton.color = Colors.map["ACCENT_LOW"]
                             onClicked: MediaService.toggle()
                         }
                     }
@@ -494,7 +494,7 @@ Item {
                             anchors.centerIn: parent
                             text: "\udb81\udcad"
                             font.pixelSize: 30
-                            color: ActiveTheme.colors["FG"]
+                            color: Colors.map["FG"]
                         }
 
                         MouseArea {
@@ -503,7 +503,7 @@ Item {
                             enabled: MediaService.canNext
                             hoverEnabled: true
 
-                            onEntered:  nextButton.color = ActiveTheme.colors["ACCENT_HIGH"].replace("#", "#40")
+                            onEntered:  nextButton.color = Colors.map["ACCENT_HIGH"].replace("#", "#40")
                             onExited:   nextButton.color = "transparent"
                             onClicked: MediaService.next()
                         }

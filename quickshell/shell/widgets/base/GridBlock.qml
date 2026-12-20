@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Rectangle {
     id: root
@@ -74,7 +74,7 @@ Rectangle {
 
     clip: true
     radius: cornerRadius
-    color: ActiveTheme.colors["BG_FOCUSED"]
+    color: Colors.map["BG_FOCUSED"]
 
     onExpandedChanged: {
         if (expanded) grid.current = root

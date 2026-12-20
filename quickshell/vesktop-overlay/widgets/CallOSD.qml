@@ -8,7 +8,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 // qmllint disable uncreatable-type
 PanelWindow {
@@ -126,7 +126,7 @@ PanelWindow {
 
                         width: nameRow.width + wPadding
                         height: nameRow.height + hPadding
-                        color: ActiveTheme.colors["BG"].replace("#", "#C0")   // fixed, no more speak-based blending
+                        color: Colors.map["BG"].replace("#", "#C0")   // fixed, no more speak-based blending
                         radius: height / 2
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -144,7 +144,7 @@ PanelWindow {
                                 id: nameText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: tile.username
-                                color: ActiveTheme.colors["FG"]   // full color, no more fade
+                                color: Colors.map["FG"]   // full color, no more fade
                                 font {
                                     bold: true
                                     pixelSize: 12
@@ -211,7 +211,7 @@ PanelWindow {
                             id: videoScreenText
                             anchors.centerIn: parent
                             text: "LIVE"
-                            color: ActiveTheme.colors["FG"]
+                            color: Colors.map["FG"]
                             font {
                                 bold: true
                                 pixelSize: 8

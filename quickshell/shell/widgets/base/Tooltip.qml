@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Rectangle {
     id: root
@@ -13,8 +13,8 @@ Rectangle {
 
     width:  tooltipCol.implicitWidth + 16
     height: tooltipCol.implicitHeight + 10
-    color: ActiveTheme.colors["BG_HIGHLIGHT"].replace("#", "#C0")
-    border.color: root.selected ? ActiveTheme.colors["ACCENT_LOW"] : ActiveTheme.colors["BG_POPUP"]
+    color: Colors.map["BG_HIGHLIGHT"].replace("#", "#C0")
+    border.color: root.selected ? Colors.map["ACCENT_LOW"] : Colors.map["BG_POPUP"]
     border.width: 1
     radius: 6
 
@@ -25,7 +25,7 @@ Rectangle {
 
         Text {
             text: root.title
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
             font.pixelSize: 12
             font.weight: Font.Medium
             visible: text !== ""
@@ -35,7 +35,7 @@ Rectangle {
 
         Text {
             text: root.comment
-            color: root.selected ? ActiveTheme.colors["ACCENT_LOW"] : ActiveTheme.colors["FG_MUTED"]
+            color: root.selected ? Colors.map["ACCENT_LOW"] : Colors.map["FG_MUTED"]
             font.pixelSize: 11
             visible: text !== ""
             horizontalAlignment: Text.AlignHCenter

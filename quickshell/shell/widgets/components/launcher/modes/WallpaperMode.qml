@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -12,7 +13,7 @@ Item {
     readonly property string prefix:      "wallpaper"
     readonly property string label:       "Wallpaper"
     readonly property string placeholder: "Select image to set as wallpaper"
-    readonly property string icon:        Quickshell.shellDir + "/assets/images/preferences-desktop-wallpaper.svg"
+    readonly property string icon:        Icons.svg("preferences-desktop-wallpaper")
     readonly property string displayMode: "carousel"
 
     // ── Public API — reactive entries ───────────────────────────────────────

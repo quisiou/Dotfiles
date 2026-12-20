@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -80,7 +80,7 @@ Item {
                                 id: icon
                                 text: (tabDelegate.modelData.icon ?? "") === "" ? "X" : tabDelegate.modelData.icon
                                 font.pixelSize: 24
-                                color: ActiveTheme.colors[tabDelegate.selected ? "ACCENT_LOW" : "FG"]
+                                color: Colors.map[tabDelegate.selected ? "ACCENT_LOW" : "FG"]
                                 anchors.horizontalCenter: parent.horizontalCenter
 
                                 Behavior on color {
@@ -92,7 +92,7 @@ Item {
                                 id: label
                                 text: tabDelegate.modelData.name
                                 font.pixelSize: 15
-                                color: ActiveTheme.colors[tabDelegate.selected ? "ACCENT_LOW" : "FG"]
+                                color: Colors.map[tabDelegate.selected ? "ACCENT_LOW" : "FG"]
 
                                 Behavior on color {
                                     ColorAnimation { duration: root._animDuration; easing.type: Easing.InOutCubic }
@@ -118,7 +118,7 @@ Item {
                     id: indicator
                     height: 3
                     radius: 1.5
-                    color: ActiveTheme.colors["ACCENT_LOW"]
+                    color: Colors.map["ACCENT_LOW"]
 
                     property var currentTab: tabRepeater.count > 0 ? tabRepeater.itemAt(root.currentIndex) : null
 
@@ -141,7 +141,7 @@ Item {
         anchors.top: tabBarContainer.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        color: ActiveTheme.colors["BG_ACTIVE"]
+        color: Colors.map["BG_ACTIVE"]
         height: 1
     }
 

@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "../../../base"
 
@@ -84,7 +84,7 @@ Item {
 
             ClipboardLog {
                 anchors.fill: parent
-                color: ActiveTheme.colors["BG_FOCUSED"]
+                color: Colors.map["BG_FOCUSED"]
                 entries: ClipboardService.history
 
                 onToggleRequested: clipboardBlock.toggle()
@@ -139,7 +139,7 @@ Item {
 
             NotificationLog {
                 anchors.fill: parent
-                color: ActiveTheme.colors["BG_FOCUSED"]
+                color: Colors.map["BG_FOCUSED"]
                 entries: NotificationService.history
 
                 onToggleRequested: notificationBlock.toggle()

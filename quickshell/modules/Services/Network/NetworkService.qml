@@ -38,6 +38,22 @@ Singleton {
     readonly property string ssid: _network?.name ?? ""
     readonly property int strength: Math.round((_network?.signalStrength ?? 0) * 100)   // 0-100
 
+    // Name of the SVG for a given signal strength (0-100), see Icons.svg
+    function signalIconName(percent: int): string {
+        if (percent === 0)  return "network-wireless-acquiring"
+        if (percent >= 80)  return "network-wireless-80"
+        if (percent >= 60)  return "network-wireless-60"
+        if (percent >= 40)  return "network-wireless-40"
+        return "network-wireless-20"
+    }
+
+    // Name of the SVG for the current connection state
+    readonly property string iconName: {
+        if (connectionType === "ethernet") return "network-wired"
+        if (!enabled)                      return "network-wireless-offline"
+        return signalIconName(strength)
+    }
+
     // For the future network list / connect page: wifiDevice.networks.values,
     // wifiDevice.scannerEnabled, network.connect(), network.connectWithPsk(), network.forget() ...
     readonly property var wifiDevice: _wifi

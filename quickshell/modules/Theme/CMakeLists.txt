@@ -9,7 +9,7 @@ qt_add_qml_module(elysianshell-theme
 )
 
 add_subdirectory(Color)
-# add_subdirectory(Icon)
+add_subdirectory(Icon)
 
 target_link_libraries(elysianshell-theme PRIVATE
     Qt6::Core

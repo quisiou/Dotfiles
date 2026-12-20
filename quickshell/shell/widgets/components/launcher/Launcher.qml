@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQml
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Rectangle {
     id: root
@@ -184,7 +184,7 @@ Rectangle {
                 id: searchBarRect
                 Layout.fillWidth: true
                 Layout.preferredHeight: 50
-                color: ActiveTheme.colors["BG_STRIPE"]
+                color: Colors.map["BG_STRIPE"]
                 radius: 12
 
                 Row {
@@ -198,14 +198,14 @@ Rectangle {
                         height: 26
                         width: chipLabel.implicitWidth + 16
                         radius: 6
-                        color: ActiveTheme.colors["ACCENT_DIM"]
+                        color: Colors.map["ACCENT_DIM"]
                         anchors.verticalCenter: parent.verticalCenter
 
                         Text {
                             id: chipLabel
                             anchors.centerIn: parent
                             text: root.activeMode?.label ?? ""
-                            color: ActiveTheme.colors["FG"]
+                            color: Colors.map["FG"]
                             font.pixelSize: 12
                             font.weight: Font.Medium
                         }
@@ -215,7 +215,7 @@ Rectangle {
                         id: modeInput
                         width: parent.width - chipLabel.implicitWidth - 32
                         anchors.verticalCenter: parent.verticalCenter
-                        color: ActiveTheme.colors["FG"]
+                        color: Colors.map["FG"]
                         font.pixelSize: 16
                         focus: root.activeMode !== null
 
@@ -248,7 +248,7 @@ Rectangle {
                             visible: modeInput.text === ""
                             text: root.activeMode?.placeholder
                                 ?? ("Search " + (root.activeMode?.label ?? "") + "...")
-                            color: ActiveTheme.colors["DARK3"]
+                            color: Colors.map["DARK3"]
                             font.pixelSize: 16
                             font.italic: true
                             anchors.verticalCenter: parent.verticalCenter
@@ -265,7 +265,7 @@ Rectangle {
                     visible: root.activeMode === null
                     focus:   root.activeMode === null
                     color: searchInput.text.startsWith(root.actionPrefix)
-                            ? ActiveTheme.colors["ACCENT_DIM"] : ActiveTheme.colors["FG"]
+                            ? Colors.map["ACCENT_DIM"] : Colors.map["FG"]
                     font.pixelSize: 16
 
                     onTextChanged: {
@@ -298,7 +298,7 @@ Rectangle {
                     anchors.margins: 16
                     visible: searchInput.text === "" && root.activeMode === null
                     text: "Search apps  ·  type " + root.actionPrefix + " for commands"
-                    color: ActiveTheme.colors["DARK3"]
+                    color: Colors.map["DARK3"]
                     font.pixelSize: 15
                     font.italic: true
                 }

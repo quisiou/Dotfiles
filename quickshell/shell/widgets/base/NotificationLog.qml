@@ -7,7 +7,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 
 Rectangle {
@@ -111,12 +111,12 @@ Rectangle {
                     text: "Notifications"
                     font.pixelSize: root.s(14)
                     font.bold: true
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                 }
                 Text {
                     text: root.entries.length
                     font.pixelSize: root.s(12)
-                    color: ActiveTheme.colors["FG_MUTED"]
+                    color: Colors.map["FG_MUTED"]
                 }
                 Item { Layout.fillWidth: true }
 
@@ -126,7 +126,7 @@ Rectangle {
                     Layout.preferredWidth: root.s(18)
                     Layout.preferredHeight: root.s(18)
                     radius: root.s(4)
-                    color: clearArea.containsMouse ? ActiveTheme.colors["ACCENT_LOW"] : "transparent"
+                    color: clearArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
 
@@ -134,7 +134,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: "\udb82\ude7a"
                         font.pixelSize: root.s(13)
-                        color: clearArea.containsMouse ? ActiveTheme.colors["BG"] : ActiveTheme.colors["FG_MUTED"]
+                        color: clearArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
 
                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
                     }
@@ -177,9 +177,9 @@ Rectangle {
                     contentItem: Rectangle {
                         implicitWidth: list._barWidth
                         radius: width / 2
-                        color: bar.pressed ? ActiveTheme.colors["ACCENT_LOW"]
-                             : bar.hovered ? Qt.alpha(ActiveTheme.colors["FG"], 0.60)
-                             : Qt.alpha(ActiveTheme.colors["FG"], 0.38)
+                        color: bar.pressed ? Colors.map["ACCENT_LOW"]
+                             : bar.hovered ? Qt.alpha(Colors.map["FG"], 0.60)
+                             : Qt.alpha(Colors.map["FG"], 0.38)
                         opacity: bar.shown ? 1 : 0
 
                         Behavior on color   { ColorAnimation  { duration: 150; easing.type: Easing.InOutCubic } }
@@ -189,7 +189,7 @@ Rectangle {
                     background: Rectangle {
                         implicitWidth: list._barWidth
                         radius: width / 2
-                        color: Qt.alpha(ActiveTheme.colors["FG"], 0.06)
+                        color: Qt.alpha(Colors.map["FG"], 0.06)
                         opacity: bar.shown ? 1 : 0
 
                         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
@@ -242,9 +242,9 @@ Rectangle {
                     readonly property bool hot: cardArea.containsMouse && !closeArea.containsMouse
 
                     // Resting: dark glass. Hover: blue glass. Pressed: a bit stronger.
-                    color: cardArea.pressed ? Qt.alpha(ActiveTheme.colors["ACCENT"], 0.40)
-                         : card.hot ? Qt.alpha(ActiveTheme.colors["ACCENT"], 0.30)
-                         : Qt.alpha(ActiveTheme.colors["FG"], 0.07)
+                    color: cardArea.pressed ? Qt.alpha(Colors.map["ACCENT"], 0.40)
+                         : card.hot ? Qt.alpha(Colors.map["ACCENT"], 0.30)
+                         : Qt.alpha(Colors.map["FG"], 0.07)
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
 
@@ -281,7 +281,7 @@ Rectangle {
                             radius: width / 2
                             color: card.icon !== "" && iconImg.status === Image.Ready
                                 ? "transparent"
-                                : ActiveTheme.colors["ACCENT_LOW"]
+                                : Colors.map["ACCENT_LOW"]
 
                             Image {
                                 id: iconImg
@@ -300,7 +300,7 @@ Rectangle {
                                 text: (card.app || "?").charAt(0).toUpperCase()
                                 font.pixelSize: root.s(13)
                                 font.bold: true
-                                color: ActiveTheme.colors["BG"]
+                                color: Colors.map["BG"]
                             }
                         }
 
@@ -317,20 +317,20 @@ Rectangle {
                                     text: card.app
                                     elide: Text.ElideRight
                                     font.pixelSize: root.s(11)
-                                    color: ActiveTheme.colors["FG_MUTED"]
+                                    color: Colors.map["FG_MUTED"]
                                 }
 
                                 Text {
                                     text: root.formatTime(card.time)
                                     font.pixelSize: root.s(11)
-                                    color: ActiveTheme.colors["FG_MUTED"]
+                                    color: Colors.map["FG_MUTED"]
                                 }
 
                                 Rectangle {
                                     Layout.preferredWidth: root.s(18)
                                     Layout.preferredHeight: root.s(18)
                                     radius: root.s(4)
-                                    color: closeArea.containsMouse ? ActiveTheme.colors["ACCENT_LOW"] : "transparent"
+                                    color: closeArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
                                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
 
@@ -338,7 +338,7 @@ Rectangle {
                                         anchors.centerIn: parent
                                         text: "\u2715"
                                         font.pixelSize: root.s(11)
-                                        color: closeArea.containsMouse ? ActiveTheme.colors["BG"] : ActiveTheme.colors["FG_MUTED"]
+                                        color: closeArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
 
                                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
                                     }
@@ -360,7 +360,7 @@ Rectangle {
                                 elide: Text.ElideRight
                                 font.pixelSize: root.s(13)
                                 font.bold: true
-                                color: ActiveTheme.colors["FG"]
+                                color: Colors.map["FG"]
                             }
 
                             Text {
@@ -371,7 +371,7 @@ Rectangle {
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
                                 font.pixelSize: root.s(12)
-                                color: ActiveTheme.colors["FG_LIGHT"]
+                                color: Colors.map["FG_LIGHT"]
                             }
                         }
                     }
@@ -384,7 +384,7 @@ Rectangle {
                 visible: opacity > 0
                 text: "\udb82\ude91"
                 font.pixelSize: root.s(100)
-                color: ActiveTheme.colors["FG_GHOST"]
+                color: Colors.map["FG_GHOST"]
 
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
             }

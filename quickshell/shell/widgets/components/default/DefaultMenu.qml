@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "modules"
 
@@ -70,7 +70,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
 
-            onEntered:  mediaRect.color = ActiveTheme.colors["ACCENT_HIGH"].replace("#", "#40")
+            onEntered:  mediaRect.color = Colors.map["ACCENT_HIGH"].replace("#", "#40")
             onExited:   mediaRect.color = "transparent"
             onClicked:  root.mediaTabRequested()
         }
@@ -134,7 +134,7 @@ Item {
                     width: 3
                     height: targetHeight
                     radius: width / 2
-                    color: ActiveTheme.colors["ACCENT_LOW"] ?? "cyan"
+                    color: Colors.map["ACCENT_LOW"] ?? "cyan"
                     antialiasing: true
 
                     anchors.verticalCenter: parent.verticalCenter
@@ -203,7 +203,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
 
-            onEntered:  systemRect.color = ActiveTheme.colors["ACCENT_HIGH"].replace("#", "#40")
+            onEntered:  systemRect.color = Colors.map["ACCENT_HIGH"].replace("#", "#40")
             onExited:   systemRect.color = "transparent"
             onClicked:  root.systemTabRequested()
         }

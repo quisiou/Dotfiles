@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 
 Item {
@@ -32,9 +32,9 @@ Item {
     function cap(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : "" }
 
     function healthColor(h) {
-        const green  = Qt.color(ActiveTheme.colors["SUCCESS"])
-        const yellow = Qt.color(ActiveTheme.colors["WARNING"])
-        const red    = Qt.color(ActiveTheme.colors["ERROR_LOW"])
+        const green  = Qt.color(Colors.map["SUCCESS"])
+        const yellow = Qt.color(Colors.map["WARNING"])
+        const red    = Qt.color(Colors.map["ERROR_LOW"])
         const hi = 90, mid = 65, lo = 40   // fully green at or above hi, yellow at mid, red at or below lo
 
         const mix = (a, b, t) => Qt.rgba(a.r + (b.r - a.r) * t,
@@ -77,7 +77,7 @@ Item {
         property real w: 0
         property real h: 0
         property real bar: -1          // 0..1 draws a thin progress line on the bottom edge
-        property color barColor: ActiveTheme.colors["ACCENT_LOW"]
+        property color barColor: Colors.map["ACCENT_LOW"]
         default property alias content: body.data
 
         Layout.row: gridRow
@@ -90,9 +90,9 @@ Item {
 
         radius: Math.round(10 * k)
 
-        color: Qt.alpha(ActiveTheme.colors["BG"], 0.5)
+        color: Qt.alpha(Colors.map["BG"], 0.5)
         border.width: 1
-        border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.05)
+        border.color: Qt.alpha(Colors.map["FG"], 0.05)
 
         ColumnLayout {
             anchors.fill: parent
@@ -109,13 +109,13 @@ Item {
                 Text {
                     text: card.icon
                     font.pixelSize: Math.round(10 * card.k)
-                    color: Qt.alpha(ActiveTheme.colors["ACCENT_LOW"], 0.75)
+                    color: Qt.alpha(Colors.map["ACCENT_LOW"], 0.75)
                 }
                 Text {
                     text: card.label.toUpperCase()
                     font.pixelSize: Math.round(9 * card.k)
                     font.letterSpacing: 0.8 * card.k
-                    color: ActiveTheme.colors["FG_MUTED"]
+                    color: Colors.map["FG_MUTED"]
                 }
             }
 
@@ -150,7 +150,7 @@ Item {
                 elide: Text.ElideRight
                 font.pixelSize: Math.round(tile.valueSize * tile.k)
                 font.weight: Font.Light
-                color: ActiveTheme.colors["FG"]
+                color: Colors.map["FG"]
             }
             Text {
                 visible: tile.unit !== ""
@@ -158,7 +158,7 @@ Item {
                 Layout.alignment: Qt.AlignBaseline
                 Layout.minimumWidth: implicitWidth
                 font.pixelSize: Math.round(9 * tile.k)
-                color: ActiveTheme.colors["FG_MUTED"]
+                color: Colors.map["FG_MUTED"]
             }
             Rectangle {
                 visible: tile.bar >= 0
@@ -168,7 +168,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.preferredHeight: Math.max(2, Math.round(3 * tile.k))
                 radius: height / 2
-                color: Qt.alpha(ActiveTheme.colors["FG"], 0.2)
+                color: Qt.alpha(Colors.map["FG"], 0.2)
 
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, tile.bar))
@@ -187,7 +187,7 @@ Item {
             running: root.expanded
             text: tile.sub1
             font.pixelSize: Math.round(9 * tile.k)
-            color: tile.strong ? ActiveTheme.colors["FG"] : ActiveTheme.colors["FG_MUTED"]
+            color: tile.strong ? Colors.map["FG"] : Colors.map["FG_MUTED"]
         }
         Marquee {
             Layout.fillWidth: true
@@ -195,7 +195,7 @@ Item {
             running: root.expanded
             text: tile.sub2
             font.pixelSize: Math.round(9 * tile.k)
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
         }
     }
 
@@ -219,7 +219,7 @@ Item {
             text: parent.label.toUpperCase()
             font.pixelSize: Math.round(9 * root.e)
             font.letterSpacing: 1.2 * root.e
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
         }
     }
 
@@ -251,14 +251,14 @@ Item {
             text: SystemInfoService.user
             font.pixelSize: root.s(15)
             font.bold: true
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
             elide: Text.ElideRight
         }
         Text {
             Layout.fillWidth: true
             text: SystemInfoService.hostname
             font.pixelSize: root.s(11)
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
             elide: Text.ElideRight
         }
         Text {
@@ -266,14 +266,14 @@ Item {
             Layout.topMargin: root.s(6)
             text: SystemInfoService.wm
             font.pixelSize: root.s(12)
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
             elide: Text.ElideRight
         }
         Text {
             Layout.fillWidth: true
             text: "Linux " + SystemInfoService.kernel
             font.pixelSize: root.s(11)
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
             elide: Text.ElideRight
         }
     }
@@ -304,14 +304,14 @@ Item {
                     text: SystemInfoService.hostname
                     font.pixelSize: root.se(26)
                     font.weight: Font.Light
-                    color: ActiveTheme.colors["FG"]
+                    color: Colors.map["FG"]
                     elide: Text.ElideRight
                 }
                 Text {
                     Layout.fillWidth: true
                     text: SystemInfoService.user
                     font.pixelSize: root.se(11)
-                    color: ActiveTheme.colors["FG_MUTED"]
+                    color: Colors.map["FG_MUTED"]
                     elide: Text.ElideRight
                 }
             }
@@ -323,9 +323,9 @@ Item {
                 width: chipRow.implicitWidth + root.se(24)
                 height: root.se(26)
                 radius: root.se(8)
-                color: Qt.alpha(ActiveTheme.colors["FG"], 0.05)
+                color: Qt.alpha(Colors.map["FG"], 0.05)
                 border.width: 1
-                border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.08)
+                border.color: Qt.alpha(Colors.map["FG"], 0.08)
 
                 Row {
                     id: chipRow
@@ -334,12 +334,12 @@ Item {
                     Text {
                         text: "\uf017"
                         font.pixelSize: root.se(12)
-                        color: ActiveTheme.colors["ACCENT_LOW"]
+                        color: Colors.map["ACCENT_LOW"]
                     }
                     Text {
                         text: "up " + SystemInfoService.uptime
                         font.pixelSize: root.se(12)
-                        color: ActiveTheme.colors["FG"]
+                        color: Colors.map["FG"]
                     }
                 }
             }
@@ -442,14 +442,14 @@ Item {
                             Text {
                                 text: gpu.modelData.k
                                 font.pixelSize: root.se(9)
-                                color: ActiveTheme.colors["ACCENT_LOW"]
+                                color: Colors.map["ACCENT_LOW"]
                             }
                             Marquee {
                                 Layout.fillWidth: true
                                 running: root.expanded
                                 text: gpu.modelData.v
                                 font.pixelSize: root.se(12)
-                                color: ActiveTheme.colors["FG"]
+                                color: Colors.map["FG"]
                             }
                             Marquee {
                                 Layout.fillWidth: true
@@ -457,7 +457,7 @@ Item {
                                 running: root.expanded
                                 text: gpu.modelData.sub ?? ""
                                 font.pixelSize: root.se(9)
-                                color: ActiveTheme.colors["FG_MUTED"]
+                                color: Colors.map["FG_MUTED"]
                             }
                         }
                     }
@@ -518,9 +518,9 @@ Item {
         ClippingRectangle {
             anchors.fill: parent
             radius: width / 2
-            color: Qt.alpha(ActiveTheme.colors["ACCENT_LOW"], 0.15)
+            color: Qt.alpha(Colors.map["ACCENT_LOW"], 0.15)
             border.width: 1
-            border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.12)
+            border.color: Qt.alpha(Colors.map["FG"], 0.12)
 
             Image {
                 id: avatar
@@ -535,7 +535,7 @@ Item {
                 visible: avatar.status !== Image.Ready
                 text: "\uf007"
                 font.pixelSize: avatarBox.size * 0.48
-                color: ActiveTheme.colors["ACCENT_LOW"]
+                color: Colors.map["ACCENT_LOW"]
             }
         }
 
@@ -547,15 +547,15 @@ Item {
             anchors.bottom: parent.bottom
             anchors.rightMargin: -1
             anchors.bottomMargin: -1
-            color: ActiveTheme.colors["BG_FOCUSED"]
+            color: Colors.map["BG_FOCUSED"]
             border.width: 1
-            border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.12)
+            border.color: Qt.alpha(Colors.map["FG"], 0.12)
 
             Text {
                 anchors.centerIn: parent
                 text: SystemInfoService.distroGlyph
                 font.pixelSize: parent.width * 0.58
-                color: ActiveTheme.colors["ACCENT_LOW"]
+                color: Colors.map["ACCENT_LOW"]
             }
         }
     }

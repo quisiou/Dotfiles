@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 
 // Weather block content.
@@ -27,7 +27,7 @@ Item {
     readonly property bool ready: WeatherService.loaded
 
     // ── Helpers ──────────────────────────────────────────────────
-    function clr(name) { return ActiveTheme.colors[name] }
+    function clr(name) { return Colors.map[name] }
 
     function cur(key, fallback) {
         const v = WeatherService.current[key]
@@ -202,7 +202,7 @@ Item {
     component Bar: Rectangle {
         property real s: 1
         property real ratio: 0
-        property color fill: ActiveTheme.colors["ACCENT"]
+        property color fill: Colors.map["ACCENT"]
 
         anchors.left: parent.left
         anchors.right: parent.right
@@ -226,9 +226,9 @@ Item {
     component ScaleBar: Rectangle {
         property real s: 1
         property real ratio: 0
-        property color colorA: ActiveTheme.colors["SUCCESS"]
-        property color colorB: ActiveTheme.colors["WARNING"]
-        property color colorC: ActiveTheme.colors["ERROR_LOW"]
+        property color colorA: Colors.map["SUCCESS"]
+        property color colorB: Colors.map["WARNING"]
+        property color colorC: Colors.map["ERROR_LOW"]
 
         anchors.left: parent.left
         anchors.right: parent.right
@@ -260,7 +260,7 @@ Item {
     component Compass: Canvas {
         property real degrees: 0
         property color ring: "#33ffffff"
-        property color arrow: ActiveTheme.colors["WARNING"]
+        property color arrow: Colors.map["WARNING"]
 
         onDegreesChanged: requestPaint()
         onRingChanged: requestPaint()
@@ -336,7 +336,7 @@ Item {
         property string k: ""
         property string v: ""
         property real ratio: 0
-        property color fill: ActiveTheme.colors["WARNING"]
+        property color fill: Colors.map["WARNING"]
 
         width: parent.width
         height: 14 * s
@@ -366,12 +366,12 @@ Item {
         property int code: 0
         property bool day: true
 
-        property color sunColor: ActiveTheme.colors["WARNING"]
-        property color moonColor: ActiveTheme.colors["ACCENT_MUTED"]
+        property color sunColor: Colors.map["WARNING"]
+        property color moonColor: Colors.map["ACCENT_MUTED"]
         property color cloudColor: "#b8c2cf"
-        property color rainColor: ActiveTheme.colors["SECONDARY"]
+        property color rainColor: Colors.map["SECONDARY"]
         property color snowColor: "#f2f5fa"
-        property color boltColor: ActiveTheme.colors["WARNING_LOW"]
+        property color boltColor: Colors.map["WARNING_LOW"]
 
         implicitWidth: 24
         implicitHeight: 24
@@ -583,8 +583,8 @@ Item {
                 s: root.c; fs: 10
                 text: Math.round(root.dly("temperature_2m_max", 0, 0)) + "° / " + Math.round(root.dly("temperature_2m_min", 0, 0)) + "°"
             }
-            T { s: root.c; fs: 10; color: ActiveTheme.colors["ACCENT_MUTED"]; text: WeatherService.humidity + " %" }
-            T { s: root.c; fs: 10; color: ActiveTheme.colors["WARNING"]; text: WeatherService.windSpeed.toFixed(1) + " km/h" }
+            T { s: root.c; fs: 10; color: Colors.map["ACCENT_MUTED"]; text: WeatherService.humidity + " %" }
+            T { s: root.c; fs: 10; color: Colors.map["WARNING"]; text: WeatherService.windSpeed.toFixed(1) + " km/h" }
         }
 
         MouseArea {
@@ -651,7 +651,7 @@ Item {
                 T {
                     anchors.verticalCenter: parent.verticalCenter
                     s: root.s; fs: 10
-                    color: WeatherService.error !== "" ? ActiveTheme.colors["ERROR_LOW"] : "#b8c2cf"
+                    color: WeatherService.error !== "" ? Colors.map["ERROR_LOW"] : "#b8c2cf"
                     text: WeatherService.error !== "" ? "offline"
                           : (root.ready ? "updated " + Qt.formatTime(WeatherService.lastUpdated, "HH:mm") : "loading…")
                 }
@@ -661,7 +661,7 @@ Item {
                     width: Math.round(18 * root.s)
                     height: Math.round(18 * root.s)
                     radius: Math.round(4 * root.s)
-                    color: refreshArea.containsMouse ? ActiveTheme.colors["ACCENT_LOW"] : "transparent"
+                    color: refreshArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
 
@@ -782,7 +782,7 @@ Item {
                             unit: "%"
                             sub: "Dew point " + Number(root.cur("dew_point_2m", 0)).toFixed(1) + "°"
 
-                            Bar { s: root.s; ratio: WeatherService.humidity / 100; fill: ActiveTheme.colors["ACCENT_MUTED"] }
+                            Bar { s: root.s; ratio: WeatherService.humidity / 100; fill: Colors.map["ACCENT_MUTED"] }
                         }
 
                         Tile {
@@ -818,8 +818,8 @@ Item {
                                 s: root.s
                                 ratio: root.clamp01((root.cur("pressure_msl", 1013) - 980) / 60)
                                 colorA: "#8d99a8"
-                                colorB: ActiveTheme.colors["ACCENT"]
-                                colorC: ActiveTheme.colors["ACCENT_MUTED"]
+                                colorB: Colors.map["ACCENT"]
+                                colorC: Colors.map["ACCENT_MUTED"]
                             }
                         }
 
@@ -978,8 +978,8 @@ Item {
                                             radius: dtrack.radius
                                             gradient: Gradient {
                                                 orientation: Gradient.Horizontal
-                                                GradientStop { position: 0.0; color: ActiveTheme.colors["SUCCESS"] }
-                                                GradientStop { position: 1.0; color: ActiveTheme.colors["URGENT"] }
+                                                GradientStop { position: 0.0; color: Colors.map["SUCCESS"] }
+                                                GradientStop { position: 1.0; color: Colors.map["URGENT"] }
                                             }
                                         }
                                     }

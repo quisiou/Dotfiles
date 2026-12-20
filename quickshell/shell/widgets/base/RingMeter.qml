@@ -3,7 +3,7 @@
 
 import QtQuick
 import QtQuick.Shapes
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -24,9 +24,9 @@ Item {
     property real smoothValue: value
     Behavior on smoothValue { NumberAnimation { duration: 400; easing.type: Easing.InOutCubic } }
 
-    property color minColor: ActiveTheme.colors["SUCCESS"]
-    property color midColor: ActiveTheme.colors["WARNING"]
-    property color maxColor: ActiveTheme.colors["ERROR_LOW"]
+    property color minColor: Colors.map["SUCCESS"]
+    property color midColor: Colors.map["WARNING"]
+    property color maxColor: Colors.map["ERROR_LOW"]
 
     property real midPoint: 0.6
 
@@ -60,7 +60,7 @@ Item {
         // background track
         ShapePath {
             strokeWidth: root.ringThickness
-            strokeColor: ActiveTheme.colors["BG_DEEP"]
+            strokeColor: Colors.map["BG_DEEP"]
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
 
@@ -110,14 +110,14 @@ Item {
             text: root._infoText
             font.pixelSize: 15
             font.weight: Font.Medium
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root._infoSubText
             font.pixelSize: 12
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
             visible: root._infoSubText.length > 0
         }
     }

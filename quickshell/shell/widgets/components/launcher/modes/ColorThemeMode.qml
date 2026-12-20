@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -12,7 +13,7 @@ Item {
     readonly property string prefix:      "color-theme"
     readonly property string label:       "Color Theme"
     readonly property string placeholder: "Select a color theme"
-    readonly property string icon:        Quickshell.shellDir + "/assets/images/color-palette.svg"
+    readonly property string icon:        Icons.svg("color-palette")
     readonly property string displayMode: "items"
 
     // ── Public API — reactive entries ───────────────────────────────────────

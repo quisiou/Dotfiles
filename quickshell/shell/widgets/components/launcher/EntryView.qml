@@ -8,7 +8,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -131,7 +131,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 8
-                        color: entryItem.index === itemsRoot.currentIndex ? ActiveTheme.colors["DARK4"]
+                        color: entryItem.index === itemsRoot.currentIndex ? Colors.map["DARK4"]
                              : mouseArea.containsMouse           ? "#0fffffff"
                              : "transparent"
 
@@ -142,7 +142,7 @@ Item {
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
                             anchors.margins: 6
-                            color: ActiveTheme.colors["ACCENT_DIM"]
+                            color: Colors.map["ACCENT_DIM"]
                             radius: 2
                         }
 
@@ -168,7 +168,7 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     color: (entryItem.modelData.isModeEntry ?? false)
-                                                ? ActiveTheme.colors["BG_TINTED"] : ActiveTheme.colors["BG_HIGHLIGHT"]
+                                                ? Colors.map["BG_TINTED"] : Colors.map["BG_HIGHLIGHT"]
                                     radius: 4
                                     visible: iconImage.status !== Image.Ready
 
@@ -176,7 +176,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: entryItem.modelData.fallbackText ?? (entryItem.modelData.name ?? "").charAt(0).toUpperCase()
                                         color: (entryItem.modelData.isModeEntry ?? false)
-                                                    ? ActiveTheme.colors["ACCENT_DIM"] : ActiveTheme.colors["FG"]
+                                                    ? Colors.map["ACCENT_DIM"] : Colors.map["FG"]
                                         font.pixelSize: 14
                                         font.weight: Font.Medium
                                     }
@@ -190,7 +190,7 @@ Item {
                                 Text {
                                     text: entryItem.modelData.name ?? ""
                                     color: (entryItem.modelData.isModeEntry ?? false)
-                                            ? ActiveTheme.colors["ACCENT_DIM"] : ActiveTheme.colors["FG"]
+                                            ? Colors.map["ACCENT_DIM"] : Colors.map["FG"]
                                     font.pixelSize: 14
                                     font.weight: Font.Medium
                                     elide: Text.ElideRight
@@ -199,7 +199,7 @@ Item {
 
                                 Text {
                                     text: entryItem.modelData.comment ?? ""
-                                    color: ActiveTheme.colors["FG_DARK"]
+                                    color: Colors.map["FG_DARK"]
                                     font.pixelSize: 12
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
@@ -210,7 +210,7 @@ Item {
                             Text {
                                 visible: entryItem.modelData.isModeEntry ?? false
                                 text: "→"
-                                color: ActiveTheme.colors["DARK4"]
+                                color: Colors.map["DARK4"]
                                 font.pixelSize: 16
                             }
                         }

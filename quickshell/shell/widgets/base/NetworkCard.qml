@@ -3,13 +3,13 @@
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 
 Rectangle {
     id: root
 
-    readonly property var _c: ActiveTheme.colors
+    readonly property var _c: Colors.map
 
     readonly property bool _wifi:   NetworkService.connectionType === "wifi"
     readonly property bool _online: NetworkService.enabled && NetworkService.connectionType !== "none"
@@ -43,15 +43,15 @@ Rectangle {
             textFormat: Text.RichText
             text: '<font color="' + parent.arrowColor + '">' + parent.arrow + '</font> ' + parent.label
             font.pixelSize: 11
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
         }
         Text {
             textFormat: Text.RichText
-            text: parent.parts[0] + ' <span style="font-size:11px; color:' + ActiveTheme.colors["FG_MUTED"] + '">'
+            text: parent.parts[0] + ' <span style="font-size:11px; color:' + Colors.map["FG_MUTED"] + '">'
                   + parent.parts[1] + '</span>'
             font.pixelSize: 22
             font.weight: Font.Medium
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
         }
     }
 
@@ -62,9 +62,9 @@ Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: false
 
-        Text { text: parent.label; font.pixelSize: 12; color: ActiveTheme.colors["FG_MUTED"] }
+        Text { text: parent.label; font.pixelSize: 12; color: Colors.map["FG_MUTED"] }
         Item { Layout.fillWidth: true }
-        Text { text: parent.value; font.pixelSize: 12; color: ActiveTheme.colors["FG"] }
+        Text { text: parent.value; font.pixelSize: 12; color: Colors.map["FG"] }
     }
 
     ColumnLayout {

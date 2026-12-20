@@ -14,7 +14,6 @@ find_package(Qt6 REQUIRED COMPONENTS Core Quick DBus ShaderTools)
 
 add_subdirectory(modules/Services)
 add_subdirectory(modules/Theme)
-add_subdirectory(modules/Themes)
 
 
 # C daemons

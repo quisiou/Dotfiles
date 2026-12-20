@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -45,7 +45,7 @@ Item {
             height: root.blockHeight
             color: "transparent"
             border.width: 1
-            border.color: ActiveTheme.colors["FG_GHOST"]
+            border.color: Colors.map["FG_GHOST"]
             opacity: 0.4
         }
     }

@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -28,7 +28,7 @@ Item {
     property real errorAmount: 0    // 0 = normal colour, 1 = fully red
     property real shakeX: 0
 
-    readonly property color _errColor: ActiveTheme.colors["ERROR"]
+    readonly property color _errColor: Colors.map["ERROR"]
 
     implicitHeight: barHeight
     implicitWidth: Math.max(barHeight,
@@ -62,7 +62,7 @@ Item {
         text: root.message !== "" ? root.message : "\udb80\udf41"
         color: root.message !== ""
             ? root._errColor
-            : Qt.tint(ActiveTheme.colors["FG"],
+            : Qt.tint(Colors.map["FG"],
                     Qt.rgba(root._errColor.r, root._errColor.g, root._errColor.b, root.errorAmount))
         font { pixelSize: 20; bold: true }
         transform: Translate { x: root.shakeX }
@@ -91,7 +91,7 @@ Item {
                 width: root.dotSize
                 height: width
                 radius: width / 2
-                color: ActiveTheme.colors["FG"]
+                color: Colors.map["FG"]
 
                 x: (index - (Math.max(root.count, 1) - 1) / 2) * root.dotStep - width / 2
                 y: -height / 2

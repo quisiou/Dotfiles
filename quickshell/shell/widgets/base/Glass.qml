@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 // Simple glass look: faint top-lit tint, a highlight on the top edge, a hairline border.
 // Place it as the first child of a block, below the content.
@@ -19,9 +19,9 @@ Item {
         radius: root.radius
         visible: root.showTint
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(ActiveTheme.colors["ACCENT_LOW"], 0.09 * root.tint) }
-            GradientStop { position: 0.5; color: Qt.alpha(ActiveTheme.colors["ACCENT"],     0.04 * root.tint) }
-            GradientStop { position: 1.0; color: Qt.alpha(ActiveTheme.colors["ACCENT"],     0.02 * root.tint) }
+            GradientStop { position: 0.0; color: Qt.alpha(Colors.map["ACCENT_LOW"], 0.09 * root.tint) }
+            GradientStop { position: 0.5; color: Qt.alpha(Colors.map["ACCENT"],     0.04 * root.tint) }
+            GradientStop { position: 1.0; color: Qt.alpha(Colors.map["ACCENT"],     0.02 * root.tint) }
         }
     }
 
@@ -39,7 +39,7 @@ Item {
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 0.5; color: Qt.alpha(ActiveTheme.colors["FG"], 0.18 * root.tint) }
+            GradientStop { position: 0.5; color: Qt.alpha(Colors.map["FG"], 0.18 * root.tint) }
             GradientStop { position: 1.0; color: "transparent" }
         }
     }
@@ -50,6 +50,6 @@ Item {
         radius: root.radius
         color: "transparent"
         border.width: 1
-        border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.07 * root.tint)
+        border.color: Qt.alpha(Colors.map["FG"], 0.07 * root.tint)
     }
 }

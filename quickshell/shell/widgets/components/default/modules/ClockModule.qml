@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 import "../../../base"     // For ClockText widget
 
 Item {
@@ -45,7 +45,7 @@ Item {
         visible: root.t > 0
         opacity: root.t
         text: Qt.formatDate(new Date(), "ddd, MMM d")
-        color: ActiveTheme.colors["FG_MUTED"]
+        color: Colors.map["FG_MUTED"]
         font.pixelSize: 11
     }
 }

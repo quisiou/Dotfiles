@@ -3,7 +3,7 @@
 
 import QtQuick
 import Quickshell.Widgets
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "../../../base"
 
@@ -17,7 +17,7 @@ Row {
     Text {
         text: "\udb81\udf5b"
         font.pixelSize: 32
-        color: ActiveTheme.colors["FG_MUTED"]
+        color: Colors.map["FG_MUTED"]
         visible: !MediaService.hasPlayer
         anchors.verticalCenter: parent.verticalCenter
     }
@@ -55,8 +55,8 @@ Row {
             height: width
             radius: width / 2
             anchors.centerIn: parent
-            color: ActiveTheme.colors["BG"]   // match whatever sits behind this widget
-            border.color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["BG"]   // match whatever sits behind this widget
+            border.color: Colors.map["FG_MUTED"]
             border.width: 1
             visible: MediaService.hasPlayer
         }
@@ -70,7 +70,7 @@ Row {
         Marquee {
             width: parent.width - 10
             text: MediaService.title || "Idle"
-            color: ActiveTheme.colors["FG"]
+            color: Colors.map["FG"]
             font.bold: true
             font.pixelSize: 11
         }
@@ -78,7 +78,7 @@ Row {
         Text {
             width: parent.width
             text: MediaService.artist || "No media playing"
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
             font.pixelSize: 10
             maximumLineCount: 1
             elide: Text.ElideRight

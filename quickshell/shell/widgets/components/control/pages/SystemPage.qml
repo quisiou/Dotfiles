@@ -9,7 +9,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "../../../base"
 
@@ -22,7 +22,7 @@ Item {
     signal sessionRequested()
     signal screenshotRequested()
 
-    readonly property var _c: ActiveTheme.colors
+    readonly property var _c: Colors.map
     readonly property real _leftWidth: (width - 14) * 0.565
 
     // Nerd Font (Material Design) glyphs, all in one place. If one shows as an
@@ -61,30 +61,6 @@ Item {
         if (names.length === 0) return "On"
         if (names.length === 1) return names[0]
         return names.length + " connected"
-    }
-
-    // ── Icons (SVG) ──────────────────────────────────
-
-    readonly property string _icons: Quickshell.shellDir + "/assets/icons/"
-
-    function _signalIcon(percent) {
-        if (percent === 0)  return _icons + "network-wireless-acquiring.svg"
-        if (percent >= 80)  return _icons + "network-wireless-80.svg"
-        if (percent >= 60)  return _icons + "network-wireless-60.svg"
-        if (percent >= 40)  return _icons + "network-wireless-40.svg"
-        return _icons + "network-wireless-20.svg"
-    }
-
-    readonly property string _wifiIcon: {
-        if (NetworkService.connectionType === "ethernet") return _icons + "network-wired.svg"
-        if (!NetworkService.enabled)                      return _icons + "network-wireless-offline.svg"
-        return _signalIcon(NetworkService.strength)
-    }
-
-    readonly property string _btIcon: {
-        if (!BluetoothService.enabled)      return _icons + "bluetooth-disabled.svg"
-        if (BluetoothService.anyConnected)  return _icons + "bluetooth-paired.svg"
-        return _icons + "bluetooth-active.svg"
     }
 
     // Flat list for the Bluetooth block: labels and devices in one model
@@ -249,7 +225,7 @@ Item {
     component PillBlock: GridBlock {
         id: pill
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         property alias details: detailsArea.data
         property real detailsTop: collapsedHeight
@@ -294,7 +270,7 @@ Item {
         property bool checked: false
         signal toggled()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
 
         implicitWidth: 46
         implicitHeight: 26
@@ -595,7 +571,7 @@ Item {
         property string text: ""
         property bool busy: false
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
 
         Text {
@@ -692,9 +668,9 @@ Item {
         contentItem: Rectangle {
             implicitWidth: bar.thickness
             radius: width / 2
-            color: bar.pressed ? ActiveTheme.colors["ACCENT_LOW"]
-                 : bar.hovered ? Qt.alpha(ActiveTheme.colors["FG"], 0.60)
-                 : Qt.alpha(ActiveTheme.colors["FG"], 0.38)
+            color: bar.pressed ? Colors.map["ACCENT_LOW"]
+                 : bar.hovered ? Qt.alpha(Colors.map["FG"], 0.60)
+                 : Qt.alpha(Colors.map["FG"], 0.38)
             opacity: bar.shown ? 1 : 0
 
             Behavior on color   { ColorAnimation  { duration: 150; easing.type: Easing.InOutCubic } }
@@ -704,7 +680,7 @@ Item {
         background: Rectangle {
             implicitWidth: bar.thickness
             radius: width / 2
-            color: Qt.alpha(ActiveTheme.colors["FG"], 0.06)
+            color: Qt.alpha(Colors.map["FG"], 0.06)
             opacity: bar.shown ? 1 : 0
 
             Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
@@ -740,7 +716,7 @@ Item {
         property bool editable: false           // "…" opens the editor instead of the Forget pill
         property bool formOpen: false           // this row's edit form is showing
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         readonly property color _iconColor: highlighted ? c["BG_DEEP"] : c["FG_MUTED"]
         property bool menuOpen: false
@@ -961,7 +937,7 @@ Item {
         signal submitted(string psk)
         signal cancelled()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         readonly property bool valid: input.text.length >= 8        // WPA minimum
         property bool reveal: false
@@ -1087,7 +1063,7 @@ Item {
         property Item nextInput: null
         signal accepted()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
 
         implicitHeight: 34
         radius: 17
@@ -1147,7 +1123,7 @@ Item {
         property string current: ""
         signal picked(string value)
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
 
         implicitHeight: 34
         radius: 17
@@ -1196,7 +1172,7 @@ Item {
         property bool selected: false
         signal clicked()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
 
         implicitWidth: chipText.implicitWidth + 24
         implicitHeight: 28
@@ -1221,7 +1197,7 @@ Item {
     // Section label
     component EntLabel: Text {
         font.pixelSize: 11
-        color: ActiveTheme.colors["FG_MUTED"]
+        color: Colors.map["FG_MUTED"]
     }
 
     // The sign-in form itself. kind: "eap" (WPA/WPA2 Enterprise) or "leap"
@@ -1233,7 +1209,7 @@ Item {
         signal submitted(var cfg)
         signal cancelled()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
 
         // Same inner methods nmtui offers
@@ -1622,7 +1598,7 @@ Item {
         signal cancelled()
         signal forgetRequested()
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         readonly property string saved: profile?.psk ?? ""
         readonly property bool savedAuto: profile?.autoconnect ?? true
@@ -1791,7 +1767,7 @@ Item {
         signal toggled()
         signal submitted(var cfg)
 
-        readonly property var c: ActiveTheme.colors
+        readonly property var c: Colors.map
 
         property string sec: "wpa2"
         property bool hidden: true
@@ -2011,7 +1987,7 @@ Item {
             QuickTile {
                 column: 0; row: 0
                 icon: NetworkService.enabled ? root._i.wifi : root._i.wifiOff
-                iconSource: root._wifiIcon
+                iconSource: Icons.svg(NetworkService.iconName)
                 title: "Wi-Fi"
                 subtitle: root._wifiSubtitle
                 active: NetworkService.enabled
@@ -2090,7 +2066,7 @@ Item {
                                     readonly property var n: wEntry.modelData.network
                                     glyph: n?.savedOnly ? root._i.wifiOff : root._i.wifi
                                     iconSource: n?.savedOnly ? ""
-                                                : root._signalIcon(Math.round((n?.signalStrength ?? 0) * 100))
+                                        : Icons.svg(NetworkService.signalIconName(Math.round((n?.signalStrength ?? 0) * 100)))
                                     title: n?.name ?? ""
                                     status: NetworkService.statusOf(n)
                                     highlighted: n?.connected ?? false
@@ -2186,7 +2162,7 @@ Item {
             QuickTile {
                 column: 0; row: 4
                 icon: BluetoothService.enabled ? root._i.bluetooth : root._i.bluetoothOff
-                iconSource: root._btIcon
+                iconSource: Icons.svg(BluetoothService.iconName)
                 title: "Bluetooth"
                 subtitle: root._btSubtitle
                 active: BluetoothService.enabled
@@ -2278,7 +2254,7 @@ Item {
             QuickTile {
                 column: 0; row: 8
                 icon: root._i.airplane
-                iconSource: root._icons + (active ? "airplane-mode-active.svg" : "airplane-mode-disabled.svg")
+                iconSource: Icons.svg(active ? "airplane-mode-active" : "airplane-mode-disabled")
                 title: "Airplane mode"
                 subtitle: active ? "On" : "Off"
                 active: AirplaneService.enabled

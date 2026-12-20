@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
-import ElysianShell.Themes
+import ElysianShell.Theme
 import ElysianShell.Services
 import "base"
 
@@ -94,13 +94,13 @@ Variants {
                     // ── Accent color ───────────────────────────────────────────────────────
                     property color accentColor: {
                         const cat = entry?.category ?? ""
-                        if (cat.includes("error"))    return ActiveTheme.colors["ERROR_LOW"]
-                        if (cat.includes("complete")) return ActiveTheme.colors["SUCCESS_MUTED"]
-                        if (cat.includes("warning"))  return ActiveTheme.colors["WARNING_LOW"]
+                        if (cat.includes("error"))    return Colors.map["ERROR_LOW"]
+                        if (cat.includes("complete")) return Colors.map["SUCCESS_MUTED"]
+                        if (cat.includes("warning"))  return Colors.map["WARNING_LOW"]
                         switch (entry?.urgency ?? 1) {
-                            case 0:  return ActiveTheme.colors["FG_DISABLED"]
-                            case 2:  return ActiveTheme.colors["URGENT"]
-                            default: return ActiveTheme.colors["ANSI_BLUE"]
+                            case 0:  return Colors.map["FG_DISABLED"]
+                            case 2:  return Colors.map["URGENT"]
+                            default: return Colors.map["ANSI_BLUE"]
                         }
                     }
 
@@ -128,7 +128,7 @@ Variants {
                             Rectangle {
                                 anchors { fill: parent; margins: card.bw }
                                 radius: (card.panelHeight - card.bw * 2) / 2
-                                color:  ActiveTheme.colors["ANSI_BLACK"]
+                                color:  Colors.map["ANSI_BLACK"]
 
                                 Item {
                                     anchors {
@@ -153,7 +153,7 @@ Variants {
                                             id: summaryText
                                             visible:          text !== ""
                                             text:             card.entry?.summary ?? ""
-                                            color:            ActiveTheme.colors["FG"]
+                                            color:            Colors.map["FG"]
                                             font.pixelSize:   15
                                             font.bold:        true
                                             font.family:      "JetBrainsMono Nerd Font"
@@ -186,7 +186,7 @@ Variants {
                                             id: bodyText
                                             visible:          text !== ""
                                             text:             card.entry?.body ?? ""
-                                            color:            ActiveTheme.colors["FG_DARK"]
+                                            color:            Colors.map["FG_DARK"]
                                             font.pixelSize:   13
                                             font.family:      "JetBrainsMono Nerd Font"
 
@@ -220,14 +220,14 @@ Variants {
                         Rectangle {
                             anchors.fill: parent
                             radius:       width / 2
-                            color:        ActiveTheme.colors["BG_HIGHLIGHT"]
+                            color:        Colors.map["BG_HIGHLIGHT"]
                         }
 
                         // Inner face
                         ClippingRectangle {
                             anchors { fill: parent; margins: card.bw }
                             radius: width / 2
-                            color:  ActiveTheme.colors["ANSI_BLACK"]
+                            color:  Colors.map["ANSI_BLACK"]
 
                             Image {
                                 id: faceImg

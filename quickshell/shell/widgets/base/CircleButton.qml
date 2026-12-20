@@ -2,14 +2,14 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 // Round one-shot button (screenshot, power...)
 Rectangle {
     id: root
 
     property string icon: ""
-    property color iconColor: ActiveTheme.colors["FG"]
+    property color iconColor: Colors.map["FG"]
 
     signal clicked()
 
@@ -17,9 +17,9 @@ Rectangle {
     implicitHeight: 44
     radius: width / 2
 
-    color: area.containsMouse ? ActiveTheme.colors["BG_ACTIVE"] : ActiveTheme.colors["BG_FOCUSED"]
+    color: area.containsMouse ? Colors.map["BG_ACTIVE"] : Colors.map["BG_FOCUSED"]
     border.width: 1
-    border.color: Qt.alpha(ActiveTheme.colors["FG"], 0.07)
+    border.color: Qt.alpha(Colors.map["FG"], 0.07)
     scale: area.pressed ? 0.92 : 1.0
 
     Behavior on color { ColorAnimation { duration: 120 } }

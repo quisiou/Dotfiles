@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 Item {
     id: root
@@ -48,12 +48,12 @@ Item {
             spacing: 8
             Text {
                 text: "\uf023"
-                color: ActiveTheme.colors["ACCENT_LOW"]
+                color: Colors.map["ACCENT_LOW"]
                 font.pixelSize: 14
             }
             Text {
                 text: "Authentication Required"
-                color: ActiveTheme.colors["FG"]
+                color: Colors.map["FG"]
                 font {
                     pixelSize: 16
                     bold: true
@@ -65,7 +65,7 @@ Item {
         Text {
             width: parent.width
             text: root.flow ? root.flow.message : ""
-            color: ActiveTheme.colors["FG_DARK"]
+            color: Colors.map["FG_DARK"]
             font.pixelSize: 13
             wrapMode: Text.WordWrap
         }
@@ -74,7 +74,7 @@ Item {
         Text {
             width: parent.width
             text: root.flow ? root.flow.actionId : ""
-            color: ActiveTheme.colors["FG_MUTED"]
+            color: Colors.map["FG_MUTED"]
             font.pixelSize: 11
             elide: Text.ElideRight
         }
@@ -84,16 +84,16 @@ Item {
             width: parent.width
             height: 36
             radius: 8
-            color: ActiveTheme.colors["BG_STRIPE"]
+            color: Colors.map["BG_STRIPE"]
             border {
                 width: passwordInput.activeFocus ? 1 : 0
-                color: ActiveTheme.colors["ACCENT_LOW"]
+                color: Colors.map["ACCENT_LOW"]
             }
 
             Text {
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 text: "Password:"
-                color: ActiveTheme.colors["DARK3"]
+                color: Colors.map["DARK3"]
                 font.pixelSize: 13
                 visible: passwordInput.text.length === 0
             }
@@ -103,7 +103,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 10
                 verticalAlignment: TextInput.AlignVCenter
-                color: ActiveTheme.colors["FG"]
+                color: Colors.map["FG"]
                 enabled: root.flow ? root.flow.isResponseRequired : false
                 echoMode: (root.flow && root.flow.responseVisible)
                     ? TextInput.Normal : TextInput.Password
@@ -137,12 +137,12 @@ Item {
                     width: cancelText.implicitWidth + 28
                     height: 30
                     radius: 8
-                    color: ActiveTheme.colors["BG_FOCUSED"]
+                    color: Colors.map["BG_FOCUSED"]
                     Text {
                         id: cancelText
                         anchors.centerIn: parent
                         text: "Cancel"
-                        color: ActiveTheme.colors["FG"]
+                        color: Colors.map["FG"]
                         font {
                             pixelSize: 13
                             bold: true
@@ -153,8 +153,8 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
 
-                        onEntered:  cancelLabel.color = ActiveTheme.colors["BG_SELECTED"]
-                        onExited:   cancelLabel.color = ActiveTheme.colors["BG_FOCUSED"]
+                        onEntered:  cancelLabel.color = Colors.map["BG_SELECTED"]
+                        onExited:   cancelLabel.color = Colors.map["BG_FOCUSED"]
                         onClicked:  root.authCancelRequested()
                     }
                 }
@@ -164,12 +164,12 @@ Item {
                     width: authenticateText.implicitWidth + 28
                     height: 30
                     radius: 8
-                    color: ActiveTheme.colors["ACCENT_LOW"]
+                    color: Colors.map["ACCENT_LOW"]
                     Text {
                         id: authenticateText
                         anchors.centerIn: parent
                         text: "Submit"
-                        color: ActiveTheme.colors["BG"]
+                        color: Colors.map["BG"]
                         font {
                             pixelSize: 13
                             bold: true
@@ -180,8 +180,8 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
 
-                        onEntered:  authenticateLabel.color = ActiveTheme.colors["ACCENT_HIGH"]
-                        onExited:   authenticateLabel.color = ActiveTheme.colors["ACCENT_LOW"]
+                        onEntered:  authenticateLabel.color = Colors.map["ACCENT_HIGH"]
+                        onExited:   authenticateLabel.color = Colors.map["ACCENT_LOW"]
                         onClicked:  root.trySubmit()
                     }
                 }

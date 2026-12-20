@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Themes
+import ElysianShell.Theme
 
 
 Item {
@@ -242,15 +242,15 @@ Item {
             radius: root.bubbleSize / 2
 
             color: {
-                if (bubbleItem.hovered)   return ActiveTheme.colors["DARK4"]
-                if (bubbleItem.selected)  return ActiveTheme.colors["BG_HIGHLIGHT"]
-                return ActiveTheme.colors["BG"]
+                if (bubbleItem.hovered)   return Colors.map["DARK4"]
+                if (bubbleItem.selected)  return Colors.map["BG_HIGHLIGHT"]
+                return Colors.map["BG"]
             }
 
             border.color: {
-                if (bubbleItem.selected)  return ActiveTheme.colors["FG_DARK"]
-                if (bubbleItem.hovered)   return ActiveTheme.colors["FG"]
-                return ActiveTheme.colors["DARK3"]
+                if (bubbleItem.selected)  return Colors.map["FG_DARK"]
+                if (bubbleItem.hovered)   return Colors.map["FG"]
+                return Colors.map["DARK3"]
             }
             border.width: bubbleItem.selected ? 1.5 : 0.5
 
@@ -272,7 +272,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: (bubbleItem.entry?.name ?? "").charAt(0).toUpperCase()
-                color: bubbleItem.selected ? ActiveTheme.colors["FG"] : ActiveTheme.colors["FG_GHOST"]
+                color: bubbleItem.selected ? Colors.map["FG"] : Colors.map["FG_GHOST"]
                 font.pixelSize: 16
                 font.weight: Font.Medium
                 visible: bubbleItem.entry?.useImg && bubbleIcon.status !== Image.Ready
@@ -281,7 +281,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: (bubbleItem.entry?.icon ?? "")
-                color: bubbleItem.selected ? ActiveTheme.colors["FG"] : ActiveTheme.colors["FG_GHOST"]
+                color: bubbleItem.selected ? Colors.map["FG"] : Colors.map["FG_GHOST"]
                 font.pixelSize: 27
                 font.weight: Font.Medium
                 visible: !bubbleItem.entry?.useImg

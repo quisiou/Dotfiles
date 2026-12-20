@@ -50,6 +50,13 @@ Singleton {
     readonly property var connectedNames: connectedDevices.map(d => d.name || d.address)
     readonly property int connectedCount: connectedNames.length
 
+    // Name of the SVG for the current state, see Icons.svg
+    readonly property string iconName: {
+        if (!enabled)      return "bluetooth-disabled"
+        if (anyConnected)  return "bluetooth-paired"
+        return "bluetooth-active"
+    }
+
     // ── Scanning ─────────────────────────────────────
     // The UI sets `scanning` while the Bluetooth block is open.
     // The real scan also needs the adapter on, and pauses while a pairing or
