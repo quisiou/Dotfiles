@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import "base"
+import ElysianShell.Theme
 
 // qmllint disable uncreatable-type
 PanelWindow {
@@ -167,7 +168,7 @@ PanelWindow {
             let back = makeObj()
             back.name       = "Back"
             back.useImg     = false
-            back.icon       = "‹"          // or a nerd font glyph
+            back.icon       = Icons.glyph("chevron-left")
             back.stateful   = true
             back.leftAction = function() { root.goBack() }
             allEntries.push(back)

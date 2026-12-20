@@ -59,7 +59,7 @@ Item {
     Text {
         id: label
         anchors.centerIn: parent
-        text: root.message !== "" ? root.message : "\udb80\udf41"
+        text: root.message !== "" ? root.message : Icons.glyph("lock-idle")
         color: root.message !== ""
             ? root._errColor
             : Qt.tint(Colors.map["FG"],

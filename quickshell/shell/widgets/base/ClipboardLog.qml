@@ -156,7 +156,7 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "\udb82\ude7a"
+                        text: Icons.glyph("clear-all")
                         font.pixelSize: root.s(13)
                         color: clearArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
 
@@ -312,7 +312,7 @@ Rectangle {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: card.kind === "image" ? "\udb80\udee9  " + card.meta : "Text"
+                                text: card.kind === "image" ? Icons.glyph("image") + "  " + card.meta : "Text"
                                 elide: Text.ElideRight
                                 font.pixelSize: root.s(11)
                                 color: Colors.map["FG_MUTED"]
@@ -328,7 +328,7 @@ Rectangle {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "\u2715"
+                                    text: Icons.glyph("close")
                                     font.pixelSize: root.s(11)
                                     color: closeArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
                                 }
@@ -379,7 +379,7 @@ Rectangle {
                 anchors.centerIn: parent
                 opacity: root.entries.length === 0
                 visible: opacity > 0
-                text: "\udb85\ude1b"
+                text: Icons.glyph("clipboard-empty")
                 font.pixelSize: root.s(100)
                 color: Colors.map["FG_GHOST"]
 

@@ -332,7 +332,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: root.se(6)
                     Text {
-                        text: "\uf017"
+                        text: Icons.glyph("clock")
                         font.pixelSize: root.se(12)
                         color: Colors.map["ACCENT_LOW"]
                     }
@@ -360,7 +360,7 @@ Item {
             // ── Row 0: software ──
             Tile {
                 k: root.e; gridRow: 0; gridCol: 1; w: root.spanW(1); h: root.cellH
-                icon: "\uf17c"; label: "System"
+                icon: Icons.glyph("linux"); label: "System"
                 value: SystemInfoService.osLabel
                        || (SystemInfoService.osName || "").split(" ")[0]
                 unit: SystemInfoService.osVersion
@@ -368,14 +368,14 @@ Item {
             }
             Tile {
                 k: root.e; gridRow: 0; gridCol: 2; w: root.spanW(1); h: root.cellH
-                icon: "\uf2d0"; label: "Graphic env"
+                icon: Icons.glyph("window"); label: "Graphic env"
                 value: SystemInfoService.wm
                 unit: SystemInfoService.wmVersion !== "" ? "v" + SystemInfoService.wmVersion : ""
                 sub1: root.cap(SystemInfoService.session)
             }
             Tile {
                 k: root.e; gridRow: 0; gridCol: 3; w: root.spanW(1); h: root.cellH
-                icon: "\uf120"; label: "Shell"
+                icon: Icons.glyph("terminal"); label: "Shell"
                 value: SystemInfoService.loginShell
                 unit: SystemInfoService.loginShellVersion !== ""
                       ? "v" + SystemInfoService.loginShellVersion : ""
@@ -388,7 +388,7 @@ Item {
             }
             Tile {
                 k: root.e; gridRow: 0; gridCol: 4; w: root.spanW(1); h: root.cellH
-                icon: "\uf1b2"; label: "Rendering"
+                icon: Icons.glyph("cube"); label: "Rendering"
                 value: SystemInfoService.panelScale
                 unit: "scale"
                 sub1: SystemInfoService.renderer
@@ -400,7 +400,7 @@ Item {
             // ── Row 1: CPU, memory, GPU ──
             Tile {
                 k: root.e; gridRow: 1; gridCol: 1; w: root.spanW(1); h: root.cellH
-                icon: "\uf2db"; label: "CPU"
+                icon: Icons.glyph("cpu"); label: "CPU"
                 value: SystemInfoService.cpuCores > 0
                        ? SystemInfoService.cpuCores : SystemInfoService.cpuThreads
                 unit: (SystemInfoService.cpuCores > 0
@@ -413,14 +413,14 @@ Item {
             }
             Tile {
                 k: root.e; gridRow: 1; gridCol: 2; w: root.spanW(1); h: root.cellH
-                icon: "\uf538"; label: "Memory"
+                icon: Icons.glyph("memory"); label: "Memory"
                 value: SystemInfoService.ramGb
                 unit: "GB"
                 sub1: SystemInfoService.swapText
             }
             Card {
                 k: root.e; gridRow: 1; gridCol: 3; span: 2; w: root.spanW(2); h: root.cellH
-                icon: "\uf0e4"; label: "GPU"
+                icon: Icons.glyph("gauge"); label: "GPU"
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -469,7 +469,7 @@ Item {
             // ── Row 2: storage, panel, battery ──
             Tile {
                 k: root.e; gridRow: 2; gridCol: 1; span: 2; w: root.spanW(2); h: root.cellH
-                icon: "\uf0a0"; label: "Storage"
+                icon: Icons.glyph("storage"); label: "Storage"
                 value: SystemInfoService.storageValue
                 unit: SystemInfoService.storageUnit
                 sub1: SystemInfoService.storageModel
@@ -481,7 +481,7 @@ Item {
                 k: root.e; gridRow: 2; gridCol: 3
                 span: BatteryService.hasBattery ? 1 : 2
                 w: root.spanW(span); h: root.cellH
-                icon: "\uf108"; label: "Panel"
+                icon: Icons.glyph("desktop"); label: "Panel"
                 value: SystemInfoService.panelRes
                 valueSize: 16
                 sub1: SystemInfoService.panelHz
@@ -491,7 +491,7 @@ Item {
             Tile {
                 visible: BatteryService.hasBattery
                 k: root.e; gridRow: 2; gridCol: 4; w: root.spanW(1); h: root.cellH
-                icon: "\uf240"; label: "Battery"
+                icon: Icons.glyph("battery"); label: "Battery"
                 value: BatteryService.healthKnown
                        ? String(BatteryService.healthPercent) : String(BatteryService.chargePercent)
                 unit: BatteryService.healthKnown ? "% health" : "% charge"
@@ -533,7 +533,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: avatar.status !== Image.Ready
-                text: "\uf007"
+                text: Icons.glyph("user")
                 font.pixelSize: avatarBox.size * 0.48
                 color: Colors.map["ACCENT_LOW"]
             }
@@ -553,7 +553,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: SystemInfoService.distroGlyph
+                text: Icons.distro(SystemInfoService.distroId)
                 font.pixelSize: parent.width * 0.58
                 color: Colors.map["ACCENT_LOW"]
             }

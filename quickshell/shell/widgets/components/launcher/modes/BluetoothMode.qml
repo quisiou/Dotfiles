@@ -24,7 +24,7 @@ Item {
         id:       "bt:" + dev.address,
         name:     dev.name,
         icon:     dev.icon ? Quickshell.iconPath(dev.icon) : "",
-        comment:  dev.address + " · " + (dev.connected ? "Connected ✓" : "Disconnected"),
+        comment:  dev.address + " · " + (dev.connected ? "Connected " + Icons.glyph("check") : "Disconnected"),
         stayOpen: true,
         action:   () => BluetoothService.toggle(dev)
     }))

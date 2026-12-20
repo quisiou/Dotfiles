@@ -195,10 +195,10 @@ PanelWindow {
 
         property int _controlCenterCurrentIndex: 0
         readonly property var _controlCenterTabs: [
-            { name: "Dashboard",    item: dashboardPage,    icon: "\udb81\udd6e" },
-            { name: "Media",        item: mediaPage,        icon: "\udb83\udcb8" },
-            { name: "Performance",  item: performancePage,  icon: "\udb81\udcc5" },
-            { name: "System",       item: systemPage,       icon: "\ue690" }
+            { name: "Dashboard",    item: dashboardPage,    icon: Icons.glyph("tab-dashboard") },
+            { name: "Media",        item: mediaPage,        icon: Icons.glyph("tab-media") },
+            { name: "Performance",  item: performancePage,  icon: Icons.glyph("tab-performance") },
+            { name: "System",       item: systemPage,       icon: Icons.glyph("tab-system") }
         ]
 
         PolkitAgent {

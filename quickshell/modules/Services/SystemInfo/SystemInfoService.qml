@@ -28,20 +28,6 @@ Singleton {
 
     readonly property string avatarSource: Quickshell.env("ELYSIAN_DOTS_HOME") + "/pfp.png"
 
-    // ── Distro logo (Nerd Font glyphs) ───────────────
-    readonly property var _glyphs: ({
-        "nixos":    "\uf313",
-        "arch":     "\uf303",
-        "cachyos":  "\uf385",
-        "debian":   "\uf306",
-        "ubuntu":   "\uf31b",
-        "fedora":   "\uf30a",
-        "gentoo":   "\uf30d",
-        "alpine":   "\uf300",
-        "manjaro":  "\uf312"
-    })
-    readonly property string distroGlyph: _glyphs[distroId] ?? "\uf17c"   // generic Tux
-
     // ── Hardware (expanded view) ─────────────────────
     property string cpuModel: ""
     property int cpuCores: 0

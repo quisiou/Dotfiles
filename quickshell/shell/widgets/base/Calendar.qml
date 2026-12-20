@@ -123,7 +123,7 @@ Rectangle {
             property int direction: 1
 
             NavButton {
-                text: "\u2039"
+                text: Icons.glyph("chevron-left")
                 onClicked: {
                     navLabelRow.direction = -1
                     navLabelRow.prev()
@@ -196,7 +196,7 @@ Rectangle {
             }
 
             NavButton {
-                text: "\u203A"
+                text: Icons.glyph("chevron-right")
                 onClicked: {
                     navLabelRow.direction = 1
                     navLabelRow.next()

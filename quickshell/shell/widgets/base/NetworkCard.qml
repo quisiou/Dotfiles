@@ -98,11 +98,11 @@ Rectangle {
             spacing: 10
 
             Stat {
-                label: "Download"; arrow: "↓"; arrowColor: root._c["SUCCESS"]
+                label: "Download"; arrow: Icons.glyph("arrow-down"); arrowColor: root._c["SUCCESS"]
                 rate: NetworkService.rxRate
             }
             Stat {
-                label: "Upload"; arrow: "↑"; arrowColor: root._c["ANSI_BLUE"]
+                label: "Upload"; arrow: Icons.glyph("arrow-up"); arrowColor: root._c["ANSI_BLUE"]
                 rate: NetworkService.txRate
             }
         }

@@ -15,7 +15,7 @@ Row {
     property real textMaxWidth: 90
 
     Text {
-        text: "\udb81\udf5b"
+        text: Icons.glyph("album-placeholder")
         font.pixelSize: 32
         color: Colors.map["FG_MUTED"]
         visible: !MediaService.hasPlayer

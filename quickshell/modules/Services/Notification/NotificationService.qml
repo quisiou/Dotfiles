@@ -146,14 +146,15 @@ Singleton {
 
     // ── App icon retrieval ─────────────────────────────────────────────────
 
-    readonly property string _fallbackIcon: Quickshell.shellDir + "/assets/icons/notification-bell.svg"
+    // Set from shell.qml: services don't know about the icon theme
+    property string fallbackIcon: ""
 
     function resolveLogIcon(notif) {
         if (notif.appIcon && notif.appIcon !== "") {
             const p = Quickshell.iconPath(notif.appIcon, 32);
             if (p && p !== "") return p;
         }
-        return root._fallbackIcon;
+        return root.fallbackIcon;
     }
 
     // ── Notification daemon ────────────────────────────────────────────────

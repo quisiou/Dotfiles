@@ -204,7 +204,7 @@ Item {
                 anchors.centerIn: parent
 
                 Text {
-                    text: "\udb81\udf5b"
+                    text: Icons.glyph("album-placeholder")
                     font.pixelSize: albumArtMask.height
                     color: Colors.map["FG_MUTED"]
                     visible: !MediaService.hasPlayer
@@ -428,7 +428,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "\udb81\udcae"
+                            text: Icons.glyph("media-previous")
                             font.pixelSize: 30
                             color: Colors.map["FG"]
                         }
@@ -460,7 +460,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: MediaService.isPlaying ? "\uf04c" : "\uf04b"
+                            text: MediaService.isPlaying ? Icons.glyph("pause") : Icons.glyph("play")
                             font.pixelSize: 25
                             color: Colors.map["BG"]
                         }
@@ -492,7 +492,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "\udb81\udcad"
+                            text: Icons.glyph("media-next")
                             font.pixelSize: 30
                             color: Colors.map["FG"]
                         }

@@ -86,7 +86,7 @@ Item {
                     values: itemsRoot.model
                     objectProp: "id"
                 }
-                
+
                 currentIndex: itemsRoot.currentIndex
 
                 add:            Transition { NumberAnimation {
@@ -209,7 +209,7 @@ Item {
 
                             Text {
                                 visible: entryItem.modelData.isModeEntry ?? false
-                                text: "→"
+                                text: Icons.glyph("arrow-right")
                                 color: Colors.map["DARK4"]
                                 font.pixelSize: 16
                             }
@@ -299,7 +299,7 @@ Item {
                         anchors.fill: parent
                         radius: 12
                         color: "transparent"
-                        contentInsideBorder: true 
+                        contentInsideBorder: true
 
                         Image {
                             id: carouselImg
@@ -315,13 +315,13 @@ Item {
                         id: shadowEffect
                         anchors.fill: clipRect
                         source: clipRect
-                        
+
                         shadowEnabled: true
                         shadowColor: "#80000000" // Semi-transparent black
                         shadowBlur: 1.0          // Softness of the shadow
                         shadowHorizontalOffset: 0
                         shadowVerticalOffset: 6  // Push it down slightly for depth
-                        
+
                         // Only show the shadow on the active center item
                         opacity: cell.PathView.isCurrentItem ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 220 } }

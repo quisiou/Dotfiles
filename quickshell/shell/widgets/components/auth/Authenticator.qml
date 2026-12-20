@@ -47,7 +47,7 @@ Item {
         Row {
             spacing: 8
             Text {
-                text: "\uf023"
+                text: Icons.glyph("lock")
                 color: Colors.map["ACCENT_LOW"]
                 font.pixelSize: 14
             }

@@ -8,7 +8,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
-import ElysianShell.Theme
 import "../../base"          // ClockText
 
 Item {

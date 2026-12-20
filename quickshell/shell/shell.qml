@@ -5,6 +5,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "widgets" as Widgets
+import ElysianShell.Services
+import ElysianShell.Theme
 
 ShellRoot {
     id: root
@@ -13,6 +15,8 @@ ShellRoot {
     readonly property Widgets.TrayMenu      trayMenu:       trayMenuLoader.item         as Widgets.TrayMenu
     readonly property Widgets.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Widgets.QuickAppsMenu
     readonly property Widgets.ControlMenu   controlMenu:    controlMenuLoader.item      as Widgets.ControlMenu
+
+    Component.onCompleted: NotificationService.fallbackIcon = Icons.svg("notification-bell")
 
     Loader {
         id: trayMenuLoader

@@ -667,7 +667,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "󰑐"   // nf-md-refresh
+                        text: Icons.glyph("refresh")
                         font.pixelSize: Math.max(1, Math.round(13 * root.s))
                         color: refreshArea.containsMouse ? "#10151c" : "#8d99a8"
 

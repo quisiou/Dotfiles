@@ -33,7 +33,7 @@ Item {
             id:      "ct:" + entry.path,
             name:    entry.name, // filename without ext
             comment: entry.path,
-            icon:    Quickshell.shellDir + "/assets/images/preferences-desktop-color",
+            icon:    Icons.svg("preferences-desktop-color"),
             action:  (function(path) {
                 return () => {
                     vscPackageProcess.command = [
