@@ -4,7 +4,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ElysianShell.Services
-import "../../../base"
+import "../../../../base"
 
 Item {
     id: root

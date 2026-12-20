@@ -6,9 +6,9 @@ import QtQuick
 import QtQuick.Layouts
 import ElysianShell.Theme
 import ElysianShell.Services
-import "../../../base"
-import "system/controls"
-import "system/tiles"
+import "../../../../base"
+import "controls"
+import "tiles"
 
 Item {
     id: root

@@ -1,0 +1,4 @@
+# quickshell/shell/widgets/components/control/pages/performance/qmldir
+
+
+PerformancePage 1.0 PerformancePage.qml
