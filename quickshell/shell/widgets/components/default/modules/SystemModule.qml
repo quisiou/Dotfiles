@@ -2,7 +2,6 @@
 
 
 import QtQuick
-import Quickshell
 import ElysianShell.Services
 import ElysianShell.Theme
 import "../../../base"
@@ -12,59 +11,32 @@ Row {
     spacing: 6
 
     // Shown only while the default microphone is muted
-    Text {
+    Icon {
         visible: VolumeService.sourceMuted
         anchors.verticalCenter: parent.verticalCenter
-        text: String.fromCodePoint(0xF036D)         // nf-md-microphone_off
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 20
+        glyph: "microphone-off"
+        size: 20
         color: Colors.map["ANSI_RED"]
     }
 
-    Image {
-        id: volumeIcon
+    Icon {
         anchors.verticalCenter: parent.verticalCenter
-        source: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
-        sourceSize {
-            width:  48
-            height: 48
-        }
-        width:  24
-        height: 24
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        asynchronous: true
+        svg: VolumeService.muted ? "audio-volume-muted" : "audio-volume-high"
+        size: 24
     }
 
     // Shown only while Bluetooth is on and at least one device is connected
-    Image {
+    Icon {
         visible: BluetoothService.enabled && BluetoothService.anyConnected
         anchors.verticalCenter: parent.verticalCenter
-        source: Icons.svg("bluetooth-paired")
-        sourceSize {
-            width:  48
-            height: 48
-        }
-        width:  24
-        height: 24
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        asynchronous: true
+        svg: "bluetooth-paired"
+        size: 24
     }
 
-    Image {
-        id: networkIcon
+    Icon {
         anchors.verticalCenter: parent.verticalCenter
-        source: Icons.svg(NetworkService.iconName)
-        sourceSize {
-            width:  48
-            height: 48
-        }
-        width:  24
-        height: 24
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        asynchronous: true
+        svg: NetworkService.iconName
+        size: 24
     }
 
     BatteryIcon {
