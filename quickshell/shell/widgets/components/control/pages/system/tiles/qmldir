@@ -1,0 +1,7 @@
+# quickshell/shell/widgets/components/control/pages/system/tiles/qmldir
+
+
+BluetoothTile 1.0 BluetoothTile.qml
+PowerTile 1.0 PowerTile.qml
+SoundSlider 1.0 SoundSlider.qml
+WifiTile 1.0 WifiTile.qml
