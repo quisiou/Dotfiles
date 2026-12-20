@@ -141,6 +141,7 @@ Singleton {
         wrongPassword = false
         _sentPsk = false
 
+        if (network.savedOnly) { connectSaved(network); return }
         if (network.connected) { network.disconnect(); return }
 
         // A secured network we have no profile for needs a password first
@@ -242,12 +243,16 @@ Singleton {
         wrongPassword = false
         _eapBusy = n
 
-        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name]
-                          .concat(_nmProps(cfg))
+        // Only saved networks have the switch
+        const auto = cfg.editing ? ["connection.autoconnect", cfg.autoconnect === false ? "no" : "yes"] : []
+
+        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name,
+                           n.savedOnly ? "save" : "up"].concat(_nmProps(cfg)).concat(auto)
         eapProc.running = true
     }
 
-    function savePsk(psk: string): void {
+    // psk: "" keeps the saved password
+    function savePsk(psk: string, autoconnect: bool): void {
         const n = promptFor
         if (!n || _eapBusy || !wifiDevice) return
         promptFor = null
@@ -256,20 +261,24 @@ Singleton {
         wrongPassword = false
         _eapBusy = n
 
-        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name,
-                           "wifi-sec.psk", psk, "wifi-sec.psk-flags", "0"]
+        const props = ["connection.autoconnect", autoconnect ? "yes" : "no"]
+        if (psk !== "") props.push("wifi-sec.psk", psk, "wifi-sec.psk-flags", "0")
+
+        const mode = (n.savedOnly || psk === "") ? "save" : "up"
+        eapProc.command = ["bash", "-c", _eapScript, "_", n.name, wifiDevice.name, mode].concat(props)
         eapProc.running = true
     }
 
-    // Updates the profile if one with this name exists (e.g. made in nmtui),
-    // otherwise creates it, then brings it up.
+    // Updates the profile if one with this name exists (e.g. made in nmtui), otherwise creates
+    // it. Mode "up" then connects; mode "save" only stores it (network out of range).
     readonly property string _eapScript: `
-        ssid=$1; ifname=$2; shift 2
+        ssid=$1; ifname=$2; mode=$3; shift 3
         if nmcli connection show id "$ssid" >/dev/null 2>&1; then
             nmcli connection modify id "$ssid" "$@" || exit 1
         else
             nmcli connection add type wifi con-name "$ssid" ifname "$ifname" ssid "$ssid" "$@" || exit 1
         fi
+        [ "$mode" = "save" ] && exit 0
         nmcli connection up id "$ssid" ifname "$ifname"
     `
 
@@ -279,7 +288,8 @@ Singleton {
         onExited: code => {
             const n = root._eapBusy
             root._eapBusy = null
-            if (!n || code === 0) return
+            if (code === 0) { root.refreshSaved(); return }
+            if (!n) return
             const msg = eapErr.text.trim().split("\n").pop()
             console.log("wifi: enterprise connect to", n.name, "failed:", msg)
             root.failedReason = /secrets|supplicant|authentication|802-1x/i.test(msg)
@@ -353,7 +363,7 @@ Singleton {
         stderr: StdioCollector { id: addErr }
         onExited: code => {
             root.addBusy = false
-            if (code === 0) { root.adding = false; root.addError = ""; return }
+            if (code === 0) { root.adding = false; root.addError = ""; root.refreshSaved(); return }
 
             const lines = addErr.text.trim().split("\n")
             const msg = lines[lines.length - 1] ?? ""
@@ -368,6 +378,110 @@ Singleton {
             else
                 root.addError = "Couldn’t connect."
         }
+    }
+
+    // ── Saved profiles (including the ones out of range, and hidden ones) ──
+    // One stable object per profile, shaped like a network, so the existing forms work on it
+    property var savedProfiles: []
+    property var _savedCache: ({})
+    property var _upBusy: null
+
+    function refreshSaved(): void {
+        if (!savedProc.running) savedProc.running = true
+    }
+
+    function _securityOf(keyMgmt: string, authAlg: string): int {
+        switch (keyMgmt) {
+        case "":          return WifiSecurityType.Open
+        case "owe":       return WifiSecurityType.Owe
+        case "none":      return WifiSecurityType.StaticWep
+        case "wpa-psk":   return WifiSecurityType.Wpa2Psk
+        case "sae":       return WifiSecurityType.Sae
+        case "wpa-eap":   return WifiSecurityType.Wpa2Eap
+        case "ieee8021x": return authAlg === "leap" ? WifiSecurityType.Leap
+                                                    : WifiSecurityType.DynamicWep
+        default:          return WifiSecurityType.Unknown
+        }
+    }
+
+    function _applySaved(text: string): void {
+        const cache = _savedCache
+        const seen = {}
+        const list = []
+
+        for (const line of text.split("\n")) {
+            if (line === "") continue
+            const f = line.split("\t").map(v => v === "--" ? "" : v)
+            const uuid = f[0]
+            if (!uuid) continue
+
+            let o = cache[uuid]
+            if (!o) {
+                o = { uuid: uuid, savedOnly: true, known: true, connected: false,
+                      stateChanging: false, signalStrength: 0 }
+                cache[uuid] = o
+            }
+            o.name = f[1]
+            o.ssid = f[2] !== "" ? f[2] : f[1]
+            o.hidden = f[3] === "yes"
+            o.security = _securityOf(f[4], f[5])
+            list.push(o)
+            seen[uuid] = true
+        }
+        for (const k of Object.keys(cache))
+            if (!seen[k]) delete cache[k]
+
+        savedProfiles = list
+    }
+
+    readonly property string _savedScript: `
+        nmcli -t -f UUID,TYPE connection show | while IFS=: read -r uuid type; do
+            [ "$type" = "wifi" ] || [ "$type" = "802-11-wireless" ] || continue
+            mapfile -t f < <(nmcli -t -e no -g connection.id,802-11-wireless.ssid,802-11-wireless.hidden,802-11-wireless-security.key-mgmt,802-11-wireless-security.auth-alg connection show uuid "$uuid")
+            printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "$uuid" "\${f[0]}" "\${f[1]}" "\${f[2]}" "\${f[3]}" "\${f[4]}"
+        done
+    `
+
+    Process {
+        id: savedProc
+        command: ["bash", "-c", root._savedScript]
+        stdout: StdioCollector {
+            onStreamFinished: root._applySaved(text)
+        }
+    }
+
+    // Click on a saved network that isn't in the scan: try to connect through nmcli
+    function connectSaved(network): void {
+        if (_upBusy || !network) return
+        failed = null
+        failedReason = ""
+        _upBusy = network
+        upProc.command = ["nmcli", "-w", "15", "connection", "up", "uuid", network.uuid]
+        upProc.running = true
+    }
+
+    Process {
+        id: upProc
+        stderr: StdioCollector { id: upErr }
+        onExited: code => {
+            const n = root._upBusy
+            root._upBusy = null
+            if (!n || code === 0) return
+            root.failedReason = /secrets|supplicant|authentication|802-1x/i.test(upErr.text)
+                ? "Wrong credentials" : "Not in range"
+            root.failed = n
+        }
+    }
+
+    Process {
+        id: delProc
+        onExited: root.refreshSaved()
+    }
+
+    Timer {
+        id: refreshLater
+        interval: 1000
+        onTriggered: root.refreshSaved()
     }
 
     // ── Editing a saved profile ──────────────────────
@@ -428,7 +542,8 @@ Singleton {
             clientCert: strip(p["802-1x.client-cert"]),
             privateKey: strip(p["802-1x.private-key"]),
             keyPassword: p["802-1x.private-key-password"] ?? "",
-            psk: p[sec + "psk"] ?? ""
+            psk: p[sec + "psk"] ?? "",
+            autoconnect: p["connection.autoconnect"] !== "no"
         }
     }
 
@@ -449,7 +564,13 @@ Singleton {
     function forget(network): void {
         if (!network) return
         if (promptFor === network) promptFor = null
+        if (network.savedOnly) {
+            delProc.command = ["nmcli", "connection", "delete", "uuid", network.uuid]
+            delProc.running = true
+            return
+        }
         network.forget()
+        refreshLater.restart()
     }
 
     function qualityOf(strength: real): string {
@@ -458,13 +579,13 @@ Singleton {
     }
 
     function workingOf(network): bool {
-        return !!network && (network.stateChanging || _eapBusy === network)
+        return !!network && (network.stateChanging || _eapBusy === network || _upBusy === network)
     }
 
     // One line of status for a row
     function statusOf(network): string {
         if (!network) return ""
-        if (_eapBusy === network) return "Connecting…"
+        if (_eapBusy === network || _upBusy === network) return "Connecting…"
         if (network.stateChanging) return network.connected ? "Disconnecting…" : "Connecting…"
         if (promptFor === network) {
             if (editing) return "Editing"
@@ -476,6 +597,7 @@ Singleton {
             }
         }
         if (failed === network) return failedReason !== "" ? failedReason : "Couldn't connect"
+        if (network.savedOnly) return network.hidden ? "Out of range · Hidden" : "Out of range"
         if (network.connected) return "Connected · " + qualityOf(network.signalStrength)
         if (network.known) return "Saved"
         return secured(network) ? "Secured" : "Open"

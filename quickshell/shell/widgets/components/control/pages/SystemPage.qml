@@ -123,15 +123,34 @@ Item {
         function onAddingChanged() { root._updateFreeze() }
     }
 
+    property string _wifiTab: "nearby"      // "nearby" | "saved"
+
+    // Saved tab: every saved profile. Those that are in the scan use the live network
+    // (so connect, signal and disconnect work); the rest use the profile object.
+    readonly property var _savedRows: {
+        const scan = root._shownNetworks
+        const rows = []
+        for (const p of NetworkService.savedProfiles) {
+            const live = scan.find(n => n && n.name === p.ssid && p.name === p.ssid) ?? null
+            rows.push(live ?? p)
+        }
+        return rows.sort((a, b) =>
+            (Number(b.connected) - Number(a.connected))
+            || (Number(!b.savedOnly) - Number(!a.savedOnly))
+            || a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    }
+
     // Flat list for the Wi-Fi block
     readonly property var _wifiEntries: {
         if (!NetworkService.enabled)
             return [{ key: "off", kind: "note", text: "Turn on Wi-Fi to scan for networks" }]
 
         const out = []
-        for (const n of root._shownNetworks) {
+        const saved = root._wifiTab === "saved"
+        for (const n of (saved ? root._savedRows : root._shownNetworks)) {
             if (!n) continue                    // a frozen network can disappear
-            out.push({ key: n.name, kind: "network", network: n })
+            out.push({ key: saved ? "s-" + (n.uuid ?? n.name) : n.name,
+                       kind: "network", network: n })
 
             if (NetworkService.promptFor === n) {
                 const kind = NetworkService.promptKind(n)
@@ -145,7 +164,8 @@ Item {
 
         if (out.length === 0)
             out.push({ key: "empty", kind: "note",
-                       text: NetworkService.scanning ? "Looking for networks…" : "No networks found" })
+                       text: saved ? "No saved networks"
+                           : NetworkService.scanning ? "Looking for networks…" : "No networks found" })
 
         out.push({ key: "add", kind: "add" })
         return out
@@ -1234,6 +1254,7 @@ Item {
         property bool advanced: false
 
         property bool editing: false
+        property bool autoconnect: true
         property bool embedded: false           // used inside the "Add network" form
         property var profile: null
         signal forgetRequested()
@@ -1253,6 +1274,7 @@ Item {
             caPath.text = p.caPath
             certPath.text = p.clientCert
             keyPath.text = p.privateKey
+            autoconnect = p.autoconnect
             advanced = !presetPeap && !presetTtls || ca !== "none" || p.anonymous !== ""
         }
         onProfileChanged: applyProfile()
@@ -1284,7 +1306,7 @@ Item {
                 identity: user.text, password: pass.text, anonymous: anon.text,
                 ca: ca, caPath: caPath.text,
                 clientCert: certPath.text, privateKey: keyPath.text,
-                keyPassword: keyPass.text
+                keyPassword: keyPass.text, autoconnect: autoconnect
             }
         }
 
@@ -1477,6 +1499,34 @@ Item {
                 }
             }
 
+            // Connect automatically (saved networks only)
+            RowLayout {
+                visible: ep.editing && !ep.embedded
+                Layout.fillWidth: true
+                Layout.topMargin: 2
+                spacing: 12
+
+                Column {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    Text {
+                        text: "Connect automatically"
+                        font.pixelSize: 13
+                        color: ep.c["FG"]
+                    }
+                    Text {
+                        text: "Join it whenever it’s in range"
+                        font.pixelSize: 12
+                        color: ep.c["FG_MUTED"]
+                    }
+                }
+                ToggleSwitch {
+                    checked: ep.autoconnect
+                    onToggled: ep.autoconnect = !ep.autoconnect
+                }
+            }
+
             // Buttons
             RowLayout {
                 visible: !ep.embedded
@@ -1568,20 +1618,28 @@ Item {
         id: pe
 
         property var profile: null
-        signal submitted(string psk)
+        signal submitted(string psk, bool autoconnect)
         signal cancelled()
         signal forgetRequested()
 
         readonly property var c: ActiveTheme.colors
         readonly property string iconFont: "JetBrainsMono Nerd Font"
         readonly property string saved: profile?.psk ?? ""
-        readonly property bool valid: field.text.length >= 8 && field.text !== saved
+        readonly property bool savedAuto: profile?.autoconnect ?? true
+
+        property bool auto: true
+        readonly property bool pwChanged: field.text !== saved && field.text.length >= 8
+        readonly property bool autoChanged: profile !== null && auto !== savedAuto
+        readonly property bool valid: pwChanged || autoChanged
 
         function submit(): void {
-            if (valid) pe.submitted(field.text)
+            if (valid) pe.submitted(pwChanged ? field.text : "", auto)
         }
 
-        onProfileChanged: field.text = profile?.psk ?? ""
+        onProfileChanged: {
+            field.text = profile?.psk ?? ""
+            auto = profile?.autoconnect ?? true
+        }
 
         implicitHeight: col.implicitHeight + 12
 
@@ -1613,6 +1671,32 @@ Item {
                 text: "The saved password can’t be read. You can still set a new one."
                 font.pixelSize: 12
                 color: pe.c["FG_MUTED"]
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 2
+                spacing: 12
+
+                Column {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    Text {
+                        text: "Connect automatically"
+                        font.pixelSize: 13
+                        color: pe.c["FG"]
+                    }
+                    Text {
+                        text: "Join it whenever it’s in range"
+                        font.pixelSize: 12
+                        color: pe.c["FG_MUTED"]
+                    }
+                }
+                ToggleSwitch {
+                    checked: pe.auto
+                    onToggled: pe.auto = !pe.auto
+                }
             }
 
             RowLayout {
@@ -1935,14 +2019,36 @@ Item {
                 onSwitched: NetworkService.setEnabled(!NetworkService.enabled)
 
                 // Scan only while this block is open
-                onExpandedChanged: NetworkService.scanning = expanded
+                onExpandedChanged: {
+                    NetworkService.scanning = expanded
+                    if (expanded) {
+                        root._wifiTab = "nearby"
+                        NetworkService.refreshSaved()
+                    }
+                }
 
                 details: Item {
                     anchors.fill: parent
 
+                    EntSeg {
+                        id: wifiTabs
+                        visible: NetworkService.enabled
+                        anchors { top: parent.top; left: parent.left; right: parent.right
+                                  topMargin: 2; leftMargin: 12; rightMargin: 12 }
+                        options: [["nearby", "Nearby"],
+                                  ["saved", "Saved (" + NetworkService.savedProfiles.length + ")"]]
+                        current: root._wifiTab
+                        onPicked: value => {
+                            NetworkService.cancelPrompt()
+                            NetworkService.cancelAdd()
+                            root._wifiTab = value
+                            Qt.callLater(() => wifiList.positionViewAtBeginning())
+                        }
+                    }
+
                     ListView {
                         id: wifiList
-                        anchors.fill: parent
+                        anchors { fill: parent; topMargin: wifiTabs.visible ? 44 : 0 }
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
 
@@ -1982,8 +2088,9 @@ Item {
                                 id: networkRow
                                 ListRow {
                                     readonly property var n: wEntry.modelData.network
-                                    glyph: root._i.wifi
-                                    iconSource: root._signalIcon(Math.round((n?.signalStrength ?? 0) * 100))
+                                    glyph: n?.savedOnly ? root._i.wifiOff : root._i.wifi
+                                    iconSource: n?.savedOnly ? ""
+                                                : root._signalIcon(Math.round((n?.signalStrength ?? 0) * 100))
                                     title: n?.name ?? ""
                                     status: NetworkService.statusOf(n)
                                     highlighted: n?.connected ?? false
@@ -2023,7 +2130,7 @@ Item {
                                 id: pskEditRow
                                 PskEditRow {
                                     profile: NetworkService.profile
-                                    onSubmitted: psk => NetworkService.savePsk(psk)
+                                    onSubmitted: (psk, auto) => NetworkService.savePsk(psk, auto)
                                     onCancelled: NetworkService.cancelPrompt()
                                     onForgetRequested: NetworkService.forget(wEntry.modelData.network)
                                 }
@@ -2063,19 +2170,6 @@ Item {
                         function onAddingChanged() {
                             if (NetworkService.adding) scrollToAdd.restart()
                         }
-                    }
-
-                    Rectangle {                     // scroll thumb
-                        readonly property real ratio: wifiList.visibleArea.heightRatio
-                        visible: ratio < 1
-                        x: parent.width - 7
-                        y: wifiList.visibleArea.yPosition * parent.height
-                        width: 4
-                        height: Math.max(24, ratio * parent.height)
-                        radius: 2
-                        color: Qt.alpha(root._c["FG"], 0.25)
-                        opacity: wifiList.moving ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                     }
                 }
             }
@@ -2168,19 +2262,6 @@ Item {
                                 }
                             }
                         }
-                    }
-
-                    Rectangle {                     // scroll thumb
-                        readonly property real ratio: btList.visibleArea.heightRatio
-                        visible: ratio < 1
-                        x: parent.width - 7
-                        y: btList.visibleArea.yPosition * parent.height
-                        width: 4
-                        height: Math.max(24, ratio * parent.height)
-                        radius: 2
-                        color: Qt.alpha(root._c["FG"], 0.25)
-                        opacity: btList.moving ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                     }
                 }
             }
@@ -2446,19 +2527,6 @@ Item {
                                 }
                             }
                         }
-                    }
-
-                    Rectangle {                     // scroll thumb
-                        readonly property real ratio: audioList.visibleArea.heightRatio
-                        visible: ratio < 1
-                        x: parent.width - 7
-                        y: audioList.visibleArea.yPosition * parent.height
-                        width: 4
-                        height: Math.max(24, ratio * parent.height)
-                        radius: 2
-                        color: Qt.alpha(root._c["FG"], 0.25)
-                        opacity: audioList.moving ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                     }
                 }
             }
