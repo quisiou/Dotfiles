@@ -1,0 +1,11 @@
+# quickshell/shell/widgets/components/control/pages/system/wifi/qmldir
+
+
+AddNetworkRow 1.0 AddNetworkRow.qml
+EntChip 1.0 EntChip.qml
+EntField 1.0 EntField.qml
+EntLabel 1.0 EntLabel.qml
+EntSeg 1.0 EntSeg.qml
+EnterpriseRow 1.0 EnterpriseRow.qml
+PasswordRow 1.0 PasswordRow.qml
+PskEditRow 1.0 PskEditRow.qml
