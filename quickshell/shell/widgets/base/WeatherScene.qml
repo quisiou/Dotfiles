@@ -42,7 +42,8 @@ Item {
     Timer {
         interval: 60000
         repeat: true
-        running: true
+        running: root.live
+        triggeredOnStart: true      // catch up after being hidden
         onTriggered: root._tick++
     }
 

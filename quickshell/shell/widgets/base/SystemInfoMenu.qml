@@ -58,11 +58,10 @@ Item {
         interval: 60000
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            SystemInfoService.refreshUptime()
-            SystemInfoService.refreshTerminal()
-        }
+        onTriggered: SystemInfoService.refreshUptime()
     }
+
+    onExpandedChanged: if (expanded) SystemInfoService.loadDetails()
 
     // ── Base card: icon + caption, children go below ──
     component Card: Rectangle {

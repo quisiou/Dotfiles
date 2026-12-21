@@ -674,7 +674,7 @@ Singleton {
 
     function _sampleNow() {
         if (iface === "") return
-        dev.running = true
+        dev.reload()
         _runAddr()
         if (connectionType === "wifi") _runLink()
     }
@@ -699,7 +699,7 @@ Singleton {
         running: root.active && root.iface !== ""
         onTriggered: {
             root._tick++
-            dev.running = true
+            dev.reload()
             if (root._tick % 10 === 0) root._runAddr()                                  // DHCP renewals
             if (root._tick % 5 === 0 && root.connectionType === "wifi") root._runLink() // rate adaptation
         }
@@ -727,33 +727,31 @@ Singleton {
         }
     }
 
-    Process {
+    FileView {
         id: dev
-        command: ["cat", "/proc/net/dev"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const line = text.split("\n").find(l => l.trim().startsWith(root.iface + ":"))
-                if (!line) return
+        path: "/proc/net/dev"
+        onLoaded: {
+            const line = text().split("\n").find(l => l.trim().startsWith(root.iface + ":"))
+            if (!line) return
 
-                const f = line.split(":")[1].trim().split(/\s+/)
-                const rx = Number(f[0])
-                const tx = Number(f[8])
-                const now = Date.now()
+            const f = line.split(":")[1].trim().split(/\s+/)
+            const rx = Number(f[0])
+            const tx = Number(f[8])
+            const now = Date.now()
 
-                if (root._lastRx >= 0) {
-                    const dt = (now - root._lastTime) / 1000
-                    if (dt > 0) {
-                        root.rxRate = Math.max(0, (rx - root._lastRx) / dt)
-                        root.txRate = Math.max(0, (tx - root._lastTx) / dt)
-                        root.rxHistory = root.rxHistory.concat([root.rxRate]).slice(-root.historySize)
-                        root.txHistory = root.txHistory.concat([root.txRate]).slice(-root.historySize)
-                    }
+            if (root._lastRx >= 0) {
+                const dt = (now - root._lastTime) / 1000
+                if (dt > 0) {
+                    root.rxRate = Math.max(0, (rx - root._lastRx) / dt)
+                    root.txRate = Math.max(0, (tx - root._lastTx) / dt)
+                    root.rxHistory = root.rxHistory.concat([root.rxRate]).slice(-root.historySize)
+                    root.txHistory = root.txHistory.concat([root.txRate]).slice(-root.historySize)
                 }
-
-                root._lastRx = rx
-                root._lastTx = tx
-                root._lastTime = now
             }
+
+            root._lastRx = rx
+            root._lastTx = tx
+            root._lastTime = now
         }
     }
 }

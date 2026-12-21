@@ -75,7 +75,11 @@ Item {
             onClicked:  root.mediaTabRequested()
         }
 
-        MediaModule { id: mediaModule; anchors.centerIn: parent }
+        MediaModule {
+            id: mediaModule
+            anchors.centerIn: parent
+            live: mediaRect.opacity > 0 && root.enabled
+        }
     }
 
 

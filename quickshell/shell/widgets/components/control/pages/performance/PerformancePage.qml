@@ -30,6 +30,7 @@ Item {
 
             FillMeter {
                 id: cpuFill
+                running: PerformanceService.active
                 anchors.centerIn: parent
                 width: 120
                 height: 120
@@ -58,6 +59,7 @@ Item {
 
             FillMeter {
                 id: memFill
+                running: PerformanceService.active
                 anchors.centerIn: parent
                 width: 160
                 height: 160
@@ -87,6 +89,7 @@ Item {
 
             FillMeter {
                 id: gpuFill
+                running: PerformanceService.active
                 anchors.centerIn: parent
                 width: 120
                 height: 120

@@ -27,6 +27,7 @@ Item {
     property real waveAmplitude: 5
     property real waveLengthFactor: 1.5
     property int animDuration: 2000
+    property bool running: true         // wave animation
 
     implicitWidth: 140
     implicitHeight: 140
@@ -37,7 +38,7 @@ Item {
         to: Math.PI * 2
         duration: root.animDuration
         loops: Animation.Infinite
-        running: true
+        running: root.running
     }
 
     onPhaseChanged: canvas.requestPaint()

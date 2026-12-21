@@ -14,6 +14,7 @@ Item {
     id: root
 
     property string visualizerShape: "rect"
+    property bool open: false           // the page is kept alive while not shown
 
     implicitWidth: 320
     implicitHeight: contentRow.implicitHeight
@@ -24,10 +25,17 @@ Item {
     Keys.onSpacePressed: MediaService.toggle()
 
     // Called when opening a page
-    function refresh() {}
+    function refresh() {
+        open = true
+        MediaService.tracking = true
+        progressBar.value = MediaService.position
+    }
 
     // Called after completely switching to another page (animation finished)
-    function leave() {}
+    function leave() {
+        open = false
+        MediaService.tracking = false
+    }
 
     Row {
         id: contentRow
@@ -101,7 +109,7 @@ Item {
                     id: bar
                     required property int index
 
-                    readonly property real rawValue: (VisualizerService.displayValues[index] ?? 0)
+                    readonly property real rawValue: root.open ? (VisualizerService.displayValues[index] ?? 0) : 0
                     readonly property real targetHeight: Math.max(2, (rawValue / 100) * visualizerItem.maxBarHeight)
 
                     visible: root.visualizerShape === "rect" && MediaService.hasPlayer
@@ -139,7 +147,7 @@ Item {
 
                 Timer {
                     interval: 1000 / VisualizerService.frameRate
-                    running: sphereCanvas.visible
+                    running: root.open && sphereCanvas.visible
                     repeat: true
                     onTriggered: {
                         visualizerItem.sphereRotationY += visualizerItem.sphereRotationSpeed * Math.PI / 180
@@ -268,7 +276,7 @@ Item {
 
                 Timer {
                     interval: 1000 / VisualizerService.frameRate
-                    running: sphereFrontCanvas.visible
+                    running: root.open && sphereFrontCanvas.visible
                     repeat: true
                     onTriggered: sphereFrontCanvas.requestPaint()
                 }
@@ -318,6 +326,7 @@ Item {
 
                 Marquee {
                     Layout.fillWidth: true
+                    running: root.open
                     text: MediaService.title || "Idle"
                     color: Colors.map["ACCENT_LOW"]
                     font.pixelSize: 17
@@ -390,7 +399,7 @@ Item {
                         // Smoothly advance locally between MediaService refreshes
                         Timer {
                             interval: 200
-                            running: MediaService.isPlaying && !progressBar.pressed
+                            running: root.open && MediaService.isPlaying && !progressBar.pressed
                             repeat: true
                             onTriggered: {
                                 progressBar.value = Math.min(

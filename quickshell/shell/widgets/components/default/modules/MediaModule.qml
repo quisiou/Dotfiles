@@ -13,6 +13,7 @@ Row {
     clip: true
 
     property real textMaxWidth: 90
+    property bool live: true            // false while the module can't be seen
 
     Text {
         text: Icons.glyph("album-placeholder")
@@ -44,7 +45,7 @@ Row {
             rotation: currentRotation
 
             FrameAnimation {
-                running: MediaService.hasPlayer && MediaService.isPlaying
+                running: root.live && MediaService.hasPlayer && MediaService.isPlaying
                 onTriggered: albumArt.currentRotation = (albumArt.currentRotation + frameTime * 60) % 360
             }
         }
@@ -69,6 +70,7 @@ Row {
 
         Marquee {
             width: parent.width - 10
+            running: root.live
             text: MediaService.title || "Idle"
             color: Colors.map["FG"]
             font.bold: true

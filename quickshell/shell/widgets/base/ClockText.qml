@@ -1,6 +1,7 @@
 // quickshell/shell/widgets/base/ClockText.qml
 
 
+import Quickshell
 import QtQuick
 
 Text {
@@ -11,13 +12,11 @@ Text {
 
     color: "white"
     font.bold: true
-    text: Qt.formatTime(new Date(), root.timeFormat)
+    text: Qt.formatTime(clock.date, root.timeFormat)
     font.pixelSize: pixelSize
 
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: root.text = Qt.formatTime(new Date(), root.timeFormat)
+    SystemClock {
+        id: clock
+        precision: root.timeFormat.includes("s") ? SystemClock.Seconds : SystemClock.Minutes
     }
 }

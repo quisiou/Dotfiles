@@ -30,7 +30,7 @@ Singleton {
     property list<real> envelope: []        // internal attack/release smoothed
     property list<real> displayValues: []   // final shaped output — bind visualizers to THIS
 
-    property bool active: MediaService.hasPlayer
+    property bool active: MediaService.isPlaying     // no audio, no cava
     onActiveChanged: root._restartProcess()
 
     readonly property string _cavaConfigFile: Quickshell.env("HOME") + "/.config/cava/config"
@@ -60,7 +60,8 @@ Singleton {
             "data_format = ascii",
             "ascii_max_range = 100"
         ].join("\n");
-        return `printf '%s' '${cfg}' | cava -p /dev/stdin`;
+        // exec: cava replaces the shell, so stopping the Process stops cava itself
+        return `exec cava -p /dev/stdin <<'CAVA'\n${cfg}\nCAVA`;
     }
 
     function _restartProcess() {
@@ -80,6 +81,11 @@ Singleton {
     Process {
         id: proc
         command: ["sh", "-c", root._buildCommand()]
+        onExited: {                 // don't leave the last frame frozen on the bars
+            root.values = []
+            root.envelope = []
+            root.displayValues = []
+        }
         stdout: SplitParser {
             onRead: data => {
                 const raw = data.slice(0, -1).split(";").filter(s => s.length).map(v => parseInt(v, 10))

@@ -49,8 +49,12 @@ Singleton {
 
     // Keep `position` reactive without relying on the player pushing updates.
     // Per MPRIS docs, position only emits on nonlinear jumps otherwise.
+    // The UI sets `tracking` while the position is on screen
+    property bool tracking: false
+    onTrackingChanged: if (tracking && hasPlayer) _player.positionChanged()
+
     Timer {
-        running: root.hasPlayer && root._player.playbackState === MprisPlaybackState.Playing
+        running: root.tracking && root.hasPlayer && root._player.playbackState === MprisPlaybackState.Playing
         interval: 1000
         repeat: true
         onTriggered: root._player.positionChanged()

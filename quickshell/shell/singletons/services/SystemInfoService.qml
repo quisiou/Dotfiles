@@ -65,8 +65,6 @@ Singleton {
     readonly property string terminal: _fbTerm
     readonly property string terminalVersion: _fbTermVer
 
-    function refreshTerminal() { termProc.running = true }
-
     // ── Display (expanded view) ──────────────────────
     property string panelRes: ""
     property string panelHz: ""
@@ -109,6 +107,20 @@ Singleton {
     }
 
     function refreshUptime() { uptimeProc.running = true }
+
+    // ── Expanded view ────────────────────────────────
+    property bool _detailsLoaded: false
+
+    // Called each time the card expands. Hardware is only read the first time.
+    function loadDetails() {
+        termProc.running = true
+        if (_detailsLoaded) return
+        _detailsLoaded = true
+        hwProc.running = true
+        gpuProc.running = true
+        monitorProc.running = true
+        wmProc.running = true
+    }
 
     // ── Cleanup helpers ──────────────────────────────
     function _cleanCpu(s) {
@@ -172,7 +184,7 @@ Singleton {
         return inch.toFixed(1) + "″ · " + Math.round(Math.sqrt(w * w + h * h) / inch) + " PPI"
     }
 
-    // ── Loaders (run once, nothing changes afterwards) ─
+    // ── Loaders (each runs once) ─────────────────────
     Process {
         command: ["uname", "-nr"]          // "myhost 6.12.4"
         running: true
@@ -198,6 +210,7 @@ Singleton {
     }
 
     Process {
+        id: hwProc
         command: ["sh", "-c", `
             echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
             echo "cores=$(grep -m1 'cpu cores' /proc/cpuinfo | cut -d: -f2)"
@@ -223,7 +236,6 @@ Singleton {
             echo "edid=$(od -An -tu1 -j66 -N3 $(ls /sys/class/drm/card*-eDP-*/edid 2>/dev/null | head -1) 2>/dev/null)"
             echo "swap=$(awk '/SwapTotal/{print $2}' /proc/meminfo)"
         `]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 const v = {}
@@ -254,8 +266,8 @@ Singleton {
     }
 
     Process {
+        id: gpuProc
         command: ["fastfetch", "-s", "gpu", "--format", "json"]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -286,7 +298,6 @@ Singleton {
             echo "term=$t"
             echo "termver=$([ -n "$t" ] && timeout 2 "$t" --version 2>/dev/null | head -1 | grep -oE '[0-9]+([.][0-9]+)+' | head -1)"
         `]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 const v = {}
@@ -301,8 +312,8 @@ Singleton {
     }
 
     Process {
+        id: monitorProc
         command: ["hyprctl", "monitors", "-j"]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -321,8 +332,8 @@ Singleton {
     }
 
     Process {
+        id: wmProc
         command: ["hyprctl", "version", "-j"]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.wmVersion = JSON.parse(text).version ?? "" } catch (e) {}

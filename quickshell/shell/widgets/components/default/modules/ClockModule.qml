@@ -1,6 +1,7 @@
 /* quickshell/shell/widgets/components/default/modules/ClockModule.qml */
 
 
+import Quickshell
 import QtQuick
 import qs.singletons.theme
 import "../../../base"     // For ClockText widget
@@ -30,6 +31,11 @@ Item {
     width:  implicitWidth
     height: implicitHeight
 
+    SystemClock {
+        id: today
+        precision: SystemClock.Minutes
+    }
+
     ClockText {
         id: clock
         pixelSize: root.clockPixelSize
@@ -44,7 +50,7 @@ Item {
         y: clock.implicitHeight * root._s + root.gap * root.t
         visible: root.t > 0
         opacity: root.t
-        text: Qt.formatDate(new Date(), "ddd, MMM d")
+        text: Qt.formatDate(today.date, "ddd, MMM d")
         color: Colors.map["FG_MUTED"]
         font.pixelSize: 11
     }
