@@ -171,18 +171,33 @@ PanelWindow {
                 .sort((a, b) => a.name.localeCompare(b.name))
         }
 
-        DashboardPage   { id: dashboardPage;    visible: false }
-        MediaPage       { id: mediaPage;        visible: false }
-        PerformancePage { id: performancePage;  visible: false }
-        SystemPage {
-            id: systemPage
-            visible: false
+        // Control center pages: created the first time the control center opens, then kept
+        Component { id: dashboardPageComponent;   DashboardPage   { visible: false } }
+        Component { id: mediaPageComponent;       MediaPage       { visible: false } }
+        Component { id: performancePageComponent; PerformancePage { visible: false } }
+        Component {
+            id: systemPageComponent
+            SystemPage {
+                visible: false
 
-            onSessionRequested: root.toggleSessionMenu()
-            onScreenshotRequested: {
-                root.reset()                    // close the control center first
-                screenshotTimer.restart()
+                onSessionRequested: root.toggleSessionMenu()
+                onScreenshotRequested: {
+                    root.reset()                    // close the control center first
+                    screenshotTimer.restart()
+                }
             }
+        }
+
+        property var _pageItems: [null, null, null, null]
+
+        function _ensurePages() {
+            if (_pageItems[0] !== null) return
+            _pageItems = [
+                dashboardPageComponent.createObject(root),
+                mediaPageComponent.createObject(root),
+                performancePageComponent.createObject(root),
+                systemPageComponent.createObject(root)
+            ]
         }
 
         Timer {
@@ -198,10 +213,10 @@ PanelWindow {
 
         property int _controlCenterCurrentIndex: 0
         readonly property var _controlCenterTabs: [
-            { name: "Dashboard",    item: dashboardPage,    icon: Icons.glyph("tab-dashboard") },
-            { name: "Media",        item: mediaPage,        icon: Icons.glyph("tab-media") },
-            { name: "Performance",  item: performancePage,  icon: Icons.glyph("tab-performance") },
-            { name: "System",       item: systemPage,       icon: Icons.glyph("tab-system") }
+            { name: "Dashboard",    item: _pageItems[0], icon: Icons.glyph("tab-dashboard") },
+            { name: "Media",        item: _pageItems[1], icon: Icons.glyph("tab-media") },
+            { name: "Performance",  item: _pageItems[2], icon: Icons.glyph("tab-performance") },
+            { name: "System",       item: _pageItems[3], icon: Icons.glyph("tab-system") }
         ]
 
         PolkitAgent {
@@ -509,7 +524,11 @@ PanelWindow {
                     case "session":         root.content = sessionComponent;        break
                     case "auth":            root.content = authComponent;           break
                     case "auth-askpass":    root.content = authAskpassComponent;    break
-                    case "control":         root.content = controlComponent;        break
+                    case "control": {
+                                            root._ensurePages()
+                                            root.content = controlComponent
+                                            break
+                    }
                     case "lock":            root.content = lockComponent;           break
                 }
             }

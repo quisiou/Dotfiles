@@ -22,12 +22,10 @@ pkgs: with pkgs; [
     bash-language-server
     shellcheck
     basedpyright ruff
-    (let
-        qmlImportPath = lib.makeSearchPath "lib/qt-6/qml" [ qt6.qtdeclarative quickshell ];
-    in symlinkJoin {
+    (symlinkJoin {
         name = "qmlls";
         paths = [ qt6.qtdeclarative ];
         buildInputs = [ makeWrapper ];
-        postBuild = ''wrapProgram $out/bin/qmlls --set QML2_IMPORT_PATH "${qmlImportPath}"'';
+        postBuild = ''wrapProgram $out/bin/qmlls --unset QML2_IMPORT_PATH --unset QML_IMPORT_PATH'';
     })
 ]

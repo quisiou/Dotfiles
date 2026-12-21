@@ -111,7 +111,8 @@ local servers = {
     },
 
     qmlls = {
-        cmd = { "qmlls", "-E" },
+        cmd = { "qmlls" },
+        root_markers = { ".qmlls.ini", "shell.qml", ".git" },
     },
 
     clangd = {
