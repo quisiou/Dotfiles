@@ -8,7 +8,7 @@
          NotificationLog, NetworkCard)
 - [ ] 4. Split big files: WeatherMenu, WeatherScene, NetworkService, ControlMenu,
          SystemInfoMenu, MediaPage, NotificationDisplay, EnterpriseRow
-- [ ] 5. Per-tab lazy loading in TabView
+- [x] 5. Per-tab lazy loading in TabView
 - [ ] 6. Optional: widgets/windows/ for the four top-level widgets, prune unused colour keys
 - [ ] 7. KeybindsService stays (work in progress)
 - [ ] 8. Change wallpaper menu to serpentinum-like (it's very cool)

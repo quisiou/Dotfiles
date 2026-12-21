@@ -201,16 +201,18 @@ PanelWindow {
             }
         }
 
-        property var _pageItems: [null, null, null, null]
+        readonly property var _pageComponents: [
+            dashboardPageComponent, mediaPageComponent, performancePageComponent, systemPageComponent
+        ]
+        property var _pages: [null, null, null, null]       // filled one by one, never replaced
 
-        function _ensurePages() {
-            if (_pageItems[0] !== null) return
-            _pageItems = [
-                dashboardPageComponent.createObject(root),
-                mediaPageComponent.createObject(root),
-                performancePageComponent.createObject(root),
-                systemPageComponent.createObject(root)
-            ]
+        // The page of tab i, built on first request and kept afterwards
+        function _page(i) {
+            if (!_pages[i]) {
+                _pages[i] = _pageComponents[i].createObject(root)
+                if (!_pages[i]) console.warn("Control center: could not create page", i)
+            }
+            return _pages[i]
         }
 
         Timer {
@@ -226,10 +228,10 @@ PanelWindow {
 
         property int _controlCenterCurrentIndex: 0
         readonly property var _controlCenterTabs: [
-            { name: "Dashboard",    item: _pageItems[0], icon: Icons.glyph("tab-dashboard") },
-            { name: "Media",        item: _pageItems[1], icon: Icons.glyph("tab-media") },
-            { name: "Performance",  item: _pageItems[2], icon: Icons.glyph("tab-performance") },
-            { name: "System",       item: _pageItems[3], icon: Icons.glyph("tab-system") }
+            { name: "Dashboard",    icon: Icons.glyph("tab-dashboard"),   page: () => root._page(0) },
+            { name: "Media",        icon: Icons.glyph("tab-media"),       page: () => root._page(1) },
+            { name: "Performance",  icon: Icons.glyph("tab-performance"), page: () => root._page(2) },
+            { name: "System",       icon: Icons.glyph("tab-system"),      page: () => root._page(3) }
         ]
 
         PolkitAgent {
@@ -541,11 +543,7 @@ PanelWindow {
                     case "session":         root.content = sessionComponent;        break
                     case "auth":            root.content = authComponent;           break
                     case "auth-askpass":    root.content = authAskpassComponent;    break
-                    case "control": {
-                                            root._ensurePages()
-                                            root.content = controlComponent
-                                            break
-                    }
+                    case "control":         root.content = controlComponent;        break
                     case "lock":            root.content = lockComponent;           break
                 }
             }

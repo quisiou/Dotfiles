@@ -35,6 +35,7 @@ Singleton {
                 brightnessFile.path    = base + "/actual_brightness"
 
                 watcher.command = [
+                    "setpriv", "--pdeathsig", "TERM",
                     "inotifywait",
                     "-m",
                     "-e",
@@ -62,7 +63,7 @@ Singleton {
 
     Process {
         id: watcher
-        
+
         stdout: SplitParser { onRead: (line) => { brightnessFile.reload() } }
     }
 
@@ -94,7 +95,7 @@ Singleton {
             setProcess.running = true
         }
     }
-    
+
 
     Process {
         id: setProcess

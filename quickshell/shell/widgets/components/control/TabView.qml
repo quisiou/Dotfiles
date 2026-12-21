@@ -10,17 +10,29 @@ import qs.singletons.theme
 Item {
     id: root
 
-    property var tabs: []   // [{ name: "Dashboard", item: <Item> }, ...]
+    // [{ name: "Dashboard", icon: "...", page: () => <Item> }, ...]
+    // page() builds the page the first time it is called and returns the same item afterwards
+    property var tabs: []
     property int currentIndex: 0
     property bool settled: false
 
     readonly property int _animDuration: 200
 
-    readonly property Item _currentPageItem:
-        (root.currentIndex >= 0 && root.currentIndex < root.tabs.length)
-            ? root.tabs[root.currentIndex].item
-            : null
+    // Page of the current tab: stays null until it has been created and attached
+    property Item _currentPageItem: null
     on_CurrentPageItemChanged: root._currentPageItem?.refresh()
+
+    property var _slots: []       // slot delegates by tab index
+    property var _attached: []    // pages attached so far by tab index (for leave() on close)
+
+    // Create the page of the current tab if it does not exist yet
+    function _syncCurrent(): void {
+        const slot = root._slots[root.currentIndex]
+        if (!slot) return
+        slot.ensurePage()
+        root._currentPageItem = slot.page
+    }
+    onCurrentIndexChanged: root._syncCurrent()
 
     readonly property real _pageHeight: root._currentPageItem ? root._currentPageItem.implicitHeight : 0
 
@@ -33,8 +45,7 @@ Item {
     Keys.onLeftPressed:     root.tabRequested(Math.max(root.currentIndex - 1, 0))
 
     Component.onDestruction: {
-        for (const tab of root.tabs) {
-            const page = tab.item
+        for (const page of root._attached) {
             if (page && typeof page.leave === "function")
                 page.leave()
         }
@@ -164,9 +175,23 @@ Item {
                 required property int index
                 required property var modelData
 
+                property Item page: null
+
+                // Builds the page on first use and puts it in this slot
+                function ensurePage(): void {
+                    if (page) return
+                    const p = modelData.page()
+                    if (!p) return
+                    p.parent = pageSlot
+                    p.anchors.fill = pageSlot
+                    p.visible = true
+                    page = p
+                    root._attached[index] = p
+                }
+
                 visible: Math.abs(index - root.currentIndex) <= 1
                 width: pageContainer.width
-                height: modelData.item ? modelData.item.implicitHeight : pageContainer.height
+                height: page ? page.implicitHeight : pageContainer.height
                 y: 0
                 x: (index - root.currentIndex) * pageContainer.width
 
@@ -179,20 +204,16 @@ Item {
                         onRunningChanged: {
                             if (running || pageSlot.index === root.currentIndex)
                                 return
-                            const page = pageSlot.modelData.item
-                            if (page && typeof page.leave === "function")
-                                page.leave()
+                            const p = pageSlot.page
+                            if (p && typeof p.leave === "function")
+                                p.leave()
                         }
                     }
                 }
 
                 Component.onCompleted: {
-                    const page = pageSlot.modelData.item
-                    if (page) {
-                        page.parent = pageSlot
-                        page.anchors.fill = pageSlot
-                        page.visible = true
-                    }
+                    root._slots[index] = pageSlot
+                    if (index === root.currentIndex) root._syncCurrent()
                 }
             }
         }

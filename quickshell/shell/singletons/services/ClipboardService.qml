@@ -118,7 +118,7 @@ Singleton {
     // refresh whenever the clipboard changes
     Process {
         running: true
-        command: ["wl-paste", "--watch", "echo"]
+        command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--watch", "echo"]
         stdout: SplitParser { onRead: debounce.restart() }
     }
     Timer { id: debounce; interval: 200; onTriggered: root.refresh() }

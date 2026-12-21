@@ -47,7 +47,7 @@ Singleton {
     // `rfkill event` prints a line every time something changes
     Process {
         running: true
-        command: ["rfkill", "event"]
+        command: ["setpriv", "--pdeathsig", "TERM", "rfkill", "event"]
         stdout: SplitParser { onRead: root.refresh() }
     }
 }
