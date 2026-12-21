@@ -1,16 +1,24 @@
 # TODO
 ## Tasks
-- Make connections and system topbar part.
-- Change wallpaper menu to serpentinum-like (it's very cool)
-- Make MainPill size consistent vertically between modes.
-- Try to make workspace indicators when more than 5 not clip too much.
-- Fix slidebar widget not reaching min and max limits completely.
-- Clean up code related to relative paths and stuff.
-- Improve lock screen visuals.
-- Add shadow to topbar without breaking the graphics (small gap appears while morphing)
-- When adding/removing bluetooth devices, make the launcher update its entries.
-- Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
-- Optmize code for speed and resource consumption.
+- [x] 1. Check for leaked watcher processes on reload/restart (wl-paste, inotifywait, rfkill)
+- [ ] 2. Timer/process audit: NetworkService 1 s x2, MediaService 1 s, Volume 250 ms,
+         Brightness 40 ms, SystemInfoService 6 always-on processes
+- [ ] 3. Move page-specific widgets out of widgets/base/ into pages/<page>/
+         (WeatherMenu, WeatherScene, SystemInfoMenu, Calendar, ClipboardLog,
+         NotificationLog, NetworkCard)
+- [ ] 4. Split big files: WeatherMenu, WeatherScene, NetworkService, ControlMenu,
+         SystemInfoMenu, MediaPage, NotificationDisplay, EnterpriseRow
+- [ ] 5. Per-tab lazy loading in TabView
+- [ ] 6. Optional: widgets/windows/ for the four top-level widgets, prune unused colour keys
+- [ ] 7. KeybindsService stays (work in progress)
+- [ ] 8. Change wallpaper menu to serpentinum-like (it's very cool)
+- [ ] 9. Make MainPill size consistent vertically between modes.
+- [ ] 10. Try to make workspace indicators when more than 5 not clip too much.
+- [ ] 11. Fix slidebar widget not reaching min and max limits completely.
+- [ ] 12. Improve lock screen visuals.
+- [ ] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)
+- [ ] 14. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
+- [ ] 15. Optmize code for speed and resource consumption.
 
 ## Flake
 ### Modules left to configure:

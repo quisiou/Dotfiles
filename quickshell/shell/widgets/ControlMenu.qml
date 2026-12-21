@@ -153,6 +153,19 @@ PanelWindow {
             root.requestAuth({ type: "askpass", prompt: prompt, pipe: pipe })
         }
 
+        // Back to the lip: skip the expanded flash unless the pointer really is
+        // inside the footprint the expanded lip will have (still reported by
+        // defaultMenu's implicit size here, because `expanded` hasn't changed yet).
+        function _settleHoverOnDefault(): void {
+            if (!defaultMenu.expanded) return
+            const p = pillHoverHandler.point.scenePosition
+            const halfW = defaultMenu.implicitWidth / 2
+            const cx = panwin.width / 2
+            const inside = p.x >= cx - halfW && p.x <= cx + halfW
+                        && p.y >= 0 && p.y <= defaultMenu.implicitHeight
+            if (!inside) defaultMenu.expanded = false
+        }
+
         BluetoothMode  { id: bluetoothMode }
         WallpaperMode  { id: wallpaperMode }
         ColorThemeMode { id: colorThemeMode }
@@ -514,7 +527,11 @@ PanelWindow {
                 pillWidget = "lock"
                 return
             }
-            if (pillWidget === "default") root.content = null
+
+            if (pillWidget === "default") {
+                root.content = null
+                root._settleHoverOnDefault()
+            }
             else {
                 switch (pillWidget) {
                     case "volume":          root.content = volumeOsdComponent;      break
