@@ -8,8 +8,8 @@ import QtQuick.Controls
 import Quickshell
 import qs.singletons.theme
 import qs.singletons.services
-import "../controls"
-import "../wifi"
+import qs.widgets.components.control.pages.system.controls
+import qs.widgets.components.control.pages.system.wifi
 
 QuickTile {
     id: tile

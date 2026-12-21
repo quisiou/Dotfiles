@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.singletons.theme
-import "../controls"
+import qs.widgets.components.control.pages.system.controls
 
 // "Add network…": last row of the Wi-Fi list. Opens a form for hidden networks and
 // networks that aren't in range.

@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.singletons.theme
-import "../../../../../base"
+import qs.widgets.base
 
 // A GridBlock that collapses as a capsule and morphs into a normal block when expanded.
 // `details` holds the expanded content, shown under the header.

@@ -4,7 +4,7 @@
 import QtQuick
 import qs.singletons.services
 import qs.singletons.theme
-import "../../../base"
+import qs.widgets.base
 
 Row {
     id: root

@@ -10,19 +10,19 @@ import Quickshell.Services.Polkit
 import QtQuick
 import qs.singletons.services
 import qs.singletons.theme
-import "base"
-import "components/auth"
-import "components/control"
-import "components/control/pages/dashboard"
-import "components/control/pages/media"
-import "components/control/pages/performance"
-import "components/control/pages/system"
-import "components/default"
-import "components/lock"
-import "components/launcher"
-import "components/launcher/modes"
-import "components/session"
-import "components/workspace"
+import qs.widgets.base
+import qs.widgets.components.auth
+import qs.widgets.components.control
+import qs.widgets.components.control.pages.dashboard
+import qs.widgets.components.control.pages.media
+import qs.widgets.components.control.pages.performance
+import qs.widgets.components.control.pages.system
+import qs.widgets.components.default
+import qs.widgets.components.lock
+import qs.widgets.components.launcher
+import qs.widgets.components.launcher.modes
+import qs.widgets.components.session
+import qs.widgets.components.workspace
 
 // qmllint disable uncreatable-type
 PanelWindow {

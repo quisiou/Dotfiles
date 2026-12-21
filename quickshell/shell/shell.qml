@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "widgets" as Widgets
+import qs.widgets as Widgets
 import qs.singletons.services
 import qs.singletons.theme
 

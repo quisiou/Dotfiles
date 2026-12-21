@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.singletons.theme
-import "../controls"
+import qs.widgets.components.control.pages.system.controls
 
 // Saved password-only network: shows the saved password (hidden until the eye is
 // pressed), lets you change it, or forget the network

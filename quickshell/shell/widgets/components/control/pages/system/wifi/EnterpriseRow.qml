@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.singletons.theme
-import "../controls"
+import qs.widgets.components.control.pages.system.controls
 
 // The sign-in form itself. kind: "eap" (WPA/WPA2 Enterprise) or "leap"
 Item {

@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.singletons.theme
 import qs.singletons.services
-import "../controls"
+import qs.widgets.components.control.pages.system.controls
 
 QuickTile {
     id: tile

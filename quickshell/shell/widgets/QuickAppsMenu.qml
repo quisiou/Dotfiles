@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import "base"
+import qs.widgets.base
 
 // qmllint disable uncreatable-type
 PanelWindow {

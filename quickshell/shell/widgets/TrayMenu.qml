@@ -7,7 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.SystemTray
-import "base"
+import qs.widgets.base
 import qs.singletons.theme
 
 // qmllint disable uncreatable-type

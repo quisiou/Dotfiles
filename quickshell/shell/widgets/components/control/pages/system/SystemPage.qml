@@ -6,9 +6,9 @@ import QtQuick
 import QtQuick.Layouts
 import qs.singletons.theme
 import qs.singletons.services
-import "../../../../base"
-import "controls"
-import "tiles"
+import qs.widgets.base
+import qs.widgets.components.control.pages.system.controls
+import qs.widgets.components.control.pages.system.tiles
 
 Item {
     id: root

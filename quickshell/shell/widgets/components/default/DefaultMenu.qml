@@ -4,7 +4,7 @@
 import QtQuick
 import qs.singletons.theme
 import qs.singletons.services
-import "modules"
+import qs.widgets.components.default.modules
 
 Item {
     id: root

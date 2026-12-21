@@ -8,7 +8,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.singletons.theme
 import qs.singletons.services
-import "../../../../base"
+import qs.widgets.base
 
 Item {
     id: root
