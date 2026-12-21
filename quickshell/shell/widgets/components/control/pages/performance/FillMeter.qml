@@ -6,7 +6,7 @@ import qs.singletons.theme
 
 Item {
     id: root
-    
+
     property var infoTextFormat: (value, displayValue) => { return Math.round(displayValue * 100) + "%" }
     property string _infoText: infoTextFormat(root.value, root.smoothLevel)
 

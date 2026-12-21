@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.singletons.theme
 import qs.singletons.services
+import qs.widgets.components.control.pages.system.controls
 
 Rectangle {
     id: root

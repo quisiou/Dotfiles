@@ -4,7 +4,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.singletons.services
-import qs.widgets.base
 
 Item {
     id: root

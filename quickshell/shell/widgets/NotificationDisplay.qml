@@ -8,7 +8,6 @@ import Quickshell.Widgets
 import Quickshell.Wayland
 import qs.singletons.theme
 import qs.singletons.services
-import qs.widgets.base
 
 Variants {
     model: Quickshell.screens

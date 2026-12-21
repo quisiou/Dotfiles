@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Controls
 import qs.singletons.theme
 import qs.singletons.services
+import qs.widgets.base
 
 // Weather block content.
 //   collapsed (about 222 x 105 at the 768px design width): compact summary

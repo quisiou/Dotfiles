@@ -3,7 +3,7 @@
 - [x] 1. Check for leaked watcher processes on reload/restart (wl-paste, inotifywait, rfkill)
 - [x] 2. Timer/process audit: NetworkService 1 s x2, MediaService 1 s, Volume 250 ms,
          Brightness 40 ms, SystemInfoService 6 always-on processes
-- [ ] 3. Move page-specific widgets out of widgets/base/ into pages/<page>/
+- [x] 3. Move page-specific widgets out of widgets/base/ into pages/<page>/
          (WeatherMenu, WeatherScene, SystemInfoMenu, Calendar, ClipboardLog,
          NotificationLog, NetworkCard)
 - [ ] 4. Split big files: WeatherMenu, WeatherScene, NetworkService, ControlMenu,

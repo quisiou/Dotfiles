@@ -4,7 +4,7 @@
 import Quickshell
 import QtQuick
 import qs.singletons.theme
-import "../../../base"     // For ClockText widget
+import qs.widgets.base
 
 Item {
     id: root
