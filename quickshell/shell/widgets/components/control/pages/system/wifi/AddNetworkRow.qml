@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Theme
+import qs.singletons.theme
 import "../controls"
 
 // "Add network…": last row of the Wi-Fi list. Opens a form for hidden networks and

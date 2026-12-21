@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 import "../../../base"     // For ClockText widget
 
 Item {

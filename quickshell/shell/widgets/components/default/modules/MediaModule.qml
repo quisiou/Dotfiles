@@ -3,8 +3,8 @@
 
 import QtQuick
 import Quickshell.Widgets
-import ElysianShell.Theme
-import ElysianShell.Services
+import qs.singletons.theme
+import qs.singletons.services
 import "../../../base"
 
 Row {

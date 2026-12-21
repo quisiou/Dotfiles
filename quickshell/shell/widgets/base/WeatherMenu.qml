@@ -5,8 +5,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import ElysianShell.Theme
-import ElysianShell.Services
+import qs.singletons.theme
+import qs.singletons.services
 
 // Weather block content.
 //   collapsed (about 222 x 105 at the 768px design width): compact summary

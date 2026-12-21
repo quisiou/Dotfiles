@@ -8,8 +8,8 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import QtQuick
-import ElysianShell.Services
-import ElysianShell.Theme
+import qs.singletons.services
+import qs.singletons.theme
 import "base"
 import "components/auth"
 import "components/control"

@@ -4,8 +4,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Services
-import ElysianShell.Theme
+import qs.singletons.services
+import qs.singletons.theme
 
 Item {
     id: workspaceOsd

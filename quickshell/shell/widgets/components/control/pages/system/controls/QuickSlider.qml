@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Pill slider. The fill always covers at least the icon circle.
 // Icon -> iconClicked(), drag anywhere -> moved(v), chevron -> expand.

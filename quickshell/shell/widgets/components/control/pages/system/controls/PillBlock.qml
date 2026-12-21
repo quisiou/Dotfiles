@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 import "../../../../../base"
 
 // A GridBlock that collapses as a capsule and morphs into a normal block when expanded.

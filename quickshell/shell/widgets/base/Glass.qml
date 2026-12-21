@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Simple glass look: faint top-lit tint, a highlight on the top edge, a hairline border.
 // Place it as the first child of a block, below the content.

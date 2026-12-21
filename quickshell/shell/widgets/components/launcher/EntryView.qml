@@ -8,7 +8,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import ElysianShell.Theme
+import qs.singletons.theme
 
 Item {
     id: root

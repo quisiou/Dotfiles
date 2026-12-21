@@ -3,7 +3,7 @@
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Services
+import qs.singletons.services
 import "../../../../base"
 
 Item {

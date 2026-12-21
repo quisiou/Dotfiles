@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Inline password prompt, shown right under a network that asked for one
 Item {

@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Generic list row: icon badge, title, status, optional trailing bits, optional Forget.
 // Click -> activated(). A ⋯ (when forgettable) turns into a Forget pill.

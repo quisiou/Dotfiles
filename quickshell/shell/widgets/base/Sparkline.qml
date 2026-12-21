@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Several lines on one shared scale.
 //   series: [ { values: [numbers, oldest first], color: "#rrggbb" }, ... ]

@@ -7,8 +7,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Widgets
-import ElysianShell.Theme
-import ElysianShell.Services
+import qs.singletons.theme
+import qs.singletons.services
 
 Rectangle {
     id: root

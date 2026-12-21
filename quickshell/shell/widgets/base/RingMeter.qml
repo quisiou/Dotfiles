@@ -3,7 +3,7 @@
 
 import QtQuick
 import QtQuick.Shapes
-import ElysianShell.Theme
+import qs.singletons.theme
 
 Item {
     id: root

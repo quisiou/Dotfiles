@@ -8,7 +8,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import "base"
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // qmllint disable uncreatable-type
 PanelWindow {

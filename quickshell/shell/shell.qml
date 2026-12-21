@@ -5,8 +5,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "widgets" as Widgets
-import ElysianShell.Services
-import ElysianShell.Theme
+import qs.singletons.services
+import qs.singletons.theme
 
 ShellRoot {
     id: root

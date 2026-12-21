@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // One icon: an SVG from icons/ or a Nerd Font glyph from Icons.
 //   Icon { svg: "brightness"; size: 24 }

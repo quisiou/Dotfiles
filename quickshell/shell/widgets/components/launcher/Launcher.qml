@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQml
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Theme
+import qs.singletons.theme
 
 Rectangle {
     id: root

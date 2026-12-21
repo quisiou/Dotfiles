@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Pill with a round knob. Knob -> switched(). Body -> expand (or switched(), if not expandable).
 // While expanded, the knob gives way to a switch at the top right.

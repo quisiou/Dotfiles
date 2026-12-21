@@ -2,7 +2,7 @@
 
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Round one-shot button (screenshot, power...)
 Rectangle {

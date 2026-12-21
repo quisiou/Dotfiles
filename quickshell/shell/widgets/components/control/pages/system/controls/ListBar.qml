@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Scroll bar with the same look as the clipboard and notification lists, but always
 // visible while the content overflows (not only while scrolling)

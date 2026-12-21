@@ -2,8 +2,8 @@
 
 
 import QtQuick
-import ElysianShell.Theme
-import ElysianShell.Services
+import qs.singletons.theme
+import qs.singletons.services
 import "../../../../base"
 
 Item {

@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Small muted section title, with an optional "Scanning" hint on the right
 Item {

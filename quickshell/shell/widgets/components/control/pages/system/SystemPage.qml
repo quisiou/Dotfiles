@@ -4,8 +4,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Theme
-import ElysianShell.Services
+import qs.singletons.theme
+import qs.singletons.services
 import "../../../../base"
 import "controls"
 import "tiles"

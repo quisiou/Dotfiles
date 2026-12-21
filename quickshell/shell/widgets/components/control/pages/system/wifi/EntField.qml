@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import ElysianShell.Theme
+import qs.singletons.theme
 
 // Pill text field; `secret` adds a show/hide eye
 Rectangle {

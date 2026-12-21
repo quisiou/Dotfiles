@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import ElysianShell.Theme
+import qs.singletons.theme
 
 Item {
     id: root

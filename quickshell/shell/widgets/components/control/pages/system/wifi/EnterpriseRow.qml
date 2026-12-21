@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import ElysianShell.Theme
+import qs.singletons.theme
 import "../controls"
 
 // The sign-in form itself. kind: "eap" (WPA/WPA2 Enterprise) or "leap"
