@@ -23,9 +23,9 @@ Singleton {
     ]
 
     readonly property var _keyNames: ({
-        "mouse:272":  "LMB",
-        "mouse:273":  "RMB",
-        "mouse:274":  "MMB",
+        "mouse:272":  "Left Click",
+        "mouse:273":  "Right Click",
+        "mouse:274":  "Middle Click",
         "mouse_up":   "Scroll ↑",
         "mouse_down": "Scroll ↓",
         "escape":     "Esc",
@@ -126,7 +126,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 root._parse(text)
-                console.log(JSON.stringify(root.keybinds, null, 2))
+                // console.log(JSON.stringify(root.keybinds, null, 2))
             }
         }
     }

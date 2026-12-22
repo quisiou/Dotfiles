@@ -105,6 +105,10 @@ ShellRoot {
             root.closeOtherMenus(controlMenuLoader)
             root.controlMenu.toggleSessionMenu()
         }
+        function toggleKeybinds(): void {
+            root.closeOtherMenus(controlMenuLoader)
+            root.controlMenu.toggleKeybinds()
+        }
         function lockSession(): void {
             root.closeOtherMenus(controlMenuLoader)
             root.controlMenu.lockSession()

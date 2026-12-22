@@ -261,6 +261,11 @@ BIND(
     { description = "[Shell] Toggle session menu" }
 )
 BIND(
+    Config.mainMod .. " + B",
+    hl.dsp.exec_cmd("qs -c shell ipc call controlMenu toggleKeybinds"),
+    { description = "[Shell] Toggle keybinds menu" }
+)
+BIND(
     Config.mainMod .. " + L",
     hl.dsp.exec_cmd("qs -c shell ipc call controlMenu lockSession"),
     { description = "[Session] Lock screen" }

@@ -18,6 +18,7 @@ import qs.widgets.components.control.pages.media
 import qs.widgets.components.control.pages.performance
 import qs.widgets.components.control.pages.system
 import qs.widgets.components.default
+import qs.widgets.components.keybinds
 import qs.widgets.components.lock
 import qs.widgets.components.launcher
 import qs.widgets.components.launcher.modes
@@ -139,6 +140,10 @@ PanelWindow {
         function toggleSessionMenu(): void {
             if (pillWidget === "auth" || lockScreen.isLocked) return
             pillWidget = pillWidget === "session" ? "default" : "session"
+        }
+        function toggleKeybinds(): void {
+            if (pillWidget === "auth" || lockScreen.isLocked) return
+            pillWidget = pillWidget === "keybinds" ? "default" : "keybinds"
         }
         function lockSession(): void {
             if (pillWidget === "auth" || lockScreen.isLocked) return
@@ -523,6 +528,12 @@ PanelWindow {
                 }
             }
         }
+        Component {
+            id: keybindsComponent
+            KeybindsMenu {
+                onCloseRequested: root.pillWidget = "default"
+            }
+        }
 
         onPillWidgetChanged: {
             if (lockScreen.isLocked && !lockScreen.unlocking && pillWidget !== "lock") {
@@ -545,6 +556,7 @@ PanelWindow {
                     case "auth-askpass":    root.content = authAskpassComponent;    break
                     case "control":         root.content = controlComponent;        break
                     case "lock":            root.content = lockComponent;           break
+                    case "keybinds":        root.content = keybindsComponent;       break
                 }
             }
         }
@@ -591,6 +603,7 @@ PanelWindow {
 
     function toggleLauncher(): void { root.toggleLauncher() }
     function toggleSessionMenu(): void { root.toggleSessionMenu() }
+    function toggleKeybinds(): void { root.toggleKeybinds() }
     function lockSession(): void { root.lockSession() }
     function reset(): void { root.reset() }
     function askPass(prompt: string, pipe: string): void { root.askPass(prompt, pipe) }
