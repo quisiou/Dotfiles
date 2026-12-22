@@ -18,7 +18,6 @@
 - [ ] 12. Improve lock screen visuals.
 - [ ] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)
 - [ ] 14. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
-- [ ] 15. Optmize code for speed and resource consumption.
 
 ## Flake
 ### Modules left to configure:

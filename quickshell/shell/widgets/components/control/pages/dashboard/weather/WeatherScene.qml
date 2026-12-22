@@ -1,4 +1,4 @@
-/* quickshell/shell/widgets/base/WeatherScene.qml */
+/* quickshell/shell/widgets/components/control/pages/dashboard/weather/WeatherScene.qml */
 
 
 pragma ComponentBehavior: Bound
