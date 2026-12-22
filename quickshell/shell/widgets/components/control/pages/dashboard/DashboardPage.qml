@@ -6,6 +6,7 @@ import qs.singletons.theme
 import qs.singletons.services
 import qs.widgets.base
 import qs.widgets.components.control.pages.dashboard.weather
+import qs.widgets.components.control.pages.dashboard.systeminfo
 
 Item {
     id: root

@@ -1,4 +1,4 @@
-// quickshell/shell/widgets/base/SystemInfoMenu.qml
+// quickshell/shell/widgets/components/control/pages/dashboard/systeminfo/SystemInfoMenu.qml
 
 pragma ComponentBehavior: Bound
 
@@ -63,165 +63,6 @@ Item {
     }
 
     onExpandedChanged: if (expanded) SystemInfoService.loadDetails()
-
-    // ── Base card: icon + caption, children go below ──
-    component Card: Rectangle {
-        id: card
-
-        property real k: 1
-        property string icon: ""
-        property string label: ""
-        property int gridRow: 0
-        property int gridCol: 1
-        property int span: 1
-        property real w: 0
-        property real h: 0
-        property real bar: -1          // 0..1 draws a thin progress line on the bottom edge
-        property color barColor: Colors.map["ACCENT_LOW"]
-        default property alias content: body.data
-
-        Layout.row: gridRow
-        Layout.column: gridCol
-        Layout.columnSpan: span
-        Layout.fillWidth: false
-        Layout.fillHeight: false
-        Layout.preferredWidth: w
-        Layout.preferredHeight: h
-
-        radius: Math.round(10 * k)
-
-        color: Qt.alpha(Colors.map["BG"], 0.5)
-        border.width: 1
-        border.color: Qt.alpha(Colors.map["FG"], 0.05)
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Math.round(10 * card.k)
-            anchors.rightMargin: Math.round(10 * card.k)
-            anchors.topMargin: Math.round(8 * card.k)
-            anchors.bottomMargin: Math.round(7 * card.k)
-            spacing: 0
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(5 * card.k)
-
-                Text {
-                    text: card.icon
-                    font.pixelSize: Math.round(10 * card.k)
-                    color: Qt.alpha(Colors.map["ACCENT_LOW"], 0.75)
-                }
-                Text {
-                    text: card.label.toUpperCase()
-                    font.pixelSize: Math.round(9 * card.k)
-                    font.letterSpacing: 0.8 * card.k
-                    color: Colors.map["FG_MUTED"]
-                }
-            }
-
-            ColumnLayout {
-                id: body
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 0
-            }
-        }
-    }
-
-    // ── Number tile: big value + unit, up to two muted lines at the bottom ──
-    component Tile: Card {
-        id: tile
-
-        property string value: ""
-        property string unit: ""
-        property string sub1: ""
-        property string sub2: ""
-        property real valueSize: 17
-        property bool strong: false    // sub1 in the main text colour
-
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: Math.round(2 * tile.k)
-            spacing: Math.round(3 * tile.k)
-
-            Text {
-                Layout.minimumWidth: 0
-                text: tile.value
-                elide: Text.ElideRight
-                font.pixelSize: Math.round(tile.valueSize * tile.k)
-                font.weight: Font.Light
-                color: Colors.map["FG"]
-            }
-            Text {
-                visible: tile.unit !== ""
-                text: tile.unit
-                Layout.alignment: Qt.AlignBaseline
-                Layout.minimumWidth: implicitWidth
-                font.pixelSize: Math.round(9 * tile.k)
-                color: Colors.map["FG_MUTED"]
-            }
-            Rectangle {
-                visible: tile.bar >= 0
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.leftMargin: Math.round(8 * tile.k)
-                Layout.alignment: Qt.AlignVCenter
-                Layout.preferredHeight: Math.max(2, Math.round(3 * tile.k))
-                radius: height / 2
-                color: Qt.alpha(Colors.map["FG"], 0.2)
-
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, tile.bar))
-                    height: parent.height
-                    radius: parent.radius
-                    color: tile.barColor
-                }
-            }
-        }
-
-        Item { Layout.fillHeight: true }
-
-        Marquee {
-            Layout.fillWidth: true
-            visible: tile.sub1 !== ""
-            running: root.expanded
-            text: tile.sub1
-            font.pixelSize: Math.round(9 * tile.k)
-            color: tile.strong ? Colors.map["FG"] : Colors.map["FG_MUTED"]
-        }
-        Marquee {
-            Layout.fillWidth: true
-            visible: tile.sub2 !== ""
-            running: root.expanded
-            text: tile.sub2
-            font.pixelSize: Math.round(9 * tile.k)
-            color: Colors.map["FG_MUTED"]
-        }
-    }
-
-    // ── Rotated group label on the left edge ──
-    component Rail: Item {
-        property string label: ""
-        property int gridRow: 0
-        property int rows: 1
-
-        Layout.row: gridRow
-        Layout.column: 0
-        Layout.rowSpan: rows
-        Layout.fillWidth: false
-        Layout.fillHeight: false
-        Layout.preferredWidth: root.railW
-        Layout.preferredHeight: root.cellH * rows + root.gap * (rows - 1)
-
-        Text {
-            anchors.centerIn: parent
-            rotation: -90
-            text: parent.label.toUpperCase()
-            font.pixelSize: Math.round(9 * root.e)
-            font.letterSpacing: 1.2 * root.e
-            color: Colors.map["FG_MUTED"]
-        }
-    }
 
     // ── Background + click ───────────────────────────
     Glass {
@@ -354,11 +195,12 @@ Item {
             columnSpacing: root.gap
             rowSpacing: root.gap
 
-            Rail { label: "Software"; gridRow: 0; rows: 1 }
-            Rail { label: "Hardware"; gridRow: 1; rows: 2 }
+            SystemInfoRail { label: "Software"; gridRow: 0; rows: 1; k: root.e; w: root.railW; cellH: root.cellH; gap: root.gap }
+            SystemInfoRail { label: "Hardware"; gridRow: 1; rows: 2; k: root.e; w: root.railW; cellH: root.cellH; gap: root.gap }
 
             // ── Row 0: software ──
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 0; gridCol: 1; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("linux"); label: "System"
                 value: SystemInfoService.osLabel
@@ -366,14 +208,16 @@ Item {
                 unit: SystemInfoService.osVersion
                 sub1: SystemInfoService.kernel !== "" ? "Linux " + SystemInfoService.kernel : ""
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 0; gridCol: 2; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("window"); label: "Graphic env"
                 value: SystemInfoService.wm
                 unit: SystemInfoService.wmVersion !== "" ? "v" + SystemInfoService.wmVersion : ""
                 sub1: root.cap(SystemInfoService.session)
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 0; gridCol: 3; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("terminal"); label: "Shell"
                 value: SystemInfoService.loginShell
@@ -386,7 +230,8 @@ Item {
                       : ""
                 strong: true
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 0; gridCol: 4; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("cube"); label: "Rendering"
                 value: SystemInfoService.panelScale
@@ -398,7 +243,8 @@ Item {
             }
 
             // ── Row 1: CPU, memory, GPU ──
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 1; gridCol: 1; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("cpu"); label: "CPU"
                 value: SystemInfoService.cpuCores > 0
@@ -411,14 +257,15 @@ Item {
                 strong: true
                 sub2: SystemInfoService.cpuInfo
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 1; gridCol: 2; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("memory"); label: "Memory"
                 value: SystemInfoService.ramGb
                 unit: "GB"
                 sub1: SystemInfoService.swapText
             }
-            Card {
+            SystemInfoCard {
                 k: root.e; gridRow: 1; gridCol: 3; span: 2; w: root.spanW(2); h: root.cellH
                 icon: Icons.glyph("gauge"); label: "GPU"
 
@@ -467,7 +314,8 @@ Item {
             }
 
             // ── Row 2: storage, panel, battery ──
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 k: root.e; gridRow: 2; gridCol: 1; span: 2; w: root.spanW(2); h: root.cellH
                 icon: Icons.glyph("storage"); label: "Storage"
                 value: SystemInfoService.storageValue
@@ -476,7 +324,8 @@ Item {
                 strong: true
                 sub2: SystemInfoService.storageInfo
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 // Takes the battery's column when there is no battery
                 k: root.e; gridRow: 2; gridCol: 3
                 span: BatteryService.hasBattery ? 1 : 2
@@ -488,7 +337,8 @@ Item {
                       + (SystemInfoService.panelSize !== "" ? " · " + SystemInfoService.panelSize : "")
                 sub2: SystemInfoService.panelModel
             }
-            Tile {
+            SystemInfoTile {
+                live: root.expanded
                 visible: BatteryService.hasBattery
                 k: root.e; gridRow: 2; gridCol: 4; w: root.spanW(1); h: root.cellH
                 icon: Icons.glyph("battery"); label: "Battery"
