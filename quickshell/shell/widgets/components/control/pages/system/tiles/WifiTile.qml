@@ -10,6 +10,7 @@ import qs.singletons.theme
 import qs.singletons.services
 import qs.widgets.components.control.pages.system.controls
 import qs.widgets.components.control.pages.system.wifi
+import qs.widgets.base
 
 QuickTile {
     id: tile
@@ -132,7 +133,7 @@ QuickTile {
             boundsBehavior: Flickable.StopAtBounds
             cacheBuffer: 100000     // short list: keep all rows alive so contentHeight is exact, not estimated
 
-            ScrollBar.vertical: ListBar {}
+            ScrollBar.vertical: ListBar { id: wifiBar; endInset: 12; rowGap: 5 }    // rows inset themselves by 8
 
             model: ScriptModel {
                 values: tile._wifiEntries
@@ -146,7 +147,7 @@ QuickTile {
                 // What the loaded row wants to be (forms size themselves)
                 readonly property real _wanted: (entryLoader.item as Item)?.implicitHeight ?? 0
 
-                width: wifiList.width
+                width: wifiList.width - (wifiBar.shown ? wifiBar.gutter : 0)    // keep clear of the scroll bar
                 height: modelData.kind === "network" ? 44
                       : modelData.kind === "password" ? 56
                       : (modelData.kind === "enterprise" || modelData.kind === "pskedit") ? _wanted

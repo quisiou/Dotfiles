@@ -19,6 +19,7 @@
 - [ ] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)
 - [ ] 14. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
 - [ ] 15. Change in system page from "Wi-Fi" to "Network", with pertinent extra changes
+- [ ] 16. Allow per-monitor wallpaper selection
 
 ## Flake
 ### Modules left to configure:

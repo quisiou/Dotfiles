@@ -8,8 +8,8 @@ import QtQuick.Controls
 import qs.singletons.services
 import qs.singletons.theme
 import qs.widgets.base
-import qs.widgets.components.control.pages.system.controls
 
+// Cheat sheet of the Hyprland binds: search on top, categories on the left, binds on the right
 Item {
     id: root
     signal closeRequested()
@@ -26,6 +26,7 @@ Item {
     readonly property string activeCategory: searching ? searchCategory
         : names.includes(category) ? category : (names[0] ?? "")
 
+    // category -> binds that match the search
     readonly property var matches: {
         const q = query.replace(/\s*\+\s*/g, " ")    // "super+q" works too
         const out = {}
@@ -36,6 +37,7 @@ Item {
         return out
     }
 
+    // left rail: one entry per category (plus "All results" while searching)
     readonly property var railModel: {
         const items = Object.keys(matches).map(n => ({ id: n, label: n, count: matches[n].length }))
         if (!searching) return items
@@ -43,6 +45,7 @@ Item {
         return [{ id: "", label: "All results", count: total }].concat(items)
     }
 
+    // right list: a header followed by its binds, for each category shown
     readonly property var rows: {
         const shown = activeCategory ? [activeCategory] : names
         let out = []
@@ -71,96 +74,41 @@ Item {
         list.contentY = Math.max(list.originY, Math.min(end, list.contentY + delta))
     }
 
-    Component.onCompleted: Qt.callLater(search.forceActiveFocus)
+    Component.onCompleted: Qt.callLater(search.focusInput)
 
-    // ── Search ───────────────────────────────────────────────
-    Rectangle {
-        id: searchBar
+    KeybindSearch {
+        id: search
         anchors { top: parent.top; left: parent.left; right: parent.right; margins: 20 }
-        height: 44
-        radius: height / 2
-        color: root.c["BG_DARKEST"]
-        border.width: 1
-        border.color: Qt.alpha(root.c["FG"], 0.09)
 
-        TextInput {
-            id: search
-            anchors { fill: parent; leftMargin: 20; rightMargin: 20 }
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-            color: root.c["FG"]
-            font.pixelSize: 15
-
-            onTextChanged: root.searchCategory = ""
-            Keys.onUpPressed: root.step(-1)
-            Keys.onDownPressed: root.step(1)
-            Keys.onEscapePressed: {
-                if (text !== "") text = ""
-                else root.closeRequested()
-            }
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_PageDown) root.scroll(list.height * 0.8)
-                else if (event.key === Qt.Key_PageUp) root.scroll(-list.height * 0.8)
-                else return
-                event.accepted = true
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: search.text === ""
-                text: "Search by action or key"
-                color: root.c["FG_MUTED"]
-                font.pixelSize: 15
-            }
-        }
+        onTextChanged: root.searchCategory = ""
+        onStepRequested: delta => root.step(delta)
+        onPageRequested: dir => root.scroll(dir * list.height * 0.8)
+        onCloseRequested: root.closeRequested()
     }
 
-    // ── Category rail ────────────────────────────────────────
     ListView {
         id: rail
-        anchors { top: searchBar.bottom; left: parent.left; bottom: parent.bottom; margins: 20; topMargin: 12 }
-        width: 190
+        anchors { top: search.bottom; left: parent.left; bottom: parent.bottom; margins: 20; topMargin: 12 }
+        width: 198      // 176 for the tabs once the bar's gutter is taken
         spacing: 6
         clip: true
         model: root.railModel
         ScrollBar.vertical: ListBar { id: railBar }
 
-        delegate: Rectangle {
+        delegate: CategoryTab {
             id: tab
             required property var modelData
-            readonly property bool selected: modelData.id === root.activeCategory
 
-            width: ListView.view.width - (railBar.shown ? 14 : 0)
-            height: 40
-            radius: height / 2
-            opacity: modelData.count === 0 ? 0.4 : 1
-            color: selected ? root.c["ACCENT_LOW"]
-                 : hover.hovered ? root.c["BG_ACTIVE"] : root.c["BG_FOCUSED"]
-            Behavior on color { ColorAnimation { duration: 120 } }
-
-            Text {
-                anchors { left: parent.left; leftMargin: 16; right: count.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                text: tab.modelData.label
-                elide: Text.ElideRight
-                font.pixelSize: 14
-                font.weight: Font.Medium
-                color: tab.selected ? root.c["BG_DARK"] : root.c["FG"]
-            }
-            Text {
-                id: count
-                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                text: tab.modelData.count
-                font.pixelSize: 12
-                color: tab.selected ? root.c["BG_DARK"] : root.c["FG_MUTED"]
-            }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: root.select(tab.modelData.id) }
+            width: ListView.view.width - (railBar.shown ? railBar.gutter : 0)
+            label: modelData.label
+            count: modelData.count
+            selected: modelData.id === root.activeCategory
+            onClicked: root.select(modelData.id)
         }
     }
 
-    // ── Bind list ────────────────────────────────────────────
     Rectangle {
-        anchors { top: rail.top; bottom: rail.bottom; left: rail.right; leftMargin: 12; right: searchBar.right }
+        anchors { top: rail.top; bottom: rail.bottom; left: rail.right; leftMargin: 12; right: search.right }
         radius: 16
         color: root.c["BG_FOCUSED"]
 
@@ -168,66 +116,14 @@ Item {
 
         ListView {
             id: list
-            anchors { fill: parent; margins: 8 }
+            anchors { fill: parent; margins: 8; rightMargin: 0 }
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: root.rows
-            ScrollBar.vertical: ListBar {}
+            ScrollBar.vertical: ListBar { id: listBar }
 
-            delegate: Item {
-                id: row
-                required property var modelData
-                readonly property bool isHeader: modelData.header !== undefined
-
-                width: ListView.view.width - 14      // room for the scroll bar
-                height: isHeader ? 40 : 38
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: height / 2
-                    visible: !row.isHeader && rowHover.hovered
-                    color: root.c["BG_ACTIVE"]
-                }
-                HoverHandler { id: rowHover }
-
-                Row {
-                    visible: row.isHeader
-                    anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                    spacing: 12
-                    Text {
-                        text: row.modelData.header ?? ""
-                        font.pixelSize: 16
-                        font.weight: Font.Bold
-                        color: root.c["FG"]
-                    }
-                    Text {
-                        anchors.baseline: parent.children[0].baseline
-                        text: row.modelData.count ?? ""
-                        font.pixelSize: 13
-                        color: root.c["FG_MUTED"]
-                    }
-                }
-
-                Text {
-                    visible: !row.isHeader
-                    anchors { left: parent.left; leftMargin: 12; right: keys.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    text: row.modelData.description ?? ""
-                    elide: Text.ElideRight
-                    font.pixelSize: 14
-                    color: root.c["FG"]
-                }
-                Row {
-                    id: keys
-                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    spacing: 4
-                    Repeater {
-                        model: row.modelData.key ?? []
-                        KeyCap {
-                            required property string modelData
-                            label: modelData
-                        }
-                    }
-                }
+            delegate: KeybindRow {
+                width: ListView.view.width - (listBar.shown ? listBar.gutter : 0)
             }
         }
 

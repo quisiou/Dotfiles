@@ -7,7 +7,7 @@ import qs.singletons.theme
 Item {
     id: cap
     property string label: ""
-    readonly property bool isChain: label === Icons.glyph("chevron-right-md")   // submap separator
+    readonly property bool isChain: label === "›"   // submap separator (see KeybindsService)
 
     implicitWidth: isChain ? text.implicitWidth : Math.max(28, Math.ceil(text.implicitWidth) + 14)
     implicitHeight: 24

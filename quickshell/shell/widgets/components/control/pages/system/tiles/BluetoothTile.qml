@@ -9,6 +9,7 @@ import Quickshell
 import qs.singletons.theme
 import qs.singletons.services
 import qs.widgets.components.control.pages.system.controls
+import qs.widgets.base
 
 QuickTile {
     id: tile
@@ -60,11 +61,11 @@ QuickTile {
 
         ListView {
             id: btList
-            anchors.fill: parent
+            anchors { fill: parent }
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            ScrollBar.vertical: ListBar {}
+            ScrollBar.vertical: ListBar { id: btBar; endInset: 12; rowGap: 5 }    // rows inset themselves by 8
 
             // Identity by key: new devices are inserted without resetting the list
             model: ScriptModel {
@@ -76,7 +77,7 @@ QuickTile {
                 id: entry
                 required property var modelData
 
-                width: btList.width
+                width: btList.width - (btBar.shown ? btBar.gutter : 0)    // keep clear of the scroll bar
                 height: modelData.kind === "device" ? 44
                       : modelData.kind === "label"  ? 32 : 36
 

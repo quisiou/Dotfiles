@@ -268,7 +268,6 @@ Item {
             anchors.top: header.bottom
             anchors.bottom: parent.bottom
             anchors.leftMargin: 20 * root.s
-            anchors.rightMargin: 8 * root.s
             anchors.topMargin: 10 * root.s
 
             clip: true
@@ -277,13 +276,12 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.VerticalFlick
 
-            // Draggable bar, same as the notification log
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.vertical: ListBar { id: weatherBar; autoHide: true; thickness: 9 * root.s; edgeGap: 8 * root.s; rowGap: 13 * root.s }
 
             Column {
                 id: body
-                // leave a gutter on the right so the scroll bar never covers the cards
-                width: flick.width - 12 * root.s
+                // the scroll bar's gutter stays free on the right, so it never covers the cards
+                width: flick.width - weatherBar.gutter
                 spacing: 12 * root.s
 
                 // ── First screen ────────────────────────────────

@@ -9,6 +9,7 @@ import Quickshell
 import qs.singletons.theme
 import qs.singletons.services
 import qs.widgets.components.control.pages.system.controls
+import qs.widgets.base
 
 QuickSlider {
     id: tile
@@ -54,11 +55,11 @@ QuickSlider {
 
         ListView {
             id: audioList
-            anchors.fill: parent
+            anchors { fill: parent }
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            ScrollBar.vertical: ListBar {}
+            ScrollBar.vertical: ListBar { id: audioBar; endInset: 12; rowGap: 5 }    // rows inset themselves by 8
 
             model: ScriptModel {
                 values: tile._audioEntries
@@ -69,7 +70,7 @@ QuickSlider {
                 id: aEntry
                 required property var modelData
 
-                width: audioList.width
+                width: audioList.width - (audioBar.shown ? audioBar.gutter : 0)    // keep clear of the scroll bar
                 height: (modelData.kind === "device" || modelData.kind === "app") ? 44
                       : modelData.kind === "label" ? 32 : 36
 

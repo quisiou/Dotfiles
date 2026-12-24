@@ -157,45 +157,17 @@ Rectangle {
 
             ListView {
                 id: list
-                anchors.fill: parent
+                anchors { fill: parent; rightMargin: -root.padding }
                 clip: true
                 spacing: root.s(6)
                 boundsBehavior: Flickable.StopAtBounds
 
                 readonly property int _animDuration: 200
-                readonly property real _barWidth: root.s(9)                 // thickness of the scroll bar
-                readonly property real _gutter: _barWidth + root.s(5)
+                readonly property real _gutter: bar.gutter
 
                 model: listModel
 
-                ScrollBar.vertical: ScrollBar {
-                    id: bar
-                    policy: ScrollBar.AsNeeded
-                    implicitWidth: list._barWidth
-
-                    readonly property bool shown: policy === ScrollBar.AlwaysOn || (active && size < 1.0)
-
-                    contentItem: Rectangle {
-                        implicitWidth: list._barWidth
-                        radius: width / 2
-                        color: bar.pressed ? Colors.map["ACCENT_LOW"]
-                             : bar.hovered ? Qt.alpha(Colors.map["FG"], 0.60)
-                             : Qt.alpha(Colors.map["FG"], 0.38)
-                        opacity: bar.shown ? 1 : 0
-
-                        Behavior on color   { ColorAnimation  { duration: 150; easing.type: Easing.InOutCubic } }
-                        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
-                    }
-
-                    background: Rectangle {
-                        implicitWidth: list._barWidth
-                        radius: width / 2
-                        color: Qt.alpha(Colors.map["FG"], 0.06)
-                        opacity: bar.shown ? 1 : 0
-
-                        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
-                    }
-                }
+                ScrollBar.vertical: ListBar { id: bar; autoHide: true; thickness: root.s(9); edgeGap: root.s(8); rowGap: root.s(13) }
 
                 add: Transition { NumberAnimation {
                     duration: list._animDuration
