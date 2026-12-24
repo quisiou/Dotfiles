@@ -91,7 +91,7 @@ QuickTile {
     // ── View ────────────────────────────────────────
     icon: NetworkService.enabled ? Icons.glyph("wifi") : Icons.glyph("wifi-off")
     iconSource: Icons.svg(NetworkService.iconName)
-    title: "Network"
+    title: "Wi-Fi"
     subtitle: tile._wifiSubtitle
     active: NetworkService.enabled
     expandable: true

@@ -318,79 +318,24 @@ Item {
             Layout.topMargin: 4
             spacing: 8
 
-            Rectangle {
+            PillButton {
                 visible: ep.editing
-                implicitWidth: epForget.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: Qt.alpha(ep.c["ANSI_RED"], 0.15)
-
-                Row {
-                    id: epForget
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Icons.glyph("delete")
-                        font.family: ep.iconFont
-                        font.pixelSize: 14
-                        color: ep.c["ANSI_RED"]
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Forget"
-                        font.pixelSize: 13
-                        color: ep.c["ANSI_RED"]
-                    }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ep.forgetRequested()
-                }
+                label: "Forget"
+                tone: "danger"
+                onClicked: ep.forgetRequested()
             }
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
-                implicitWidth: cancelLabel.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: ep.c["BG_SELECTED"]
-
-                Text {
-                    id: cancelLabel
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    font.pixelSize: 13
-                    color: ep.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ep.cancelled()
-                }
+            PillButton {
+                label: "Cancel"
+                tone: "neutral"
+                onClicked: ep.cancelled()
             }
-            Rectangle {
-                implicitWidth: connectLabel.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: ep.valid ? ep.c["ACCENT_LOW"] : ep.c["BG_SELECTED"]
-                Behavior on color { ColorAnimation { duration: 120 } }
-
-                Text {
-                    id: connectLabel
-                    anchors.centerIn: parent
-                    text: ep.editing ? "Save" : "Connect"
-                    font.pixelSize: 13
-                    color: ep.valid ? ep.c["BG_DEEP"] : ep.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ep.submit()
-                }
+            PillButton {
+                label: ep.editing ? "Save" : "Connect"
+                active: ep.valid
+                onClicked: ep.submit()
             }
         }
     }

@@ -99,78 +99,23 @@ Item {
             Layout.fillWidth: true
             spacing: 8
 
-            Rectangle {
-                implicitWidth: peForget.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: Qt.alpha(pe.c["ANSI_RED"], 0.15)
-
-                Row {
-                    id: peForget
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Icons.glyph("delete")     // nf-md-delete
-                        font.family: pe.iconFont
-                        font.pixelSize: 14
-                        color: pe.c["ANSI_RED"]
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Forget"
-                        font.pixelSize: 13
-                        color: pe.c["ANSI_RED"]
-                    }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: pe.forgetRequested()
-                }
+            PillButton {
+                label: "Forget"
+                tone: "danger"
+                onClicked: pe.forgetRequested()
             }
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
-                implicitWidth: peCancel.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: pe.c["BG_SELECTED"]
-
-                Text {
-                    id: peCancel
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    font.pixelSize: 13
-                    color: pe.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: pe.cancelled()
-                }
+            PillButton {
+                label: "Cancel"
+                tone: "neutral"
+                onClicked: pe.cancelled()
             }
-            Rectangle {
-                implicitWidth: peSave.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: pe.valid ? pe.c["ACCENT_LOW"] : pe.c["BG_SELECTED"]
-                Behavior on color { ColorAnimation { duration: 120 } }
-
-                Text {
-                    id: peSave
-                    anchors.centerIn: parent
-                    text: "Save"
-                    font.pixelSize: 13
-                    color: pe.valid ? pe.c["BG_DEEP"] : pe.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: pe.submit()
-                }
+            PillButton {
+                label: "Save"
+                active: pe.valid
+                onClicked: pe.submit()
             }
         }
     }

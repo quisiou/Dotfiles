@@ -170,44 +170,15 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            Rectangle {
-                implicitWidth: anCancel.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: an.c["BG_SELECTED"]
-
-                Text {
-                    id: anCancel
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    font.pixelSize: 13
-                    color: an.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: an.toggled()
-                }
+            PillButton {
+                label: "Cancel"
+                tone: "neutral"
+                onClicked: an.toggled()
             }
-            Rectangle {
-                implicitWidth: anConnect.implicitWidth + 24
-                implicitHeight: 34
-                radius: 17
-                color: an.valid ? an.c["ACCENT_LOW"] : an.c["BG_SELECTED"]
-                Behavior on color { ColorAnimation { duration: 120 } }
-
-                Text {
-                    id: anConnect
-                    anchors.centerIn: parent
-                    text: an.busy ? "Connecting…" : "Connect"
-                    font.pixelSize: 13
-                    color: an.valid ? an.c["BG_DEEP"] : an.c["FG_MUTED"]
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: an.submit()
-                }
+            PillButton {
+                label: an.busy ? "Connecting…" : "Connect"
+                active: an.valid
+                onClicked: an.submit()
             }
         }
     }
