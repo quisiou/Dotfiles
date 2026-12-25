@@ -15,11 +15,34 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- Goto definitions
-vim.api.nvim_create_autocmd('LspAttach', {
+opt.previewpopup = "height:25,width:120,border:rounded"
+
+vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
-        vim.keymap.set('n', 'gd', function()
-            require('goto-preview').goto_preview_definition()
-        end, { buffer = args.buf, desc = 'Go to / preview definition' })
+        vim.keymap.set("n", "gd", function()
+            vim.lsp.buf.definition({ on_list = function(list)
+                local item = list.items[1]
+                if not item then return end
+                if item.filename == vim.api.nvim_buf_get_name(0) then
+                    -- same file: just jump (Ctrl-O goes back)
+                    vim.cmd("normal! m'")
+                    vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
+                else
+                    -- other file: open in a floating preview and focus it
+                    vim.cmd(("pedit +%d %s"):format(item.lnum, vim.fn.fnameescape(item.filename)))
+                    vim.cmd.wincmd("P")
+                    local width = math.min(120, vim.o.columns - 4)
+                    local height = math.min(25, vim.o.lines - 4)
+                    vim.api.nvim_win_set_config(0, {
+                        relative = "editor",
+                        width = width,
+                        height = height,
+                        row = math.floor((vim.o.lines - height) / 2) - 1,
+                        col = math.floor((vim.o.columns - width) / 2),
+                    })
+                end
+            end })
+        end, { buffer = args.buf, desc = "Go to / preview definition" })
     end,
 })
 
@@ -39,9 +62,9 @@ opt.smartindent = true
 -- Appearance
 opt.termguicolors   = true
 opt.cursorline      = true
-opt.laststatus      = 2
-opt.showmode        = false   -- lualine handles this
+opt.showmode        = false
 opt.signcolumn      = "yes"
+opt.updatetime      = 250       -- how long the cursor rests before the inline diagnostic updates
 
 -- Indentation markers
 opt.list        = true
@@ -53,7 +76,6 @@ opt.foldexpr    = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevel   = 99
 
 -- Encoding & file format
-opt.encoding    = "utf-8"
 opt.fileformat  = "unix"
 
 -- Wrapping

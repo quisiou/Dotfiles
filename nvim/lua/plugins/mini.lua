@@ -93,7 +93,7 @@ return {
         config = function()
             vim.o.laststatus = 3 -- one statusline for the whole window (lualine's globalstatus)
 
-            local active_path = vim.env.ELYSIAN_DOTS_HOME .. "/active-theme/colors.lua"
+            local active_path = (vim.env.ELYSIAN_DOTS_HOME or "") .. "/active-theme/colors.lua"
             local ok, palette = pcall(dofile, active_path)
             local c = ok and palette.colors or nil
 
@@ -114,13 +114,13 @@ return {
             local statusline = require("mini.statusline")
 
             -- match your old lualine diagnostic symbols exactly
-            local diagnostic_icons = { ERROR = "E", WARN = "W", INFO = "I", HINT = "H" }
+            local levels = { { "ERROR", "E" }, { "WARN", "W" }, { "INFO", "I" }, { "HINT", "H" } }
             local function diagnostics()
                 if vim.bo.buftype ~= "" then return "" end
                 local out = {}
-                for severity, icon in pairs(diagnostic_icons) do
-                    local n = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity[severity] })
-                    if n > 0 then table.insert(out, icon .. n) end
+                for _, level in ipairs(levels) do
+                    local n = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity[level[1]] })
+                    if n > 0 then table.insert(out, level[2] .. n) end
                 end
                 return table.concat(out, " ")
             end

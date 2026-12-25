@@ -9,7 +9,7 @@ pkgs: with pkgs; [
     git
     lazygit
     gh gh-dash
-    texliveMedium
+    texliveMedium texlab
     zathura
     imagemagick
     quarto

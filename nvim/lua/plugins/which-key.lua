@@ -6,5 +6,8 @@ return {
     event = "VeryLazy",
     opts = {
         preset = "modern",
+        spec = {
+            { "<leader>c", group = "LSP" },
+        },
     },
 }

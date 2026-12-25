@@ -1,26 +1,23 @@
-/* quickshell/shell/widgets/base/ClipboardLog.qml */
+/* quickshell/shell/widgets/components/control/pages/dashboard/ClipboardLog.qml */
 
 
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.singletons.theme
 import qs.singletons.services
-import qs.widgets.base
+import qs.widgets.components.control.pages.dashboard.log
 
-Rectangle {
+LogPanel {
     id: root
 
-    // Global UI size factor: 1 = default size, 0.8 = 80%, etc.
-    // Scales fonts, icons, paddings, spacings and radii. Independent of the item's size.
-    property real uiScale: 1
-    function s(v) { return Math.round(v * uiScale) }
+    title: "Clipboard"
+    count: entries.length
+    emptyIcon: "clipboard-empty"
 
-    property real padding: s(12)
-    property var entries: []   // newest first: { time, app, summary, body }
+    property var entries: []   // newest first: { id, kind, text, meta, thumb }
 
     ListModel { id: listModel }
 
@@ -81,282 +78,41 @@ Rectangle {
     onEntriesChanged: _sync()
     Component.onCompleted: _sync()
 
-    clip: true
-    color: "transparent"
-    radius: s(12)
+    model: listModel
+    onClearRequested: ClipboardService.clearHistory()
 
-    function formatTime(iso) {
-        const d = new Date(iso)
-        if (isNaN(d.getTime()))
-            return ""
-        const time = Qt.formatTime(d, "HH:mm")
-        if (d.toDateString() === new Date().toDateString())
-            return time
-        return Qt.formatDate(d, "dd MMM") + " " + time
-    }
+    delegate: LogCard {
+        id: card
+        required property var model
 
-    signal toggleRequested()
+        uiScale: root.uiScale
+        width: root.cardWidth
 
-    Glass {
-        anchors.fill: parent
-        radius: root.radius
-    }
+        label: model.kind === "image" ? Icons.glyph("image") + "  " + model.meta : "Text"
+        text: model.kind === "text" ? model.text : ""
+        textColor: Colors.map["FG"]
+        wrapMode: Text.WrapAnywhere
+        maxLines: 3
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: root.padding
-        spacing: root.s(8)
+        onClicked: ClipboardService.copy(model.entryId)
+        onCloseRequested: ClipboardService.remove(model.entryId)
 
-        Rectangle {
-            id: header
+        ClippingRectangle {
             Layout.fillWidth: true
-            implicitHeight: headerRow.implicitHeight + root.s(12)
-            radius: root.s(8)
+            Layout.preferredHeight: root.s(110)
+            Layout.topMargin: root.s(4)
+            visible: card.model.kind === "image"
+            radius: root.s(6)
+            color: Colors.map["BG"]
 
-            color: "transparent"
-
-            HoverHandler { id: headerHover }
-
-            // Declared before the content so the clear button's MouseArea stays on top.
-            MouseArea {
+            Image {
                 anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleRequested()
-            }
-
-            RowLayout {
-                id: headerRow
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: root.s(8)
-                anchors.rightMargin: root.s(8)
-                spacing: 10
-
-                Text {
-                    text: "Clipboard"
-                    font.pixelSize: root.s(14)
-                    font.bold: true
-                    color: Colors.map["FG"]
-                }
-                Text {
-                    text: root.entries.length
-                    font.pixelSize: root.s(12)
-                    color: Colors.map["FG_MUTED"]
-                }
-                Item { Layout.fillWidth: true }
-
-                Rectangle {
-                    Layout.leftMargin: root.s(6)
-                    Layout.preferredWidth: root.s(18)
-                    Layout.preferredHeight: root.s(18)
-                    radius: root.s(4)
-                    color: clearArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: Icons.glyph("clear-all")
-                        font.pixelSize: root.s(13)
-                        color: clearArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
-
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
-                    }
-
-                    MouseArea {
-                        id: clearArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: ClipboardService.clearHistory()
-                    }
-                }
-            }
-        }
-
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            ListView {
-                id: list
-                anchors { fill: parent; rightMargin: -root.padding }
-                clip: true
-                spacing: root.s(6)
-                boundsBehavior: Flickable.StopAtBounds
-
-                readonly property int _animDuration: 200
-                readonly property real _gutter: bar.gutter
-
-                model: listModel
-
-                ScrollBar.vertical: ListBar { id: bar; autoHide: true; thickness: root.s(9); edgeGap: root.s(8); rowGap: root.s(13) }
-
-                add: Transition { NumberAnimation {
-                    duration: list._animDuration
-                    easing.type: Easing.OutCubic
-                    properties: "y"
-                } }
-                remove: Transition {
-                    ParallelAnimation {
-                        NumberAnimation {
-                            property: "x"
-                            to: list.width
-                            duration: 200
-                            easing.type: Easing.InCubic
-                        }
-                        NumberAnimation {
-                            property: "opacity"
-                            to: 0
-                            duration: 200
-                        }
-                    }
-                }
-
-                displaced: Transition {
-                    NumberAnimation {
-                        properties: "y"
-                        duration: 200
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                move: Transition {
-                    NumberAnimation {
-                        properties: "y"
-                        duration: list._animDuration
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                delegate: Rectangle {
-                    id: card
-
-                    required property string entryId
-                    required property string kind
-                    required property string text
-                    required property string meta
-                    required property string thumb
-
-                    width: list.width - list._gutter
-                    height: cardCol.implicitHeight + root.s(16)
-                    radius: root.s(8)
-
-                    // Card is "hot" while hovered, but not while the pointer is over the close button
-                    readonly property bool hot: cardArea.containsMouse && !closeArea.containsMouse
-
-                    // Resting: dark glass. Hover: blue glass. Pressed: a bit stronger.
-                    color: cardArea.pressed ? Qt.alpha(Colors.map["ACCENT"], 0.40)
-                         : card.hot ? Qt.alpha(Colors.map["ACCENT"], 0.30)
-                         : Qt.alpha(Colors.map["FG"], 0.07)
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
-
-                    // Glass finish on top of the color: tint, top highlight, hairline border.
-                    // Its strength rises on hover, so the highlight and the border brighten too.
-                    Glass {
-                        anchors.fill: parent
-                        radius: card.radius
-                        tint: card.hot ? 1.8 : 1.3
-
-                        Behavior on tint { NumberAnimation { duration: 150; easing.type: Easing.InOutCubic } }
-                    }
-
-                    MouseArea {
-                        id: cardArea
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        hoverEnabled: true
-                        onClicked: ClipboardService.copy(card.entryId)
-                    }
-
-                    ColumnLayout {
-                        id: cardCol
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: root.s(8)
-                        spacing: 1
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: root.s(5)
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: card.kind === "image" ? Icons.glyph("image") + "  " + card.meta : "Text"
-                                elide: Text.ElideRight
-                                font.pixelSize: root.s(11)
-                                color: Colors.map["FG_MUTED"]
-                            }
-
-                            // delete button (same as the notification close button)
-                            Rectangle {
-                                Layout.preferredWidth: root.s(18)
-                                Layout.preferredHeight: root.s(18)
-                                radius: root.s(4)
-                                color: closeArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
-                                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: Icons.glyph("close")
-                                    font.pixelSize: root.s(11)
-                                    color: closeArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
-                                }
-                                MouseArea {
-                                    id: closeArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: ClipboardService.remove(card.entryId)
-                                }
-                            }
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            visible: card.kind === "text"
-                            text: card.text
-                            wrapMode: Text.WrapAnywhere
-                            maximumLineCount: 3
-                            elide: Text.ElideRight
-                            font.pixelSize: root.s(12)
-                            color: Colors.map["FG"]
-                        }
-
-                        ClippingRectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: root.s(110)
-                            Layout.topMargin: root.s(4)
-                            visible: card.kind === "image"
-                            radius: root.s(6)
-                            color: Colors.map["BG"]
-
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: root.s(2)
-                                source: card.kind === "image" ? card.thumb : ""
-                                fillMode: Image.PreserveAspectFit
-                                sourceSize: Qt.size(root.s(480), root.s(240))
-                                smooth: true
-                                asynchronous: true
-                            }
-                        }
-                    }
-                }
-            }
-
-            Text {
-                anchors.centerIn: parent
-                opacity: root.entries.length === 0
-                visible: opacity > 0
-                text: Icons.glyph("clipboard-empty")
-                font.pixelSize: root.s(100)
-                color: Colors.map["FG_GHOST"]
-
-                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+                anchors.margins: root.s(2)
+                source: card.model.kind === "image" ? card.model.thumb : ""
+                fillMode: Image.PreserveAspectFit
+                sourceSize: Qt.size(root.s(480), root.s(240))
+                smooth: true
+                asynchronous: true
             }
         }
     }

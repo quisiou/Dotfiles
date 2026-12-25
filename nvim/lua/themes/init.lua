@@ -27,7 +27,7 @@ function M.load()
     vim.o.termguicolors = true
     vim.g.colors_name = "elysian"
 
-    local active_path = vim.env.ELYSIAN_DOTS_HOME .. "/active-theme/colors.lua"
+    local active_path = (vim.env.ELYSIAN_DOTS_HOME or "") .. "/active-theme/colors.lua"
     local ok, palette = pcall(dofile, active_path)
     if not ok then
         vim.notify("themes: could not load " .. active_path .. " palette", vim.log.levels.ERROR)
@@ -43,7 +43,7 @@ function M.load()
     hl("Normal",       { fg = c.FG, bg = bg })
     hl("NormalNC",     { fg = c.FG, bg = bg })
     hl("NormalFloat",  { fg = c.FG, bg = M.config.transparent and "NONE" or c.BG_POPUP })
-    hl("FloatBorder",  { fg = c.BORDER, bg = M.config.transparent and "NONE" or c.BG_POPUP })
+    hl("FloatBorder",  { fg = c.ACCENT_LOW, bg = M.config.transparent and "NONE" or c.BG_POPUP })
     hl("FloatTitle",   { fg = c.ACCENT_LOW, bg = M.config.transparent and "NONE" or c.BG_POPUP })
 
     hl("Cursor",       { fg = c.BG, bg = c.FG })
@@ -240,22 +240,11 @@ function M.load()
     hl("TelescopeSelection", { bg = c.BG_SELECTED })
     hl("TelescopeMatching",  { fg = c.WARNING, bold = true })
 
-    -- nvim-cmp
-    hl("CmpItemAbbr",           { fg = c.FG_DIM })
-    hl("CmpItemAbbrMatch",      { fg = c.ACCENT_LOW, bold = true })
-    hl("CmpItemAbbrDeprecated", { fg = c.FG_DISABLED, strikethrough = true })
-    hl("CmpItemKind",           { fg = c.SECONDARY_MUTED })
-    hl("CmpItemMenu",           { fg = c.FG_GHOST })
-
     -- which-key
     hl("WhichKey",          { fg = c.ANSI_BLUE })
     hl("WhichKeyGroup",     { fg = c.TERTIARY })
     hl("WhichKeyDesc",      { fg = c.FG_DIM })
     hl("WhichKeySeparator", { fg = c.FG_GHOST })
-
-    -- indent-blankline
-    hl("IblIndent", { fg = c.DARK7 })
-    hl("IblScope",  { fg = c.DARK5 })
 
     ----------------------------------------------------------------------
     -- Neo-tree

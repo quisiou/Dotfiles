@@ -104,6 +104,16 @@ local filtering_handlers = {
 -- Server configs
 -------------------------------------------------------------------------------
 
+-- Compilers clangd may query for system include paths (works on any distro)
+local drivers = {
+    "/usr/bin/*gcc*", "/usr/bin/*g++*",               -- regular distros, cross compilers
+    "/nix/store/*/bin/*gcc", "/nix/store/*/bin/*g++", -- Nix shells
+}
+for _, name in ipairs({ "gcc", "g++", "cc", "c++" }) do
+    local path = vim.fn.exepath(name) -- wherever this system keeps it
+    if path ~= "" then table.insert(drivers, path) end
+end
+
 local servers = {
     lua_ls = {
         -- needs to know about the `vim` global
@@ -118,14 +128,11 @@ local servers = {
     clangd = {
         cmd = {
             "clangd",
-            "--query-driver=/usr/bin/gcc,/usr/bin/cc,/usr/bin/*gcc*", -- let clangd ask gcc for its system/kernel include paths
+            "--query-driver=" .. table.concat(drivers, ","),
             "--header-insertion=never",   -- kernel code doesn't play well with clangd's IWYU-style auto-includes
             "--background-index",
         },
-        root_dir = function(fname)
-            local util = require("lspconfig.util")
-            return util.root_pattern("compile_commands.json", ".clangd", ".git")(fname)
-        end,
+        root_markers = { "compile_commands.json", ".clangd", ".git" },
     },
 
     texlab = {
@@ -181,7 +188,7 @@ end
 
 local function setup_diagnostics()
     vim.diagnostic.config({
-        virtual_text = false, -- inline message on current line handled by tiny-inline-diagnostic
+        virtual_text = { current_line = true }, -- inline message on the current line only
         severity_sort = true,
         float = { border = "rounded", source = true },
     })
@@ -235,14 +242,6 @@ local function setup_keymaps()
     map("n", "<leader>ce", diag_list(vim.diagnostic.severity.ERROR, "Errors"), { desc = "List errors" })
     map("n", "<leader>cw", diag_list(vim.diagnostic.severity.WARN, "Warnings"), { desc = "List warnings" })
     map("n", "<leader>ch", diag_list(vim.diagnostic.severity.HINT, "Hints"), { desc = "List hints" })
-
-    -- Close list/quickfix windows with q
-    vim.api.nvim_create_autocmd("FileType", {
-        pattern = "qf",
-        callback = function(ev)
-            map("n", "q", "<cmd>close<CR>", { buffer = ev.buf, silent = true })
-        end,
-    })
 end
 
 -------------------------------------------------------------------------------

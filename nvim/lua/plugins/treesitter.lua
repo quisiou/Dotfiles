@@ -47,13 +47,14 @@ return {
             end,
         })
 
-        vim.api.nvim_create_autocmd({ 'BufWritePost', 'InsertLeave' }, {
-            pattern = '*',
-            callback = function(args)
-                local parser = vim.treesitter.get_parser(args.buf)
-                if parser then parser:parse(true) end
-            end,
-        })
+        vim.keymap.set("n", "<leader>R", function()
+            local parser = vim.treesitter.get_parser()
+            if parser then
+                parser:invalidate(true) -- discard the old tree
+                parser:parse(true)
+            end
+            vim.cmd("normal! zx")       -- recompute folds
+        end, { desc = "Reset syntax tree and folds" })
 
         -- Indentation (experimental, provided by the plugin)
         local indent_blacklist = { "qml" }
