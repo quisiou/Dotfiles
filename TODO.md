@@ -20,6 +20,7 @@
 - [ ] 14. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
 - [ ] 15. Change in system page from "Wi-Fi" to "Network", with pertinent extra changes
 - [ ] 16. Allow per-monitor wallpaper selection
+- [ ] 17. Fix when reverting to pill it doesn't go through expanded mode
 
 ## Flake
 ### Modules left to configure:

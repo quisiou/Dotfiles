@@ -4,7 +4,6 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Polkit
 import QtQuick
@@ -13,10 +12,6 @@ import qs.singletons.theme
 import qs.widgets.base
 import qs.widgets.components.auth
 import qs.widgets.components.control
-import qs.widgets.components.control.pages.dashboard
-import qs.widgets.components.control.pages.media
-import qs.widgets.components.control.pages.performance
-import qs.widgets.components.control.pages.system
 import qs.widgets.components.default
 import qs.widgets.components.keybinds
 import qs.widgets.components.lock
@@ -146,8 +141,7 @@ PanelWindow {
             root.requestAuth({ type: "askpass", prompt: prompt, pipe: pipe })
         }
         function openControlTab(tabName: string): void {
-            const idx = root._controlCenterTabs.findIndex(t => t.name === tabName)
-            root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
+            controlPages.openTab(tabName)
             root.pillWidget = "control"
         }
 
@@ -182,55 +176,12 @@ PanelWindow {
                 .sort((a, b) => a.name.localeCompare(b.name))
         }
 
-        // Control center pages: created the first time the control center opens, then kept
-        Component { id: dashboardPageComponent;   DashboardPage   { visible: false } }
-        Component { id: mediaPageComponent;       MediaPage       { visible: false } }
-        Component { id: performancePageComponent; PerformancePage { visible: false } }
-        Component {
-            id: systemPageComponent
-            SystemPage {
-                visible: false
-
-                onSessionRequested: root.toggleSessionMenu()
-                onScreenshotRequested: {
-                    root.reset()                    // close the control center first
-                    screenshotTimer.restart()
-                }
-            }
+        // Control center pages, tabs and screenshot (created lazily, kept afterwards)
+        ControlPages {
+            id: controlPages
+            onSessionRequested: root.toggleSessionMenu()
+            onCloseRequested: root.reset()
         }
-
-        readonly property var _pageComponents: [
-            dashboardPageComponent, mediaPageComponent, performancePageComponent, systemPageComponent
-        ]
-        property var _pages: [null, null, null, null]       // filled one by one, never replaced
-
-        // The page of tab i, built on first request and kept afterwards
-        function _page(i) {
-            if (!_pages[i]) {
-                _pages[i] = _pageComponents[i].createObject(root)
-                if (!_pages[i]) console.warn("Control center: could not create page", i)
-            }
-            return _pages[i]
-        }
-
-        Timer {
-            id: screenshotTimer
-            interval: 500                       // let the pill finish closing
-            onTriggered: regionScreenshotProc.running = true
-        }
-
-        Process {
-            id: regionScreenshotProc
-            command: [ "hyprshot", "-m", "region" ]
-        }
-
-        property int _controlCenterCurrentIndex: 0
-        readonly property var _controlCenterTabs: [
-            { name: "Dashboard",    icon: Icons.glyph("tab-dashboard"),   page: () => root._page(0) },
-            { name: "Media",        icon: Icons.glyph("tab-media"),       page: () => root._page(1) },
-            { name: "Performance",  icon: Icons.glyph("tab-performance"), page: () => root._page(2) },
-            { name: "System",       icon: Icons.glyph("tab-system"),      page: () => root._page(3) }
-        ]
 
         PolkitAgent {
             id: polkitAgent
@@ -399,11 +350,11 @@ PanelWindow {
         Component {     // Control center
             id: controlComponent
             ControlCenter {
-                tabs: root._controlCenterTabs
-                currentIndex: root._controlCenterCurrentIndex
+                tabs: controlPages.tabs
+                currentIndex: controlPages.currentIndex
                 settled: !root._morphing
 
-                onTabChanged: (newIndex) => { root._controlCenterCurrentIndex = newIndex }
+                onTabChanged: (newIndex) => { controlPages.currentIndex = newIndex }
                 onCloseRequested: root.pillWidget = "default"
             }
         }
