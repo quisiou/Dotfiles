@@ -1,4 +1,4 @@
-/* quickshell/shell/widgets/components/workspace/WorkspaceOSD.qml */
+/* quickshell/shell/widgets/components/osd/WorkspaceOSD.qml */
 
 
 pragma ComponentBehavior: Bound
@@ -10,13 +10,13 @@ import qs.singletons.theme
 Item {
     id: workspaceOsd
     property real horizontalPadding: 20
-    property real verticalPadding: 7
+    property real barHeight: 32          // same as the collapsed clock (panel's lipHeight)
 
     readonly property int _radius: 15
     readonly property int _animDuration: 100
 
     implicitWidth: row.implicitWidth + horizontalPadding * 2
-    implicitHeight: row.implicitHeight + verticalPadding * 2
+    implicitHeight: barHeight
 
     Row {
         id: row

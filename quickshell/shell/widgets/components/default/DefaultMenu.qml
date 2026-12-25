@@ -16,6 +16,7 @@ Item {
     property real barHeight: 32                  // collapsed height, set by the panel
     property int  clockPixelSize: 16
     property real expandedClockScale: 1.5
+    property bool animate: true                  // false: expanded / collapsed changes snap
 
     // ── Spacing ──────────────────────────────────────────────────────────────
     property real horizontalPadding: 10
@@ -38,6 +39,14 @@ Item {
         ? Math.max(barHeight, clockColumn.targetHeight + expandedPadding * 2)
         : barHeight
 
+    // Collapse without any animation. Used when the lip comes back from another widget:
+    // it was expanded while hidden, and must not be seen shrinking.
+    function collapseNow(): void {
+        animate = false
+        expanded = false
+        animate = true
+    }
+
     signal dashboardTabRequested()
     signal mediaTabRequested()
     signal systemTabRequested()
@@ -57,6 +66,7 @@ Item {
         implicitHeight: mediaModule.implicitHeight + 12
 
         Behavior on opacity {
+            enabled: root.animate
             NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
         }
 
@@ -120,6 +130,7 @@ Item {
             }
 
             Behavior on opacity {
+                enabled: root.animate
                 NumberAnimation {
                     duration: 200
                     easing.type: Easing.InOutCubic
@@ -158,6 +169,7 @@ Item {
         ClockModule {
             id: clockColumn
             expanded: root.expanded
+            animate: root.animate
             clockPixelSize: root.clockPixelSize
             expandedScale: root.expandedClockScale
             anchors.horizontalCenter: parent.horizontalCenter
@@ -165,6 +177,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
 
             Behavior on anchors.horizontalCenterOffset {
+                enabled: root.animate
                 NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
             }
         }
@@ -194,6 +207,7 @@ Item {
         implicitHeight: systemModule.implicitHeight + 12
 
         Behavior on opacity {
+            enabled: root.animate
             NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
         }
 

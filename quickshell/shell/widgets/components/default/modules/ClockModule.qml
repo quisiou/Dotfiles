@@ -13,6 +13,7 @@ Item {
     property real clockPixelSize: 16
     property real expandedScale: 1.6
     property real gap: 2                       // clock <-> date when expanded
+    property bool animate: true
 
     // Stable targets: depend only on `expanded`, never on animated values.
     // DefaultMenu sizes itself from these.
@@ -22,7 +23,7 @@ Item {
 
     // Animated progress 0..1: the only animated thing, drives every visual below
     property real t: expanded ? 1 : 0
-    Behavior on t { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+    Behavior on t { enabled: root.animate; NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
     readonly property real _s: 1 + (expandedScale - 1) * t
 
     // Live size: what the parent centers and what the click area follows

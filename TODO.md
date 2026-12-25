@@ -12,7 +12,7 @@
 - [ ] 6. Optional: widgets/windows/ for the four top-level widgets, prune unused colour keys
 - [ ] 7. KeybindsService stays (work in progress)
 - [ ] 8. Change wallpaper menu to serpentinum-like (it's very cool)
-- [ ] 9. Make MainPill size consistent vertically between modes.
+- [x] 9. Make MainPill size consistent vertically between modes.
 - [ ] 10. Try to make workspace indicators when more than 5 not clip too much.
 - [ ] 11. Fix slidebar widget not reaching min and max limits completely.
 - [ ] 12. Improve lock screen visuals.

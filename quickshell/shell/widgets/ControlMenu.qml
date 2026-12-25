@@ -23,7 +23,7 @@ import qs.widgets.components.lock
 import qs.widgets.components.launcher
 import qs.widgets.components.launcher.modes
 import qs.widgets.components.session
-import qs.widgets.components.workspace
+import qs.widgets.components.osd
 
 // qmllint disable uncreatable-type
 PanelWindow {
@@ -76,21 +76,9 @@ PanelWindow {
             clockPixelSize: root._defaultClockPixelSize
             mouseEnabled: root.pillWidget === "default"
 
-            onDashboardTabRequested: {
-                const idx = root._controlCenterTabs.findIndex(t => t.name === "Dashboard")
-                root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
-                root.pillWidget = "control"
-            }
-            onSystemTabRequested: {
-                const idx = root._controlCenterTabs.findIndex(t => t.name === "System")
-                root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
-                root.pillWidget = "control"
-            }
-            onMediaTabRequested: {
-                const idx = root._controlCenterTabs.findIndex(t => t.name === "Media")
-                root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
-                root.pillWidget = "control"
-            }
+            onDashboardTabRequested: root.openControlTab("Dashboard")
+            onSystemTabRequested: root.openControlTab("System")
+            onMediaTabRequested: root.openControlTab("Media")
         }
 
         defaultItem: defaultMenu
@@ -157,8 +145,13 @@ PanelWindow {
         function askPass(prompt: string, pipe: string): void {
             root.requestAuth({ type: "askpass", prompt: prompt, pipe: pipe })
         }
+        function openControlTab(tabName: string): void {
+            const idx = root._controlCenterTabs.findIndex(t => t.name === tabName)
+            root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
+            root.pillWidget = "control"
+        }
 
-        // Back to the lip: skip the expanded flash unless the pointer really is
+        // Back to the lip: collapse it instantly (no visible shrinking) unless the pointer really is
         // inside the footprint the expanded lip will have (still reported by
         // defaultMenu's implicit size here, because `expanded` hasn't changed yet).
         function _settleHoverOnDefault(): void {
@@ -168,7 +161,7 @@ PanelWindow {
             const cx = panwin.width / 2
             const inside = p.x >= cx - halfW && p.x <= cx + halfW
                         && p.y >= 0 && p.y <= defaultMenu.implicitHeight
-            if (!inside) defaultMenu.expanded = false
+            if (!inside) defaultMenu.collapseNow()
         }
 
         BluetoothMode  { id: bluetoothMode }
@@ -258,22 +251,23 @@ PanelWindow {
 
         AskpassFlow { id: askpassFlow }
 
-        Timer {
-            id: volumeOsdTimer
-            interval: root._menuHideTimer
-            onTriggered: if (root.pillWidget === "volume") root.pillWidget = "default"
-        }
+        // Volume, brightness and workspace OSDs share one hide timer: only one is ever on screen
+        readonly property var _osdKinds: ["volume", "brightness", "workspace"]
 
         Timer {
-            id: brightnessOsdTimer
+            id: osdTimer
             interval: root._menuHideTimer
-            onTriggered: if (root.pillWidget === "brightness") root.pillWidget = "default"
+            onTriggered: if (root._osdKinds.includes(root.pillWidget)) root.pillWidget = "default"
         }
 
-        Timer {
-            id: workspaceTimer
-            interval: root._menuHideTimer
-            onTriggered: if (root.pillWidget === "workspace") root.pillWidget = "default"
+        // Show an OSD unless something else owns the pill (or the lip is expanded under the pointer)
+        function _showOsd(kind: string): void {
+            if ((pillWidget === "default" && defaultMenu.expanded)
+                || !["default", ..._osdKinds].includes(pillWidget)) return
+
+            pillWidget = kind
+            if (pillHoverHandler.hovered) osdTimer.stop()
+            else osdTimer.restart()
         }
 
         Timer {
@@ -282,44 +276,9 @@ PanelWindow {
             onTriggered: root._askpassPendingResult = false
         }
 
-        Connections {
-            target: VolumeService
-
-            function onOsdRequested() {
-                if ((root.pillWidget === "default" && defaultMenu.expanded)
-                    || !["default", "volume", "brightness", "workspace"].includes(root.pillWidget)) return
-
-                root.pillWidget = "volume"
-                if (pillHoverHandler.hovered) volumeOsdTimer.stop()
-                else volumeOsdTimer.restart()
-            }
-        }
-
-        Connections {
-            target: BrightnessService
-
-            function onBrightnessChanged() {
-                if ((root.pillWidget === "default" && defaultMenu.expanded)
-                    || !["default", "volume", "brightness", "workspace"].includes(root.pillWidget)) return
-
-                root.pillWidget = "brightness"
-                if (pillHoverHandler.hovered) brightnessOsdTimer.stop()
-                else brightnessOsdTimer.restart()
-            }
-        }
-
-        Connections {
-            target: WorkspaceService
-
-            function onSwitched() {
-                if ((root.pillWidget === "default" && defaultMenu.expanded)
-                    || !["default", "volume", "brightness", "workspace"].includes(root.pillWidget)) return
-
-                root.pillWidget = "workspace"
-                if (pillHoverHandler.hovered) workspaceTimer.stop()
-                else workspaceTimer.restart()
-            }
-        }
+        Connections { target: VolumeService;     function onOsdRequested()       { root._showOsd("volume") } }
+        Connections { target: BrightnessService; function onBrightnessChanged()  { root._showOsd("brightness") } }
+        Connections { target: WorkspaceService;  function onSwitched()           { root._showOsd("workspace") } }
 
         Connections {
             target: askpassFlow
@@ -332,84 +291,21 @@ PanelWindow {
         // ── Possible Menus ────────────────────────────────────────────────────────
         Component {     // Volume OSD
             id: volumeOsdComponent
-            Item {
-                id: volumeOsd
-
-                readonly property real horizontalPadding: 14
-                readonly property real verticalPadding: 7
-                property real iconSize: 16
-
-                implicitWidth:  volumeRow.implicitWidth  + horizontalPadding * 2
-                implicitHeight: Math.max(volumeRow.implicitHeight, iconSize) + verticalPadding * 2
-
-                Row {
-                    id: volumeRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Image {
-                        id: volumeIcon
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
-                        sourceSize {
-                            width:  48
-                            height: 48
-                        }
-                        width:  volumeOsd.iconSize
-                        height: volumeOsd.iconSize
-                        fillMode: Image.PreserveAspectFit
-                        smooth: true
-                    }
-
-                    SlideBar {
-                        anchors.verticalCenter: parent.verticalCenter
-                        value: VolumeService.volume
-                        minValue: 0
-                        maxValue: 1
-                        onSetValue: (v) => VolumeService.setVolume(v)
-                    }
-                }
+            SliderOsd {
+                barHeight: panwin.lipHeight
+                iconSource: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
+                value: VolumeService.volume
+                onValueSet: (v) => VolumeService.setVolume(v)
             }
         }
         Component {     // Brightness OSD
             id: brightnessOsdComponent
-            Item {
-                id: brightnessOsd
-
-                readonly property real horizontalPadding: 14
-                readonly property real verticalPadding: 7
-                property real iconSize: 16
-
-                implicitWidth:  brightnessRow.implicitWidth  + horizontalPadding * 2
-                implicitHeight: Math.max(brightnessRow.implicitHeight, iconSize) + verticalPadding * 2
-
-                Row {
-                    id: brightnessRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Image {
-                        id: brightnessIcon
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: Icons.svg("brightness")
-                        sourceSize {
-                            width:  48
-                            height: 48
-                        }
-                        width:  brightnessOsd.iconSize
-                        height: brightnessOsd.iconSize
-                        fillMode: Image.PreserveAspectFit
-                        smooth: true
-                    }
-
-                    SlideBar {
-                        anchors.verticalCenter: parent.verticalCenter
-                        value: BrightnessService.value
-                        minValue: 0.02  // This matches window manager's keybind min limit
-                        maxValue: 1
-                        onSetValue: (v) => BrightnessService.setValue(v)
-                    }
-                }
+            SliderOsd {
+                barHeight: panwin.lipHeight
+                iconSource: Icons.svg("brightness")
+                value: BrightnessService.value
+                minValue: 0.02  // This matches window manager's keybind min limit
+                onValueSet: (v) => BrightnessService.setValue(v)
             }
         }
         Component {     // Launcher
@@ -438,10 +334,10 @@ PanelWindow {
         }
         Component {     // Workspace OSD
             id: workspaceOsdComponent
-            WorkspaceOSD {}
+            WorkspaceOSD { barHeight: panwin.lipHeight }
         }
         Component {     // Session menu
-            id: sessionComponent;
+            id: sessionComponent
             SessionMenu {
                 id: sessionMenu
                 cornerRadius: root.cornerRadius
@@ -535,6 +431,15 @@ PanelWindow {
             }
         }
 
+        // What each pillWidget value shows ("default" shows nothing: the lip itself)
+        readonly property var _widgetComponents: ({
+            "volume": volumeOsdComponent,   "brightness": brightnessOsdComponent,
+            "workspace": workspaceOsdComponent, "launcher": launcherComponent,
+            "session": sessionComponent,    "keybinds": keybindsComponent,
+            "control": controlComponent,    "lock": lockComponent,
+            "auth": authComponent,          "auth-askpass": authAskpassComponent
+        })
+
         onPillWidgetChanged: {
             if (lockScreen.isLocked && !lockScreen.unlocking && pillWidget !== "lock") {
                 pillWidget = "lock"
@@ -546,18 +451,7 @@ PanelWindow {
                 root._settleHoverOnDefault()
             }
             else {
-                switch (pillWidget) {
-                    case "volume":          root.content = volumeOsdComponent;      break
-                    case "brightness":      root.content = brightnessOsdComponent;  break
-                    case "launcher":        root.content = launcherComponent;       break
-                    case "workspace":       root.content = workspaceOsdComponent;   break
-                    case "session":         root.content = sessionComponent;        break
-                    case "auth":            root.content = authComponent;           break
-                    case "auth-askpass":    root.content = authAskpassComponent;    break
-                    case "control":         root.content = controlComponent;        break
-                    case "lock":            root.content = lockComponent;           break
-                    case "keybinds":        root.content = keybindsComponent;       break
-                }
+                root.content = root._widgetComponents[pillWidget] ?? root.content
             }
         }
         Component.onCompleted: root.content = null
@@ -566,21 +460,9 @@ PanelWindow {
             id: pillHoverHandler
             onHoveredChanged: {
                 defaultMenu.expanded = hovered
-                switch (root.pillWidget) {
-                    case "volume":
-                        if (hovered) volumeOsdTimer.stop()
-                        else volumeOsdTimer.restart()
-                        break
-                    case "brightness":
-                        if (hovered) brightnessOsdTimer.stop()
-                        else brightnessOsdTimer.restart()
-                        break
-                    case "workspace":
-                        if (hovered) workspaceTimer.stop()
-                        else workspaceTimer.restart()
-                        break
-                    default:
-                        break
+                if (root._osdKinds.includes(root.pillWidget)) {
+                    if (hovered) osdTimer.stop()
+                    else osdTimer.restart()
                 }
             }
         }
@@ -607,9 +489,5 @@ PanelWindow {
     function lockSession(): void { root.lockSession() }
     function reset(): void { root.reset() }
     function askPass(prompt: string, pipe: string): void { root.askPass(prompt, pipe) }
-    function openControlTab(tabName: string): void {
-        const idx = root._controlCenterTabs.findIndex(t => t.name === tabName)
-        root._controlCenterCurrentIndex = idx >= 0 ? idx : 0
-        root.pillWidget = "control"
-    }
+    function openControlTab(tabName: string): void { root.openControlTab(tabName) }
 }
