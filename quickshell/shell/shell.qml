@@ -4,9 +4,9 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.widgets.windows as Windows
-import qs.singletons.services
-import qs.singletons.theme
+import qs.windows as Windows
+import qs.core.services
+import qs.core.theme
 
 ShellRoot {
     id: root
@@ -14,7 +14,7 @@ ShellRoot {
     // ── Typed proxies for loaded menu items ─────────────────────────────
     readonly property Windows.TrayMenu      trayMenu:       trayMenuLoader.item         as Windows.TrayMenu
     readonly property Windows.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Windows.QuickAppsMenu
-    readonly property Windows.ControlMenu   controlMenu:    controlMenuLoader.item      as Windows.ControlMenu
+    readonly property Windows.TopBar   topBar:    topBarLoader.item      as Windows.TopBar
 
     Component.onCompleted: {
         NotificationService.fallbackIcon = Icons.svg("notification-bell")
@@ -24,7 +24,7 @@ ShellRoot {
     Loader {
         id: trayMenuLoader
         active: false
-        source: "widgets/windows/TrayMenu.qml"
+        source: "windows/TrayMenu.qml"
         visible: false
 
         onItemChanged: {
@@ -36,7 +36,7 @@ ShellRoot {
     Loader {
         id: quickAppsMenuLoader
         active: false
-        source: "widgets/windows/QuickAppsMenu.qml"
+        source: "windows/QuickAppsMenu.qml"
         visible: false
 
         onItemChanged: {
@@ -47,19 +47,19 @@ ShellRoot {
 
     Loader {
         active: true
-        source: "widgets/windows/NotificationDisplay.qml"
+        source: "windows/NotificationDisplay.qml"
     }
 
     Loader {
-        id: controlMenuLoader
+        id: topBarLoader
         active: true
-        source: "widgets/windows/ControlMenu.qml"
+        source: "windows/TopBar.qml"
     }
 
 
     function closeOtherMenus(exceptLoader) {
-        if (exceptLoader !== controlMenuLoader)
-            root.controlMenu.reset()
+        if (exceptLoader !== topBarLoader)
+            root.topBar.reset()
         if (exceptLoader !== trayMenuLoader && root.trayMenu?.visible)
             root.trayMenu.closeMenu()
         if (exceptLoader !== quickAppsMenuLoader && root.quickAppsMenu?.visible)
@@ -101,32 +101,32 @@ ShellRoot {
     IpcHandler {
         target: "controlMenu"
         function toggleLauncher(): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.toggleLauncher()
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.toggleLauncher()
         }
         function toggleSessionMenu(): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.toggleSessionMenu()
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.toggleSessionMenu()
         }
         function toggleKeybinds(): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.toggleKeybinds()
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.toggleKeybinds()
         }
         function lockSession(): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.lockSession()
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.lockSession()
         }
         function reset(): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.reset()
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.reset()
         }
         function askPass(prompt: string, pipe: string): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.askPass(prompt, pipe)
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.askPass(prompt, pipe)
         }
         function openControlTab(tabName: string): void {
-            root.closeOtherMenus(controlMenuLoader)
-            root.controlMenu.openControlTab(tabName)
+            root.closeOtherMenus(topBarLoader)
+            root.topBar.openControlTab(tabName)
         }
     }
 }
