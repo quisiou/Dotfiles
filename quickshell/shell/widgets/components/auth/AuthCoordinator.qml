@@ -1,14 +1,9 @@
 /* quickshell/shell/widgets/components/auth/AuthCoordinator.qml */
 
-// Everything about authentication requests shown on the pill: the polkit agent, the askpass flow
-// (ssh / sudo), the queue that serialises them, and the pills themselves (polkitPill, askpassPill).
-// The owner tells it what the pill currently shows and whether the screen is locked, and obeys
-// showRequested / releaseRequested. Nothing is shown while the screen is locked; the queue is
-// resumed with process() when it unlocks.
 
 pragma ComponentBehavior: Bound
 
-import Quickshell.Services.Polkit
+import qs.singletons.services
 import QtQuick
 
 Item {
@@ -16,7 +11,7 @@ Item {
 
     // ── Inputs ────────────────────────────────────────────────────────────────
     property string pillWidget: "default"       // what the pill shows now
-    property bool locked: false                 // screen locked: auth requests wait
+    property bool locked: false                 // screen locked: polkit rejected, askpass waits
 
     // ── Outputs ───────────────────────────────────────────────────────────────
     signal showRequested(string widget)         // "auth" (polkit) or "auth-askpass"
@@ -51,9 +46,8 @@ Item {
     readonly property Component polkitPill: Component {
         Authenticator {
             id: authItem
-            // qmllint disable unresolved-type
-            flow: polkitAgent.flow
-            // qmllint enable unresolved-type
+            flow: AuthService.flow
+
             Connections {
                 target: authItem.flow
                 function onIsCompletedChanged() {
@@ -63,9 +57,9 @@ Item {
                     if (authItem.flow.isResponseRequired && authItem.flow.failed) authItem.authFailed()
                 }
             }
-            onAuthSubmitRequested: (passwd) => { if (authItem.flow) authItem.flow.submit(passwd) }
+            onAuthSubmitRequested: (passwd) => AuthService.submit(passwd)
             onAuthCancelRequested: {
-                if (authItem.flow) authItem.flow.cancelAuthenticationRequest()
+                AuthService.cancel()
                 root._release()
             }
         }
@@ -104,13 +98,15 @@ Item {
         Qt.callLater(process)
     }
 
-    PolkitAgent {
-        id: polkitAgent
-        onIsActiveChanged: {
-            if (isActive) {
-                if (!root.locked) root.request({ type: "polkit" })
+    Connections {
+        target: AuthService
+
+        function onActiveChanged() {
+            if (AuthService.active) {
+                if (root.locked) Qt.callLater(AuthService.cancel)
+                else root.request({ type: "polkit" })
             } else {
-                // flow disappeared (cancelled/timed out) — drop it if still queued,
+                // flow disappeared (cancelled/timed out): drop it if still queued,
                 // or clear the screen if it was the one showing
                 root._queue = root._queue.filter(e => e.type !== "polkit")
                 if (root.pillWidget === "auth") root._release()

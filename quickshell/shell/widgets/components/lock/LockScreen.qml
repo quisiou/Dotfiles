@@ -7,7 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Services.Pam
+import qs.singletons.services
 import qs.widgets.base
 
 Item {
@@ -18,7 +18,7 @@ Item {
     property real secondsTillBlackOut: 30
     property bool isLocked: false
     property bool unlocking: false                  // correct password, waiting for the pill to reshape
-    readonly property bool busy: pam.active
+    readonly property bool busy: LockService.busy
 
     property real tintAlpha: 0.35
     property int  blurFadeMs: 400                   // keep equal to Hyprland's layer fade
@@ -48,28 +48,27 @@ Item {
         passwordText = ""
     }
 
-    PamContext {
-        id: pam
-        onPamMessage: if (responseRequired) respond(root.passwordText)
-        onCompleted: (result) => {
-            if (result === PamResult.Success) {
-                root.unlocking = true          // panel reshapes the pill back to a lip
-                root._blurOn = false           // blur fades out meanwhile
-                unlockTimer.restart()
-            } else {
-                root.passwordText = ""
-                root.authFailed()
-            }
+    Connections {
+        target: LockService
+
+        function onSucceeded() {
+            root.unlocking = true          // panel reshapes the pill back to a lip
+            root._blurOn = false           // blur fades out meanwhile
+            unlockTimer.restart()
         }
-        onError: (error) => console.log("PAM error:", error)
+
+        function onFailed() {
+            root.passwordText = ""
+            root.authFailed()
+        }
     }
 
     Timer { id: unlockTimer; interval: Math.max(root.pillMorphMs, root.blurFadeMs) + 20; onTriggered: root.unlock() }
 
     function tryUnlock() {
-        if (passwordText.length === 0 || unlocking) return
+        if (busy || unlocking || passwordText.length === 0) return
         errorVisible = false
-        if (!pam.start()) {
+        if (!LockService.authenticate(passwordText)) {
             errorMessage = "Couldn't start authentication"
             errorVisible = true
         }

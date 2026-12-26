@@ -16,7 +16,10 @@ ShellRoot {
     readonly property Windows.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Windows.QuickAppsMenu
     readonly property Windows.ControlMenu   controlMenu:    controlMenuLoader.item      as Windows.ControlMenu
 
-    Component.onCompleted: NotificationService.fallbackIcon = Icons.svg("notification-bell")
+    Component.onCompleted: {
+        NotificationService.fallbackIcon = Icons.svg("notification-bell")
+        TrayService.init()
+    }
 
     Loader {
         id: trayMenuLoader

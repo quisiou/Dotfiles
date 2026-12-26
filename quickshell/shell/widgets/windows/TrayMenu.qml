@@ -6,7 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.SystemTray
+import qs.singletons.services
 import qs.widgets.base
 import qs.singletons.theme
 
@@ -205,7 +205,7 @@ PanelWindow {
 
     Instantiator {
         id: instantiator
-        model: SystemTray.items
+        model: TrayService.items
         delegate: QtObject {
             required property var   modelData
             property string         name:        modelData.tooltipTitle || modelData.id
@@ -214,7 +214,7 @@ PanelWindow {
             property string         icon:        modelData.icon
             property bool           selected:    true
             property bool           stateful:    false
-            property var            leftAction:  function() { if (!modelData.onlyMenu) modelData.activate() }
+            property var            leftAction:  function() { TrayService.activate(modelData) }
             property var            rightAction: function(index, total) {
                 if (!modelData.hasMenu) return
                 let pos = trayMenu.bubbleCenter(index, total)
