@@ -25,9 +25,6 @@ PanelWindow {
         right: true
     }
 
-    property bool pendingOpen: false
-    property int  pendingSet:  0
-
     property var menuStack: []
 
     function enterSubmenu(entry) {
@@ -49,12 +46,7 @@ PanelWindow {
     function openMenu(set_index, posX, posY) {
         if (visible) return
         rebuildEntries()
-        if (trayMenu.sets.length === 0) {
-            pendingOpen = true
-            pendingSet  = set_index ?? 0
-            pendingOpenTimeout.restart()
-            return
-        }
+        if (trayMenu.sets.length === 0) return
         rebuildDebounce.stop()   // entries are already up to date
         visible = true
         trayMenu.openMenu(set_index ?? 0, posX, posY)
@@ -90,12 +82,7 @@ PanelWindow {
 
             root.rebuildEntries()
 
-            if (root.pendingOpen && trayMenu.sets.length > 0) {
-                root.pendingOpen = false
-                root.visible = true
-                trayMenu.openMenu(root.pendingSet)
-            }
-            else if (wasOpen && trayMenu.sets.length > 0) {
+            if (wasOpen && trayMenu.sets.length > 0) {
                 let safeSet = Math.min(currentSet, trayMenu.sets.length - 1)
                 root.visible = true
                 if (trayMenu.fetchMousePos)
