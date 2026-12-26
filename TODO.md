@@ -13,7 +13,7 @@
 - [x] 7. KeybindsService display
 - [ ] 8. Change wallpaper menu to serpentinum-like (it's very cool)
 - [x] 9. Make MainPill size consistent vertically between modes.
-- [ ] 10. Try to make workspace indicators when more than 5 not clip too much.
+- [x] 10. Try to make workspace indicators when more than 5 not clip too much.
 - [ ] 11. Fix slidebar widget not reaching min and max limits completely.
 - [ ] 12. Improve lock screen visuals.
 - [ ] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)

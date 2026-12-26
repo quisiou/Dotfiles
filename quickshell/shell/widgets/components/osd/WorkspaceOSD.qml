@@ -12,55 +12,61 @@ Item {
     property real horizontalPadding: 20
     property real barHeight: 32          // same as the collapsed clock (panel's lipHeight)
 
-    readonly property int _radius: 15
-    readonly property int _animDuration: 100
+        readonly property int _radius: 15
+    readonly property int _spacing: 10
+    readonly property int _animDuration: 200   // must match MorphingContainer
 
-    implicitWidth: row.implicitWidth + horizontalPadding * 2
+    function _slotWidth(state) {
+        if (!state?.visible) return 0
+        return (state.active ? _radius * 3 : _radius) + _spacing
+    }
+
+    // Final width, not the animating one, so the pill animates once to its target
+    implicitWidth: WorkspaceService.states.reduce((sum, s) => sum + _slotWidth(s), 0)
+                   - _spacing + horizontalPadding * 2
     implicitHeight: barHeight
 
     Row {
-        id: row
         anchors.centerIn: parent
-        spacing: 10
 
         Repeater {
-            model: WorkspaceService.states
+            model: WorkspaceService.count   // a fixed number, so dots are never recreated
 
-            Rectangle {
-                id: wsIndicator
+            Item {
+                id: slot
+                required property int index
+                readonly property var state: WorkspaceService.states[index]
 
-                required property var modelData
-
-                readonly property bool active:  modelData.active
-                readonly property bool exists:  modelData.exists
-
-                visible: modelData.visible
-
-                width: active ? workspaceOsd._radius * 3 : workspaceOsd._radius
+                width: workspaceOsd._slotWidth(state)
                 height: workspaceOsd._radius
-                radius: height / 2
-                color: WorkspaceService.colorFor(active, exists)
-
-                border {
-                    width: 0
-                    color: Colors.map["FG"]
-                }
-
-                Behavior on color { ColorAnimation { duration: workspaceOsd._animDuration } }
 
                 Behavior on width { NumberAnimation {
                     duration: workspaceOsd._animDuration
-                    easing.type: Easing.InOutCubic
+                    easing.type: Easing.InOutCubic   // same curve as the pill
                 }}
 
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    hoverEnabled: true
+                Rectangle {
+                    id: dot
+                    anchors.centerIn: parent
+                    anchors.alignWhenCentered: false
+                    width: Math.max(0, slot.width - workspaceOsd._spacing)
+                    height: Math.min(workspaceOsd._radius, width)
+                    radius: Math.min(width, height) / 2
+                    visible: width > 0
+                    color: WorkspaceService.colorFor(slot.state?.active ?? false,
+                                                     slot.state?.exists ?? false)
+                    border.color: Colors.map["FG"]
+                    border.width: mouse.containsMouse ? 2 : 0
 
-                    onEntered: wsIndicator.border.width = 2
-                    onExited: wsIndicator.border.width = 0
-                    onClicked: WorkspaceService.activate(wsIndicator.modelData.id)
+                    Behavior on color { ColorAnimation { duration: workspaceOsd._animDuration } }
+
+                    MouseArea {
+                        id: mouse
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        hoverEnabled: true
+                        onClicked: WorkspaceService.activate(slot.index + 1)
+                    }
                 }
             }
         }
