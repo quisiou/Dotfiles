@@ -1,4 +1,4 @@
-/* quickshell/shell/widgets/NotificationDisplay.qml */
+/* quickshell/shell/widgets/Windows/NotificationDisplay.qml */
 
 
 import QtQuick

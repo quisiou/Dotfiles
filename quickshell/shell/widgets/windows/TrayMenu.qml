@@ -1,4 +1,4 @@
-/* quickshell/shell/widgets/TrayMenu.qml */
+/* quickshell/shell/widgets/windows/TrayMenu.qml */
 
 
 pragma ComponentBehavior: Bound
@@ -55,6 +55,7 @@ PanelWindow {
             pendingOpenTimeout.restart()
             return
         }
+        rebuildDebounce.stop()   // entries are already up to date
         visible = true
         trayMenu.openMenu(set_index ?? 0, posX, posY)
     }
@@ -97,7 +98,10 @@ PanelWindow {
             else if (wasOpen && trayMenu.sets.length > 0) {
                 let safeSet = Math.min(currentSet, trayMenu.sets.length - 1)
                 root.visible = true
-                trayMenu.openMenu(safeSet, trayMenu.centerX, trayMenu.centerY)
+                if (trayMenu.fetchMousePos)
+                    trayMenu.openMenu(safeSet)
+                else
+                    trayMenu.openMenu(safeSet, trayMenu.centerX, trayMenu.centerY)
             }
         }
     }

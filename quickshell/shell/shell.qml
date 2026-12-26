@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.widgets as Widgets
+import qs.widgets.windows as Windows
 import qs.singletons.services
 import qs.singletons.theme
 
@@ -12,20 +12,20 @@ ShellRoot {
     id: root
 
     // ── Typed proxies for loaded menu items ─────────────────────────────
-    readonly property Widgets.TrayMenu      trayMenu:       trayMenuLoader.item         as Widgets.TrayMenu
-    readonly property Widgets.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Widgets.QuickAppsMenu
-    readonly property Widgets.ControlMenu   controlMenu:    controlMenuLoader.item      as Widgets.ControlMenu
+    readonly property Windows.TrayMenu      trayMenu:       trayMenuLoader.item         as Windows.TrayMenu
+    readonly property Windows.QuickAppsMenu quickAppsMenu:  quickAppsMenuLoader.item    as Windows.QuickAppsMenu
+    readonly property Windows.ControlMenu   controlMenu:    controlMenuLoader.item      as Windows.ControlMenu
 
     Component.onCompleted: NotificationService.fallbackIcon = Icons.svg("notification-bell")
 
     Loader {
         id: trayMenuLoader
         active: false
-        source: "widgets/TrayMenu.qml"
+        source: "widgets/windows/TrayMenu.qml"
         visible: false
 
         onItemChanged: {
-            let menu = item as Widgets.TrayMenu
+            let menu = item as Windows.TrayMenu
             if (menu) menu.menuClosed.connect(() => trayMenuLoader.active = false)
         }
     }
@@ -33,24 +33,24 @@ ShellRoot {
     Loader {
         id: quickAppsMenuLoader
         active: false
-        source: "widgets/QuickAppsMenu.qml"
+        source: "widgets/windows/QuickAppsMenu.qml"
         visible: false
 
         onItemChanged: {
-            let menu = item as Widgets.QuickAppsMenu
+            let menu = item as Windows.QuickAppsMenu
             if (menu) menu.menuClosed.connect(() => quickAppsMenuLoader.active = false)
         }
     }
 
     Loader {
         active: true
-        source: "widgets/NotificationDisplay.qml"
+        source: "widgets/windows/NotificationDisplay.qml"
     }
 
     Loader {
         id: controlMenuLoader
         active: true
-        source: "widgets/ControlMenu.qml"
+        source: "widgets/windows/ControlMenu.qml"
     }
 
 

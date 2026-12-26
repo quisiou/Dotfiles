@@ -1,11 +1,10 @@
-/* quickshell/shell/widgets/ControlMenu.qml */
+/* quickshell/shell/widgets/windows/ControlMenu.qml */
 
 
 pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Services.Polkit
 import QtQuick
 import qs.singletons.services
 import qs.singletons.theme
@@ -83,30 +82,6 @@ PanelWindow {
         property string pillWidget: "default"
         property var _entries: []
 
-        property var authQueue: []
-        readonly property bool authBusy: pillWidget === "auth" || pillWidget === "auth-askpass"
-        property bool lastAskpassFailed: false
-        property bool _askpassPendingResult: false
-
-        function requestAuth(entry) {
-            authQueue.push(entry)
-            _processAuthQueue()
-        }
-
-        function _processAuthQueue() {
-            if (authBusy || authQueue.length === 0 || lockScreen.isLocked) return
-            var next = authQueue.shift()
-            if (next.type === "polkit") {
-                pillWidget = "auth"
-            } else if (next.type === "askpass") {
-                askpassSettleTimer.stop()
-                root.lastAskpassFailed = root._askpassPendingResult
-                root._askpassPendingResult = false
-                askpassFlow.start(next.prompt, next.pipe)
-                pillWidget = "auth-askpass"
-            }
-        }
-
         anchors {
             top: parent.top
             topMargin: panwin.pillGap * root.detach
@@ -138,7 +113,7 @@ PanelWindow {
             pillWidget = "default"
         }
         function askPass(prompt: string, pipe: string): void {
-            root.requestAuth({ type: "askpass", prompt: prompt, pipe: pipe })
+            authCoordinator.askPass(prompt, pipe)
         }
         function openControlTab(tabName: string): void {
             controlPages.openTab(tabName)
@@ -183,24 +158,14 @@ PanelWindow {
             onCloseRequested: root.reset()
         }
 
-        PolkitAgent {
-            id: polkitAgent
-            onIsActiveChanged: {
-                if (isActive) {
-                    if (!lockScreen.isLocked) root.requestAuth({ type: "polkit" })
-                } else {
-                    // flow disappeared (cancelled/timed out) — drop it if still queued,
-                    // or clear the screen if it was the one showing
-                    root.authQueue = root.authQueue.filter(e => e.type !== "polkit")
-                    if (root.pillWidget === "auth") {
-                        root.pillWidget = "default"
-                        Qt.callLater(root._processAuthQueue)
-                    }
-                }
-            }
+        // Authentication requests (polkit, ssh/sudo askpass): queue, flows and the two pills
+        AuthCoordinator {
+            id: authCoordinator
+            pillWidget: root.pillWidget
+            locked: lockScreen.isLocked
+            onShowRequested: (widget) => root.pillWidget = widget
+            onReleaseRequested: root.pillWidget = "default"
         }
-
-        AskpassFlow { id: askpassFlow }
 
         // Volume, brightness and workspace OSDs share one hide timer: only one is ever on screen
         readonly property var _osdKinds: ["volume", "brightness", "workspace"]
@@ -221,23 +186,9 @@ PanelWindow {
             else osdTimer.restart()
         }
 
-        Timer {
-            id: askpassSettleTimer
-            interval: 3000
-            onTriggered: root._askpassPendingResult = false
-        }
-
         Connections { target: VolumeService;     function onOsdRequested()       { root._showOsd("volume") } }
         Connections { target: BrightnessService; function onBrightnessChanged()  { root._showOsd("brightness") } }
         Connections { target: WorkspaceService;  function onSwitched()           { root._showOsd("workspace") } }
-
-        Connections {
-            target: askpassFlow
-            function onSubmitted() {
-                root._askpassPendingResult = true
-                askpassSettleTimer.restart()
-            }
-        }
 
         // ── Possible Menus ────────────────────────────────────────────────────────
         Component {     // Volume OSD
@@ -297,56 +248,6 @@ PanelWindow {
                 onLockRequested: root.lockSession()
             }
         }
-        Component {     // Authentication (Polkit)
-            id: authComponent
-            Authenticator {
-                id: authItem
-                // qmllint disable unresolved-type
-                flow: polkitAgent.flow
-                // qmllint enable unresolved-type
-                Connections {
-                    target: authItem.flow
-                    function onIsCompletedChanged() {
-                        if (authItem.flow.isCompleted) {
-                            root.pillWidget = "default"
-                            Qt.callLater(root._processAuthQueue)
-                        }
-                    }
-                    function onIsResponseRequiredChanged() {
-                        if (authItem.flow.isResponseRequired && authItem.flow.failed) authItem.authFailed()
-                    }
-                }
-                onAuthSubmitRequested: (passwd) => { if (authItem.flow) authItem.flow.submit(passwd) }
-                onAuthCancelRequested: {
-                    if (authItem.flow) authItem.flow.cancelAuthenticationRequest()
-                    root.pillWidget = "default"
-                    Qt.callLater(root._processAuthQueue)
-                }
-            }
-        }
-        Component {     // Authentication (ssh / sudo)
-            id: authAskpassComponent
-            Authenticator {
-                id: authAskpassItem
-                flow: askpassFlow
-                showError: root.lastAskpassFailed
-                Connections {
-                    target: askpassFlow
-                    function onIsCompletedChanged() {
-                        if (askpassFlow.isCompleted) {
-                            root.pillWidget = "default"
-                            Qt.callLater(root._processAuthQueue)
-                        }
-                    }
-                }
-                onAuthSubmitRequested: (passwd) => askpassFlow.submit(passwd)
-                onAuthCancelRequested: {
-                    askpassFlow.cancelAuthenticationRequest()
-                    root.pillWidget = "default"
-                    Qt.callLater(root._processAuthQueue)
-                }
-            }
-        }
         Component {     // Control center
             id: controlComponent
             ControlCenter {
@@ -388,7 +289,7 @@ PanelWindow {
             "workspace": workspaceOsdComponent, "launcher": launcherComponent,
             "session": sessionComponent,    "keybinds": keybindsComponent,
             "control": controlComponent,    "lock": lockComponent,
-            "auth": authComponent,          "auth-askpass": authAskpassComponent
+            "auth": authCoordinator.polkitPill, "auth-askpass": authCoordinator.askpassPill
         })
 
         onPillWidgetChanged: {
@@ -429,7 +330,7 @@ PanelWindow {
         function onIsLockedChanged() {
             if (!lockScreen.isLocked) {
                 if (root.pillWidget === "lock") root.pillWidget = "default"   // unlocked by another path
-                root._processAuthQueue()
+                authCoordinator.process()
             }
         }
     }

@@ -148,7 +148,7 @@ Item {
         height: root.bubbleSize
         x: 0
         y: 0
-        opacity: 1
+        visible: !collapsed || expandAnimation.running
 
         function expandBubble() {
             if (collapseAnimation.running) return

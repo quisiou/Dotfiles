@@ -1,4 +1,4 @@
-/* quickshell/shell/widgets/QuickAppsMenu.qml */
+/* quickshell/shell/widgets/windows/QuickAppsMenu.qml */
 
 
 import QtQuick

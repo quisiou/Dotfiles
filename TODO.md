@@ -9,8 +9,8 @@
 - [ ] 4. Split big files: WeatherMenu, WeatherScene, NetworkService, ControlMenu,
          SystemInfoMenu, MediaPage, NotificationDisplay, EnterpriseRow
 - [x] 5. Per-tab lazy loading in TabView
-- [ ] 6. Optional: widgets/windows/ for the four top-level widgets, prune unused colour keys
-- [ ] 7. KeybindsService stays (work in progress)
+- [x] 6. widgets/windows/ for the four top-level widgets
+- [x] 7. KeybindsService display
 - [ ] 8. Change wallpaper menu to serpentinum-like (it's very cool)
 - [x] 9. Make MainPill size consistent vertically between modes.
 - [ ] 10. Try to make workspace indicators when more than 5 not clip too much.
