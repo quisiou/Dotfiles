@@ -19,6 +19,8 @@ PillBlock {
     property string title: ""
     property string subtitle: ""
     property bool active: false
+    property bool knobLocked: false     // knob stays lit and ignores clicks
+    readonly property bool _knobLit: active || knobLocked
     property bool expandable: false
     property bool hideHeaderWhenExpanded: false
 
@@ -52,8 +54,8 @@ PillBlock {
             height: width
             radius: width / 2
             anchors { left: parent.left; leftMargin: tile._inset; verticalCenter: parent.verticalCenter }
-            color: tile.active ? tile.c["ACCENT_LOW"] : tile.c["BG_SELECTED"]
-            scale: knobArea.pressed ? 0.9 : 1.0
+            color: tile._knobLit ? tile.c["ACCENT_LOW"] : tile.c["BG_SELECTED"]
+            scale: knobArea.pressed && !tile.knobLocked ? 0.9 : 1.0
 
             opacity: tile._compact ? 0 : 1
             visible: opacity > 0
@@ -67,7 +69,7 @@ PillBlock {
                 text: tile.icon
                 font.family: tile.iconFont
                 font.pixelSize: Math.round(knob.width * 0.45)
-                color: tile.active ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
+                color: tile._knobLit ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
 
@@ -86,7 +88,7 @@ PillBlock {
                 layer.effect: MultiEffect {
                     brightness: 1.0
                     colorization: 1.0
-                    colorizationColor: tile.active ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
+                    colorizationColor: tile._knobLit ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
                     Behavior on colorizationColor { ColorAnimation { duration: 150 } }
                 }
             }
@@ -95,8 +97,8 @@ PillBlock {
                 id: knobArea
                 anchors.fill: parent
                 enabled: !tile._compact
-                cursorShape: Qt.PointingHandCursor
-                onClicked: tile.switched()
+                cursorShape: tile.knobLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                onClicked: if (!tile.knobLocked) tile.switched()
             }
         }
 

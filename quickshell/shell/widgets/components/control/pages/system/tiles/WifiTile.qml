@@ -18,9 +18,9 @@ QuickTile {
     // ── State ───────────────────────────────────────
 
     readonly property string _wifiSubtitle: {
+        if (NetworkService.connectionType === "ethernet")   return "Ethernet"
         if (!NetworkService.enabled)                        return "Off"
         if (NetworkService.connectionType === "wifi")       return NetworkService.ssid
-        if (NetworkService.connectionType === "ethernet")   return "Ethernet"
         return "Not connected"
     }
 
@@ -92,9 +92,10 @@ QuickTile {
     // ── View ────────────────────────────────────────
     icon: NetworkService.enabled ? Icons.glyph("wifi") : Icons.glyph("wifi-off")
     iconSource: Icons.svg(NetworkService.iconName)
-    title: "Wi-Fi"
+    title: "Network"
     subtitle: tile._wifiSubtitle
     active: NetworkService.enabled
+    knobLocked: NetworkService.connectionType === "ethernet"
     expandable: true
     onSwitched: NetworkService.setEnabled(!NetworkService.enabled)
 
