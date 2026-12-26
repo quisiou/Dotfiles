@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.core.compositor
 import qs.core.services
 import qs.common
 
@@ -74,16 +75,13 @@ Item {
         }
     }
 
-    Process { id: dpmsOff; command: ["wlopm", "--off", "*"] }
-    Process { id: dpmsOn;  command: ["wlopm", "--on", "*"] }
-
     Timer {
         id: idleTimer
         interval: root.secondsTillBlackOut * 1000
         onTriggered: {
             if (!sessionLock.locked) return
             sessionLock.blackedOut = true
-            dpmsOff.running = true
+            Compositor.setScreenPower(false)
         }
     }
 
@@ -91,7 +89,7 @@ Item {
         if (!sessionLock.locked) return
         if (sessionLock.blackedOut) {
             sessionLock.blackedOut = false
-            dpmsOn.running = true
+            Compositor.setScreenPower(true)
         }
         idleTimer.restart()
     }

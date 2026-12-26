@@ -76,7 +76,7 @@ Singleton {
     readonly property int panelW: _monitor?.width ?? 0
     readonly property int panelH: _monitor?.height ?? 0
     readonly property string panelVrr: _monitor ? (_monitor.vrr ? "On" : "Off") : ""
-    readonly property string panelDepth: _monitor ? _monitor.bitDepth + "-bit" : ""
+    readonly property string panelDepth: _monitor?.bitDepth ? _monitor.bitDepth + "-bit" : ""
     readonly property string panelSize: _panelSize(edidRaw, panelW, panelH)
 
     property string osLabel: ""

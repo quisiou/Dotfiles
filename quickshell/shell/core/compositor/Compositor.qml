@@ -11,7 +11,9 @@ Singleton {
     id: root
 
     readonly property string _backendName:
-          Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? "HyprlandBackend"
+          Quickshell.env("NIRI_SOCKET")                 ? "NiriBackend"
+        : Quickshell.env("SWAYSOCK")                    ? "SwayBackend"
+        : Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? "HyprlandBackend"
         : "Backend"            // add more backends
 
     readonly property var backend:      loader.item
@@ -33,6 +35,9 @@ Singleton {
     }
     function screenshotRegion(): void {
         backend?.screenshotRegion()
+    }
+    function setScreenPower(on: bool): void {
+        backend?.setScreenPower(on)
     }
 
     LazyLoader {

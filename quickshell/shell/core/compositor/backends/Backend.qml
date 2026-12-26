@@ -13,8 +13,17 @@ Scope {
 
     signal workspaceSwitched()
 
-    function activateWorkspace(id: int): void { console.warn("Compositor: activateWorkspace is not supported") }
+    function activateWorkspace(id: int): void {
+        console.warn("Compositor: activateWorkspace is not supported")
+    }
     function refreshInfo(): void {}
-    function nightLightCommand(temperature: int): var { return [] }   // empty = unsupported
-    function screenshotRegion(): void { console.warn("Compositor: screenshots are not supported") }
+    function nightLightCommand(temperature: int): var {
+        return []       // empty = unsupported
+    }
+    function screenshotRegion(): void {
+        console.warn("Compositor: screenshots are not supported")
+    }
+    function setScreenPower(on: bool): void {
+        Quickshell.execDetached(["wlopm", on ? "--on" : "--off", "*"])
+    }
 }
