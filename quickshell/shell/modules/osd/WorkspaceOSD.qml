@@ -65,7 +65,7 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
-                        onClicked: WorkspaceService.activate(slot.index + 1)
+                        onClicked: WorkspaceService.activate(slot.state.id)
                     }
                 }
             }

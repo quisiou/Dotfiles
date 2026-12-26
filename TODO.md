@@ -12,6 +12,7 @@
 - [ ] 10. Fix nvim lsp tree bugging sometimes
 - [ ] 11. Add support for single config file in quickshell (font, sizes, quickapps, etc...)
 - [ ] 12. Add per-compositor interface to support not only hyprland
+- [ ] 13. Workspace OSD indicators shake a bit when change to another workspace (end of change, only those involved)
 
 ## Flake
 ### Modules left to configure:

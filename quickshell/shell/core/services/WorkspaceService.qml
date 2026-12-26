@@ -3,85 +3,37 @@
 
 pragma Singleton
 
-import Quickshell
-import Quickshell.Hyprland
-import qs.core.theme
 import QtQuick
+import Quickshell
+import qs.core.compositor
+import qs.core.theme
 
 Singleton {
     id: root
 
-    readonly property int count: 10
     readonly property int minIndicators: 5
-
-    // Fired only on genuine, user-requested workspace switches
+    readonly property int count: states.length
     signal switched()
 
-    // One entry per possible workspace slot — everything ControlPill
-    // needs to render, with no Hyprland types leaking out.
-    property var states: []
-
-    function _rebuild() {
-        const focusedId = Hyprland.focusedWorkspace?.id ?? 0
-        const list = []
-
-        for (let i = 0; i < root.count; i++) {
-            const wsId = i + 1
-            let hyprWs = null
-            for (let j = 0; j < Hyprland.workspaces.values.length; j++) {
-                if (Hyprland.workspaces.values[j].id === wsId) {
-                    hyprWs = Hyprland.workspaces.values[j]
-                    break
-                }
-            }
-
-            list.push({
-                id:      wsId,
-                active:  hyprWs?.focused ?? false,
-                exists:  hyprWs !== null,
-                visible: wsId <= focusedId || i < root.minIndicators
-            })
-        }
-
-        root.states = list
+    readonly property var states: {
+        const list = Compositor.workspaces
+        const activeIndex = list.findIndex(w => w.active)
+        return list.map((w, i) => ({
+            id: w.id, active: w.active, exists: w.exists,
+            visible: i <= activeIndex || i < root.minIndicators
+        }))
     }
 
-    // Pure function, called from a QML binding — property reads inside
-    // (Colors.map[...]) are still tracked, so bindings that call
-    // this stay reactive to theme changes even though `states` itself
-    // is a plain pre-computed array.
     function colorFor(active, exists) {
         return active ? Colors.map["SECONDARY"]
              : exists ? Colors.map["WARNING"]
              :          Colors.map["FG_HINT"]
     }
 
-    function activate(workspaceId) {
-        let hyprWs = null
-        for (let j = 0; j < Hyprland.workspaces.values.length; j++) {
-            if (Hyprland.workspaces.values[j].id === workspaceId) {
-                hyprWs = Hyprland.workspaces.values[j]
-                break
-            }
-        }
-        if (hyprWs) hyprWs.activate()
-        else Hyprland.dispatch("hl.dsp.focus({ workspace = " + workspaceId + " })")
-    }
+    function activate(workspaceId) { Compositor.activateWorkspace(workspaceId) }
 
     Connections {
-        target: Hyprland.workspaces
-        function onValuesChanged() { root._rebuild() }
+        target: Compositor
+        function onWorkspaceSwitched() { root.switched() }
     }
-
-    Connections {
-        target: Hyprland
-
-        function onFocusedWorkspaceChanged() { root._rebuild() }
-
-        function onRawEvent(event) {
-            if (event.name === "workspacev2") root.switched()
-        }
-    }
-
-    Component.onCompleted: _rebuild()
 }
