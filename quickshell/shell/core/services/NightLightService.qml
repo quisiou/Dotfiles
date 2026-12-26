@@ -6,8 +6,9 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.core.compositor
 
-// Night light = a running hyprsunset. Stopping the process restores the screen.
+// Night light (change temperature). Stopping the process restores the screen.
 Singleton {
     id: root
 
@@ -15,11 +16,11 @@ Singleton {
     readonly property bool enabled: proc.running
 
     function setEnabled(on: bool): void {
-        proc.running = on
+        proc.running = on && proc.command.length > 0
     }
 
     Process {
         id: proc
-        command: ["hyprsunset", "-t", String(root.temperature)]
+        command: Compositor.nightLightCommand(root.temperature)
     }
 }

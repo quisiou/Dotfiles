@@ -2,6 +2,7 @@
 
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
@@ -31,12 +32,6 @@ Backend {
             const ws = root._findWs(i + 1)
             return { id: i + 1, active: ws?.focused ?? false, exists: ws !== null }
         })
-    }
-
-    function activateWorkspace(id: int): void {
-        const ws = _findWs(id)
-        if (ws) ws.activate()
-        else Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })")
     }
 
     function _chord(b) {
@@ -71,6 +66,67 @@ Backend {
         root.binds = list
     }
 
+    function activateWorkspace(id: int): void {
+        const ws = _findWs(id)
+        if (ws) ws.activate()
+        else Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })")
+    }
+
+    function refreshInfo(): void {
+        monitorProc.running = true
+        versionProc.running = true
+    }
+
+    function nightLightCommand(temperature: int): var {
+        return ["hyprsunset", "-t", String(temperature)]
+    }
+
+    function screenshotRegion(): void {
+        Quickshell.execDetached(["hyprshot", "-m", "region"])
+    }
+
+    Process {
+        id: bindsProc
+        command: ["hyprctl", "binds", "-j"]
+        running: true
+        stdout: StdioCollector { onStreamFinished: root._parseBinds(text) }
+    }
+
+    Process {
+        id: monitorProc
+        command: ["hyprctl", "monitors", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const m = JSON.parse(text)[0]
+                    root.monitor = {
+                        width: m.width, height: m.height,
+                        refreshRate: m.refreshRate, scale: m.scale,
+                        model: m.model ?? "", vrr: !!m.vrr,
+                        bitDepth: (m.currentFormat ?? "").includes("2101010") ? 10 : 8
+                    }
+                } catch (e) { console.warn("HyprlandBackend: invalid monitors JSON:", e) }
+            }
+        }
+    }
+
+    Process {
+        id: versionProc
+        command: ["hyprctl", "version", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { root.version = JSON.parse(text).version ?? "" }
+                catch (e) { console.warn("HyprlandBackend: invalid version JSON:", e) }
+            }
+        }
+    }
+
+    Timer {
+        id: bindsDebounce
+        interval: 250
+        onTriggered: bindsProc.running = true
+    }
+
     Connections {
         target: Hyprland.workspaces
         function onValuesChanged() { root._rebuild() }
@@ -83,19 +139,6 @@ Backend {
             if (event.name === "workspacev2")       root.workspaceSwitched()
             if (event.name === "configreloaded")    bindsDebounce.restart()
         }
-    }
-
-    Process {
-        id: bindsProc
-        command: ["hyprctl", "binds", "-j"]
-        running: true
-        stdout: StdioCollector { onStreamFinished: root._parseBinds(text) }
-    }
-
-    Timer {
-        id: bindsDebounce
-        interval: 250
-        onTriggered: bindsProc.running = true
     }
 
     Component.onCompleted: _rebuild()

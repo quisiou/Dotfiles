@@ -1,13 +1,11 @@
 /* quickshell/shell/modules/control/ControlPages.qml */
 
-// The pages of the control center, its tab list and the region screenshot started from the
-// System page. Pages are created the first time their tab is shown and kept afterwards
-// (TabView re-parents them), so they are created under this item and never destroyed.
 
 pragma ComponentBehavior: Bound
 
 import Quickshell.Io
 import QtQuick
+import qs.core.compositor
 import qs.core.theme
 import qs.modules.control.pages.dashboard
 import qs.modules.control.pages.media
@@ -68,11 +66,6 @@ Item {
     Timer {
         id: screenshotTimer
         interval: 500                       // let the pill finish closing
-        onTriggered: regionScreenshotProc.running = true
-    }
-
-    Process {
-        id: regionScreenshotProc
-        command: [ "hyprshot", "-m", "region" ]
+        onTriggered: Compositor.screenshotRegion()
     }
 }

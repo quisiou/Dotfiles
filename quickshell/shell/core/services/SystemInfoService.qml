@@ -6,6 +6,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.core.compositor
 
 Singleton {
     id: root
@@ -57,7 +58,8 @@ Singleton {
     // so round up to the next even number to show what you actually bought
     readonly property int ramGb: Math.ceil(ramGbRaw / 2) * 2
 
-    property string wmVersion: ""
+    readonly property string wmVersion: Compositor.version
+    readonly property var _monitor: Compositor.monitor
     property string loginShell: ""
     property string loginShellVersion: ""
     property string _fbTerm: ""
@@ -66,15 +68,15 @@ Singleton {
     readonly property string terminalVersion: _fbTermVer
 
     // ── Display (expanded view) ──────────────────────
-    property string panelRes: ""
-    property string panelHz: ""
-    property string panelScale: ""
-    property string panelModel: ""
+    readonly property string panelRes: _monitor ? _monitor.width + "×" + _monitor.height : ""
+    readonly property string panelHz: _monitor ? Math.round(_monitor.refreshRate) + " Hz" : ""
+    readonly property string panelScale: _monitor ? _monitor.scale + "×" : ""
+    readonly property string panelModel: _monitor?.model ?? ""
     property string edidRaw: ""
-    property int panelW: 0
-    property int panelH: 0
-    property string panelVrr: ""
-    property string panelDepth: ""
+    readonly property int panelW: _monitor?.width ?? 0
+    readonly property int panelH: _monitor?.height ?? 0
+    readonly property string panelVrr: _monitor ? (_monitor.vrr ? "On" : "Off") : ""
+    readonly property string panelDepth: _monitor ? _monitor.bitDepth + "-bit" : ""
     readonly property string panelSize: _panelSize(edidRaw, panelW, panelH)
 
     property string osLabel: ""
@@ -118,8 +120,7 @@ Singleton {
         _detailsLoaded = true
         hwProc.running = true
         gpuProc.running = true
-        monitorProc.running = true
-        wmProc.running = true
+        Compositor.refreshInfo()
     }
 
     // ── Cleanup helpers ──────────────────────────────
@@ -307,36 +308,6 @@ Singleton {
                 }
                 root._fbTerm = v.term ?? ""
                 root._fbTermVer = v.termver ?? ""
-            }
-        }
-    }
-
-    Process {
-        id: monitorProc
-        command: ["hyprctl", "monitors", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const m = JSON.parse(text)[0]
-                    root.panelRes = m.width + "×" + m.height
-                    root.panelHz = Math.round(m.refreshRate) + " Hz"
-                    root.panelScale = m.scale + "×"
-                    root.panelModel = m.model ?? ""
-                    root.panelW = m.width
-                    root.panelH = m.height
-                    root.panelVrr = m.vrr ? "On" : "Off"
-                    root.panelDepth = (m.currentFormat ?? "").includes("2101010") ? "10-bit" : "8-bit"
-                } catch (e) {}
-            }
-        }
-    }
-
-    Process {
-        id: wmProc
-        command: ["hyprctl", "version", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try { root.wmVersion = JSON.parse(text).version ?? "" } catch (e) {}
             }
         }
     }
