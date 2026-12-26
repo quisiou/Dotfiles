@@ -120,17 +120,26 @@ PanelWindow {
             root.pillWidget = "control"
         }
 
-        // Back to the lip: collapse it instantly (no visible shrinking) unless the pointer really is
-        // inside the footprint the expanded lip will have (still reported by
-        // defaultMenu's implicit size here, because `expanded` hasn't changed yet).
+        // Is the pointer where the collapsed lip is (or is about to be)?
+        function _overExpanded(): bool {
+            const p = pillHoverHandler.point.scenePosition
+            return Math.abs(p.x - panwin.width / 2) <= defaultMenu.expandedWidth / 2
+                && p.y >= 0 && p.y <= defaultMenu.expandedHeight
+        }
+
         function _settleHoverOnDefault(): void {
             if (!defaultMenu.expanded) return
-            const p = pillHoverHandler.point.scenePosition
-            const halfW = defaultMenu.implicitWidth / 2
-            const cx = panwin.width / 2
-            const inside = p.x >= cx - halfW && p.x <= cx + halfW
-                        && p.y >= 0 && p.y <= defaultMenu.implicitHeight
-            if (!inside) defaultMenu.collapseNow()
+            if (!pillHoverHandler.hovered || !_overExpanded()) defaultMenu.collapseNow()
+        }
+
+        function _syncHover(): void {
+            if (!pillHoverHandler.hovered) {
+                defaultMenu.expanded = false
+                return
+            }
+            // While shrinking back, only the collapsed area counts
+            if (pillWidget === "default" && _morphing && !_overExpanded()) return
+            defaultMenu.expanded = true
         }
 
         BluetoothMode  { id: bluetoothMode }
@@ -310,8 +319,9 @@ PanelWindow {
 
         HoverHandler {
             id: pillHoverHandler
+            onPointChanged: root._syncHover()
             onHoveredChanged: {
-                defaultMenu.expanded = hovered
+                root._syncHover()
                 if (root._osdKinds.includes(root.pillWidget)) {
                     if (hovered) osdTimer.stop()
                     else osdTimer.restart()

@@ -17,6 +17,9 @@ Item {
 
     // Stable targets: depend only on `expanded`, never on animated values.
     // DefaultMenu sizes itself from these.
+    readonly property real expandedWidth:  clock.implicitWidth * expandedScale
+    readonly property real expandedHeight: clock.implicitHeight * expandedScale
+                                        + gap + dateText.implicitHeight
     readonly property real targetWidth:  clock.implicitWidth * (expanded ? expandedScale : 1)
     readonly property real targetHeight: clock.implicitHeight * (expanded ? expandedScale : 1)
                                          + (expanded ? gap + dateText.implicitHeight : 0)

@@ -5,9 +5,13 @@
 - [ ] 3. Improve lock screen visuals.
 - [ ] 4. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
 - [ ] 5. Allow per-monitor wallpaper selection
-- [ ] 6. Fix when reverting to pill it doesn't go through expanded mode
+- [x] 6. Fix when reverting to pill it doesn't go through expanded mode
 - [ ] 7. Establish a better naming for the shell directories
 - [ ] 8. Use a stardard text input across whole shell (except lock screen)
+- [ ] 9. Maybe replace hyprtasking plugin with quickshell implementation
+- [ ] 10. Fix nvim lsp tree bugging sometimes
+- [ ] 11. Add support for single config file in quickshell (font, sizes, quickapps, etc...)
+- [ ] 12. Add per-compositor interface to support not only hyprland
 
 ## Flake
 ### Modules left to configure:

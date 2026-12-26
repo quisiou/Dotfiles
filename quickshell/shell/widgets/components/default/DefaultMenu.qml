@@ -29,6 +29,12 @@ Item {
         ? (cavaRow.numBars * 3 + (cavaRow.numBars - 1) * 2 + root.centerGap)
         : 0
 
+    // Size of the expanded lip, readable even while collapsed
+    readonly property real expandedWidth: mediaRect.implicitWidth + clockColumn.expandedWidth
+        + systemRect.implicitWidth + expandedExtraWidth + pillInset * 2
+    readonly property real expandedHeight: Math.max(barHeight,
+        clockColumn.expandedHeight + expandedPadding * 2)
+
     // ── Size: read from live items, nothing in here animates ─────────────────
     implicitWidth: expanded
         ? mediaRect.implicitWidth + clockColumn.targetWidth + systemRect.implicitWidth
