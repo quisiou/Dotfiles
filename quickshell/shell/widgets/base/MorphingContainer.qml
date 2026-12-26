@@ -94,6 +94,22 @@ Item {
     Connections { target: widthAnim;  function onRunningChanged() { root._checkFinished() } }
     Connections { target: heightAnim; function onRunningChanged() { root._checkFinished() } }
 
+    RectangularShadow {
+        // In lip mode, push the shadow's rounded top off screen
+        readonly property real overshoot: root._br * (1 - root.detach)
+
+        x: 0
+        y: -overshoot
+        width: root.width
+        height: root.height + overshoot
+
+        radius: root._br
+        blur: 22
+        spread: 0
+        offset.y: 3
+        color: "#000000"
+    }
+
     Shape {
         id: background
         anchors.fill: parent
@@ -147,16 +163,6 @@ Item {
                 direction: root._round > 0 ? PathArc.Clockwise : PathArc.Counterclockwise
             }
         }
-
-        layer.enabled: false
-        // layer.effect: MultiEffect {
-        //     shadowEnabled: true
-        //     shadowColor: "#80000000"
-        //     shadowBlur: 0.8
-        //     shadowHorizontalOffset: 0
-        //     shadowVerticalOffset: 3
-        //     autoPaddingEnabled: true
-        // }
     }
 
     Item {

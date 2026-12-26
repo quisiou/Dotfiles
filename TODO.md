@@ -16,7 +16,7 @@
 - [x] 10. Try to make workspace indicators when more than 5 not clip too much.
 - [ ] 11. Fix slidebar widget not reaching min and max limits completely.
 - [ ] 12. Improve lock screen visuals.
-- [ ] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)
+- [x] 13. Add shadow to topbar without breaking the graphics (small gap appears while morphing)
 - [ ] 14. Implement secondary actions on launcher (right-click/shitf+Enter) and QuickApps, like desktop files provide.
 - [ ] 15. Change in system page from "Wi-Fi" to "Network", with pertinent extra changes
 - [ ] 16. Allow per-monitor wallpaper selection
