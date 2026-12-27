@@ -2,6 +2,7 @@
 
 
 import QtQuick
+import qs.common
 import qs.core.theme
 
 Item {
@@ -28,10 +29,10 @@ Item {
     function authFailed() {
         passwordInput.text = ""
         errorText.visible = true
-        passwordInput.forceActiveFocus
+        passwordInput.focusInput()
     }
 
-    Component.onCompleted: Qt.callLater(passwordInput.forceActiveFocus)
+    Component.onCompleted: Qt.callLater(passwordInput.focusInput)
     Keys.onEscapePressed: root.authCancelRequested()
 
     Column {
@@ -79,36 +80,16 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Password field with inline placeholder
-        Rectangle {
+        // Password field
+        InputField {
+            id: passwordInput
             width: parent.width
-            height: 36
-            radius: 8
-            color: Colors.map["BG_STRIPE"]
-            border {
-                width: passwordInput.activeFocus ? 1 : 0
-                color: Colors.map["ACCENT_LOW"]
-            }
-
-            Text {
-                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                text: "Password:"
-                color: Colors.map["DARK3"]
-                font.pixelSize: 13
-                visible: passwordInput.text.length === 0
-            }
-
-            TextInput {
-                id: passwordInput
-                anchors.fill: parent
-                anchors.margins: 10
-                verticalAlignment: TextInput.AlignVCenter
-                color: Colors.map["FG"]
-                enabled: root.flow ? root.flow.isResponseRequired : false
-                echoMode: (root.flow && root.flow.responseVisible)
-                    ? TextInput.Normal : TextInput.Password
-                onAccepted: root.trySubmit()
-            }
+            compact: true
+            hint: "Password"
+            enabled: root.flow ? root.flow.isResponseRequired : false
+            echoMode: (root.flow && root.flow.responseVisible) ? TextInput.Normal : TextInput.Password
+            canHide: true
+            onAccepted: root.trySubmit()
         }
 
         // Buttons, right-aligned: bare-text Cancel + pill Authenticate

@@ -7,7 +7,7 @@
 - [ ] 5. Allow per-monitor wallpaper selection
 - [x] 6. Fix when reverting to pill it doesn't go through expanded mode
 - [x] 7. Establish a better naming for the shell directories
-- [ ] 8. Use a stardard text input across whole shell (except lock screen)
+- [x] 8. Use a stardard text input across whole shell (except lock screen)
 - [ ] 9. Maybe replace hyprtasking plugin with quickshell implementation
 - [ ] 10. Fix nvim lsp tree bugging sometimes
 - [ ] 11. Single config file (to be continued)

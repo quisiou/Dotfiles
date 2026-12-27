@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 import QtQml
 import QtQuick
 import QtQuick.Layouts
+import qs.common
 import qs.core.theme
 
 Rectangle {
@@ -20,7 +21,7 @@ Rectangle {
     readonly property var filteredEntries: _filteredEntries
     readonly property int currentIndex:    _currentIndex
     readonly property var activeMode: {
-        const text   = searchInput.text
+        const text   = searchField.text
         const prefix = root.actionPrefix
         if (!text.startsWith(prefix)) return null
         const rest = text.slice(prefix.length)
@@ -46,10 +47,10 @@ Rectangle {
 
     // ── Public functions ───────────────────────────────────────────────
     function forceInputFocus() {
-        searchInput.forceActiveFocus()
+        searchField.focusInput()
         root._currentIndex = 0
     }
-    function clearInput() { searchInput.text = "" }
+    function clearInput() { searchField.text = "" }
     function refresh()    { filterDebounce.restart() }
 
     // ── Filtering ─────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ Rectangle {
     }
 
     function _computeFilteredEntries() {
-        const text   = searchInput.text
+        const text   = searchField.text
         const prefix = root.actionPrefix
         let result = []
 
@@ -106,7 +107,7 @@ Rectangle {
                         fallbackText: root.actionPrefix,
                         modePrefix:   prefix + m.prefix + " ",
                         stayOpen:     true,
-                        action:       () => { searchInput.text = prefix + m.prefix + " " }
+                        action:       () => { searchField.text = prefix + m.prefix + " " }
                     }))
             }
         } else {
@@ -180,127 +181,58 @@ Rectangle {
             spacing: 20
 
             // ── Search input row ─────────────────────────────────────────
-            Rectangle {
-                id: searchBarRect
+            Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 50
-                color: Colors.map["BG_STRIPE"]
-                radius: 12
+                Layout.preferredHeight: searchField.implicitHeight
 
-                Row {
+                InputField {
+                    id: searchField
                     anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 6
-                    visible: root.activeMode !== null
-
-                    Rectangle {
-                        visible: root.activeMode !== null
-                        height: 26
-                        width: chipLabel.implicitWidth + 16
-                        radius: 6
-                        color: Colors.map["ACCENT_DIM"]
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        Text {
-                            id: chipLabel
-                            anchors.centerIn: parent
-                            text: root.activeMode?.label ?? ""
-                            color: Colors.map["FG"]
-                            font.pixelSize: 12
-                            font.weight: Font.Medium
-                        }
-                    }
-
-                    TextInput {
-                        id: modeInput
-                        width: parent.width - chipLabel.implicitWidth - 32
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Colors.map["FG"]
-                        font.pixelSize: 16
-                        focus: root.activeMode !== null
-
-                        property string modePrefixText: root.activeMode
-                            ? (root.actionPrefix + root.activeMode.prefix + " ")
-                            : ""
-
-                        onModePrefixTextChanged: {
-                            if (root.activeMode !== null) {
-                                const full = searchInput.text
-                                text = full.startsWith(modePrefixText) ? full.slice(modePrefixText.length) : ""
-                                forceActiveFocus()
-                            }
-                        }
-                        onTextChanged: {
-                            if (root.activeMode !== null)
-                                searchInput.text = modePrefixText + text
-                        }
-
-                        Keys.priority: Keys.BeforeItem
-                        Keys.forwardTo: [keyHandler]
-                        Keys.onPressed: function(event) {
-                            if (event.key === Qt.Key_Backspace && text === "") {
-                                searchInput.text = root.actionPrefix
-                                event.accepted = true
-                            }
-                        }
-
-                        Text {
-                            visible: modeInput.text === ""
-                            text: root.activeMode?.placeholder
-                                ?? ("Search " + (root.activeMode?.label ?? "") + "...")
-                            color: Colors.map["DARK3"]
-                            font.pixelSize: 16
-                            font.italic: true
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                }
-
-                TextInput {
-                    id: searchInput
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.margins: 16
                     visible: root.activeMode === null
-                    focus:   root.activeMode === null
-                    color: searchInput.text.startsWith(root.actionPrefix)
-                            ? Colors.map["ACCENT_DIM"] : Colors.map["FG"]
-                    font.pixelSize: 16
+                    hint: "Search apps  ·  type " + root.actionPrefix + " for commands"
+                    textColor: text.startsWith(root.actionPrefix) ? Colors.map["ACCENT_DIM"] : Colors.map["FG"]
+                    forwardTo: [keyHandler]
 
+                    onVisibleChanged: if (visible) focusInput()
                     onTextChanged: {
                         root._currentIndex = 0
                         filterDebounce.restart()
-                        if (root.activeMode !== null)
-                            modeInput.forceActiveFocus()
                     }
-
-                    Keys.priority: Keys.BeforeItem
-                    Keys.forwardTo: [keyHandler]
-                    Keys.onTabPressed: {
-                        if (root._filteredEntries.length > 0) {
+                    onKeyPressed: event => {
+                        if (event.key === Qt.Key_Tab) {
                             const entry = root._filteredEntries[root._currentIndex]
-                            if (entry.isModeEntry) searchInput.text = entry.modePrefix
-                        }
-                    }
-                    Keys.onPressed: function(event) {
-                        if (event.key === Qt.Key_Backspace && text === root.actionPrefix) {
-                            searchInput.text = ""
-                            event.accepted = true
-                        }
+                            if (entry?.isModeEntry) text = entry.modePrefix
+                        } else if (event.key === Qt.Key_Backspace && text === root.actionPrefix) {
+                            text = ""
+                        } else return
+                        event.accepted = true
                     }
                 }
 
-                Text {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.margins: 16
-                    visible: searchInput.text === "" && root.activeMode === null
-                    text: "Search apps  ·  type " + root.actionPrefix + " for commands"
-                    color: Colors.map["DARK3"]
-                    font.pixelSize: 15
-                    font.italic: true
+                InputField {
+                    id: modeField
+                    anchors.fill: parent
+                    visible: root.activeMode !== null
+                    chip: root.activeMode?.label ?? ""
+                    hint: root.activeMode?.placeholder ?? ("Search " + chip + "...")
+                    forwardTo: [keyHandler]
+
+                    property string modePrefixText: root.activeMode
+                        ? (root.actionPrefix + root.activeMode.prefix + " ")
+                        : ""
+
+                    onVisibleChanged: if (visible) focusInput()
+                    onModePrefixTextChanged: {
+                        if (root.activeMode === null) return
+                        const full = searchField.text
+                        text = full.startsWith(modePrefixText) ? full.slice(modePrefixText.length) : ""
+                    }
+                    onTextChanged: if (root.activeMode !== null) searchField.text = modePrefixText + text
+                    onKeyPressed: event => {
+                        if (event.key !== Qt.Key_Backspace || text !== "") return
+                        searchField.text = root.actionPrefix
+                        event.accepted = true
+                    }
                 }
             }
 
