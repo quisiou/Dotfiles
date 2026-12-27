@@ -140,10 +140,9 @@ PanelWindow {
             homeView.expanded = true
         }
 
-        BluetoothMode  { id: bluetoothMode }
         WallpaperMode  { id: wallpaperMode }
         ColorThemeMode { id: colorThemeMode }
-        readonly property var _launchModes: [bluetoothMode, wallpaperMode, colorThemeMode]
+        readonly property var _launchModes: [wallpaperMode, colorThemeMode]
 
         function _rebuildEntries() {     // App entries
             root._entries = DesktopEntries.applications.values
