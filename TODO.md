@@ -10,7 +10,12 @@
 - [ ] 8. Use a stardard text input across whole shell (except lock screen)
 - [ ] 9. Maybe replace hyprtasking plugin with quickshell implementation
 - [ ] 10. Fix nvim lsp tree bugging sometimes
-- [ ] 11. Add support for single config file in quickshell (font, sizes, quickapps, etc...)
+- [ ] 11. Single config file (to be continued)
+  - [x] User settings in config.json, editable by hand or through Config
+  - [x] Bar geometry and animation durations in Style.qml
+  - [ ] Text sizes, radii and spacing in Style.qml
+  - [ ] Quick apps and ignored notifications (read-only under Nix)
+  - [ ] Config window
 - [x] 12. Add per-compositor interface to support not only hyprland
     - [x] a. Hyprland
     - [x] b. Sway (no keybind list)

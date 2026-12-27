@@ -55,7 +55,7 @@ PillBlock {
             width: parent.height + Math.max(0, Math.min(1, slider.value)) * sliderHeader.span
             radius: height / 2
             color: slider.dimmed ? Qt.alpha(slider.c["ACCENT_LOW"], 0.35) : slider.c["ACCENT_LOW"]
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorAnimation { duration: Style.animFast } }
         }
 
         MouseArea {

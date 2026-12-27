@@ -14,7 +14,7 @@ Item {
 
         readonly property int _radius: 15
     readonly property int _spacing: 10
-    readonly property int _animDuration: 200   // must match MorphingContainer
+    readonly property int _animDuration: Style.animNormal   // must match MorphingContainer
 
     function _slotWidth(state) {
         if (!state?.visible) return 0

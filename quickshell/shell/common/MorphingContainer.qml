@@ -1,6 +1,7 @@
 /* quickshell/shell/common/MorphingContainer.qml */
 
 
+import qs.core.theme
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -8,7 +9,7 @@ import QtQuick.Shapes
 Item {
     id: root
 
-    readonly property int _animDuration: 200
+    readonly property int _animDuration: Style.animNormal
     readonly property int _fadeDuration: _animDuration / 2
     readonly property var _easingType: Easing.InOutCubic
 

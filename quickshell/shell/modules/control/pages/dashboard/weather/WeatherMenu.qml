@@ -121,7 +121,7 @@ Item {
         opacity: root.expanded ? 0 : 1
         visible: opacity > 0
 
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Style.animFast; easing.type: Easing.OutCubic } }
 
         WeatherText {
             id: cTemp
@@ -238,7 +238,7 @@ Item {
                     radius: Math.round(4 * root.s)
                     color: refreshArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                    Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -246,7 +246,7 @@ Item {
                         font.pixelSize: Math.max(1, Math.round(13 * root.s))
                         color: refreshArea.containsMouse ? "#10151c" : "#8d99a8"
 
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                        Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
                     }
 
                     MouseArea {

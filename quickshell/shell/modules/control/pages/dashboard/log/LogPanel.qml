@@ -89,7 +89,7 @@ Rectangle {
                     radius: root.s(4)
                     color: clearArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                    Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -97,7 +97,7 @@ Rectangle {
                         font.pixelSize: root.s(13)
                         color: clearArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
 
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                        Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
                     }
 
                     MouseArea {
@@ -123,7 +123,7 @@ Rectangle {
                 spacing: root.s(6)
                 boundsBehavior: Flickable.StopAtBounds
 
-                readonly property int _animDuration: 200
+                readonly property int _animDuration: Style.animNormal
                 readonly property real _gutter: bar.gutter
 
                 ScrollBar.vertical: ListBar { id: bar; autoHide: true; thickness: root.s(9); edgeGap: root.s(8); rowGap: root.s(13) }
@@ -138,20 +138,20 @@ Rectangle {
                         NumberAnimation {
                             property: "x"
                             to: list.width
-                            duration: 200
+                            duration: Style.animNormal
                             easing.type: Easing.InCubic
                         }
                         NumberAnimation {
                             property: "opacity"
                             to: 0
-                            duration: 200
+                            duration: Style.animNormal
                         }
                     }
                 }
                 displaced: Transition {
                     NumberAnimation {
                         properties: "y"
-                        duration: 200
+                        duration: Style.animNormal
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -172,7 +172,7 @@ Rectangle {
                 font.pixelSize: root.s(100)
                 color: Colors.map["FG_GHOST"]
 
-                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic } }
             }
         }
     }

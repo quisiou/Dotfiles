@@ -1,5 +1,8 @@
 {
     "avatar": "pfp.png",
+    "animation": {
+        "speed": 1.0
+    },
     "brightness": {
         "minimum": 0.02
     },

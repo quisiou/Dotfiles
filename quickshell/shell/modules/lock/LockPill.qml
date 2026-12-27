@@ -45,7 +45,7 @@ Item {
         id: errorFlash
         NumberAnimation { target: root; property: "errorAmount"; to: 1; duration: 80 }
         PauseAnimation  { duration: 800 }
-        NumberAnimation { target: root; property: "errorAmount"; to: 0; duration: 400; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "errorAmount"; to: 0; duration: Style.animSlow; easing.type: Easing.OutQuad }
     }
 
     SequentialAnimation {

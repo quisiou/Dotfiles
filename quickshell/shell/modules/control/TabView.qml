@@ -16,7 +16,7 @@ Item {
     property int currentIndex: 0
     property bool settled: false
 
-    readonly property int _animDuration: 200
+    readonly property int _animDuration: Style.animNormal
 
     // Page of the current tab: stays null until it has been created and attached
     property Item _currentPageItem: null

@@ -27,7 +27,7 @@ Item {
 
     // Animated progress 0..1: the only animated thing, drives every visual below
     property real t: expanded ? 1 : 0
-    Behavior on t { enabled: root.animate; NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+    Behavior on t { enabled: root.animate; NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic } }
     readonly property real _s: 1 + (expandedScale - 1) * t
 
     // Live size: what the parent centers and what the click area follows

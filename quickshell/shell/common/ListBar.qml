@@ -43,8 +43,8 @@ ScrollBar {
              : Qt.alpha(Colors.map["FG"], 0.38)
         opacity: bar.shown ? 1 : 0
 
-        Behavior on color   { ColorAnimation  { duration: 150; easing.type: Easing.InOutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+        Behavior on color   { ColorAnimation  { duration: Style.animFast; easing.type: Easing.InOutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic } }
     }
 
     background: Rectangle {
@@ -53,6 +53,6 @@ ScrollBar {
         color: Qt.alpha(Colors.map["FG"], 0.06)
         opacity: bar.shown ? 1 : 0
 
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic } }
     }
 }

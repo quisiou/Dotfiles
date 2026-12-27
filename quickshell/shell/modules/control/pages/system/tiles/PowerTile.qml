@@ -85,7 +85,7 @@ QuickTile {
                         radius: width / 2
                         anchors { left: parent.left; leftMargin: tile._inset; verticalCenter: parent.verticalCenter }
                         color: opt.selected ? tile.c["ACCENT_LOW"] : tile.c["BG_SELECTED"]
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { ColorAnimation { duration: Style.animFast } }
 
                         Text {
                             anchors.centerIn: parent

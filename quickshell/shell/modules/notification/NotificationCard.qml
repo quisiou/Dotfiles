@@ -262,7 +262,7 @@ Item {
             target:      circle
             property:    "x"
             to:          (card.panelWidth - card.d) / 2
-            duration:    400
+            duration: Style.animSlow
             easing.type: Easing.InCubic
         }
 
@@ -316,7 +316,7 @@ Item {
             property:    "x"
             from:        (card.panelWidth - card.d) / 2
             to:          0
-            duration:    400
+            duration: Style.animSlow
             easing.type: Easing.OutCubic
         }
 
@@ -343,7 +343,7 @@ Item {
                             property:    "anchors.verticalCenterOffset"
                             from:        0
                             to:          -card.panelWidth
-                            duration:    400
+                            duration: Style.animSlow
                             easing.type: Easing.InCubic
                         }
                         NumberAnimation {
@@ -351,7 +351,7 @@ Item {
                             property:    "opacity"
                             from:        1.0
                             to:          0.0
-                            duration:    400
+                            duration: Style.animSlow
                             easing.type: Easing.InCubic
                         }
                     }
@@ -361,7 +361,7 @@ Item {
                             property:    "anchors.verticalCenterOffset"
                             from:        card.panelWidth
                             to:          0
-                            duration:    400
+                            duration: Style.animSlow
                             easing.type: Easing.OutCubic
                         }
                         NumberAnimation {
@@ -369,7 +369,7 @@ Item {
                             property:    "opacity"
                             from:        0.0
                             to:          1.0
-                            duration:    400
+                            duration: Style.animSlow
                             easing.type: Easing.InCubic
                         }
                     }

@@ -44,7 +44,7 @@ Rectangle {
          : hot ? Qt.alpha(Colors.map["ACCENT"], 0.30)
          : Qt.alpha(Colors.map["FG"], 0.07)
 
-    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+    Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
 
     // Glass finish on top of the color: tint, top highlight, hairline border.
     // Its strength rises on hover, so the highlight and the border brighten too.
@@ -53,7 +53,7 @@ Rectangle {
         radius: card.radius
         tint: card.hot ? 1.8 : 1.3
 
-        Behavior on tint { NumberAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+        Behavior on tint { NumberAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
     }
 
     MouseArea {
@@ -108,7 +108,7 @@ Rectangle {
                     radius: card.s(4)
                     color: closeArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                    Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -116,7 +116,7 @@ Rectangle {
                         font.pixelSize: card.s(11)
                         color: closeArea.containsMouse ? Colors.map["BG"] : Colors.map["FG_MUTED"]
 
-                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                        Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
                     }
 
                     MouseArea {

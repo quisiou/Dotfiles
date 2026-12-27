@@ -132,7 +132,7 @@ ColumnLayout {
                 opacity: MediaService.canPrev ? 1 : 0.4
 
                 Behavior on color {
-                    ColorAnimation { duration: 150; easing.type: Easing.InOutCubic }
+                    ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic }
                 }
 
                 Text {
@@ -164,7 +164,7 @@ ColumnLayout {
                 opacity: MediaService.canToggle ? 1 : 0.4
 
                 Behavior on color {
-                    ColorAnimation { duration: 150; easing.type: Easing.InOutCubic }
+                    ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic }
                 }
 
                 Text {
@@ -196,7 +196,7 @@ ColumnLayout {
                 opacity: MediaService.canNext ? 1 : 0.4
 
                 Behavior on color {
-                    ColorAnimation { duration: 150; easing.type: Easing.InOutCubic }
+                    ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic }
                 }
 
                 Text {

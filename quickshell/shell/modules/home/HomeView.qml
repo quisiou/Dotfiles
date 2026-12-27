@@ -72,11 +72,11 @@ Item {
 
         Behavior on opacity {
             enabled: root.animate
-            NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
+            NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic }
         }
 
         Behavior on color {
-            ColorAnimation { duration: 150; easing.type: Easing.InOutCubic }
+            ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic }
         }
 
         MouseArea {
@@ -137,7 +137,7 @@ Item {
             Behavior on opacity {
                 enabled: root.animate
                 NumberAnimation {
-                    duration: 200
+                    duration: Style.animNormal
                     easing.type: Easing.InOutCubic
                 }
             }
@@ -183,7 +183,7 @@ Item {
 
             Behavior on anchors.horizontalCenterOffset {
                 enabled: root.animate
-                NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
+                NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic }
             }
         }
 
@@ -213,11 +213,11 @@ Item {
 
         Behavior on opacity {
             enabled: root.animate
-            NumberAnimation { duration: 200; easing.type: Easing.InOutCubic }
+            NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic }
         }
 
         Behavior on color {
-            ColorAnimation { duration: 150; easing.type: Easing.InOutCubic }
+            ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic }
         }
 
         MouseArea {

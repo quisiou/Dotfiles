@@ -22,7 +22,7 @@ Item {
         : 0
 
     property real smoothValue: value
-    Behavior on smoothValue { NumberAnimation { duration: 400; easing.type: Easing.InOutCubic } }
+    Behavior on smoothValue { NumberAnimation { duration: Style.animSlow; easing.type: Easing.InOutCubic } }
 
     property color minColor: Colors.map["SUCCESS"]
     property color midColor: Colors.map["WARNING"]
@@ -40,7 +40,7 @@ Item {
             : mix(midColor, maxColor, (t - midPoint) / (1 - midPoint))
     }
 
-    Behavior on ringColor { ColorAnimation { duration: 400 } }
+    Behavior on ringColor { ColorAnimation { duration: Style.animSlow } }
 
     property real ringRadius: 90
     property real ringThickness: 8
@@ -90,7 +90,7 @@ Item {
                 sweepAngle: root.sweepTotal * root.level
 
                 Behavior on sweepAngle {
-                    NumberAnimation { duration: 400; easing.type: Easing.InOutCubic }
+                    NumberAnimation { duration: Style.animSlow; easing.type: Easing.InOutCubic }
                 }
             }
         }

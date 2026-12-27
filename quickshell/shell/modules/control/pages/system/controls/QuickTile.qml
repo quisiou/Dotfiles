@@ -60,7 +60,7 @@ PillBlock {
             opacity: tile._compact ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: tile.animationDuration / 2 } }
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorAnimation { duration: Style.animFast } }
             Behavior on scale { NumberAnimation { duration: 90 } }
 
             Text {
@@ -70,7 +70,7 @@ PillBlock {
                 font.family: tile.iconFont
                 font.pixelSize: Math.round(knob.width * 0.45)
                 color: tile._knobLit ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
-                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: Style.animFast } }
             }
 
             Image {
@@ -89,7 +89,7 @@ PillBlock {
                     brightness: 1.0
                     colorization: 1.0
                     colorizationColor: tile._knobLit ? tile.c["BG_DEEP"] : tile.c["FG_MUTED"]
-                    Behavior on colorizationColor { ColorAnimation { duration: 150 } }
+                    Behavior on colorizationColor { ColorAnimation { duration: Style.animFast } }
                 }
             }
 

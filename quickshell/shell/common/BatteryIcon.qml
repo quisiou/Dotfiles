@@ -51,7 +51,7 @@ Row {
             color: root._fill
 
             Behavior on width {
-                NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Style.animNormal; easing.type: Easing.OutCubic }
             }
         }
 

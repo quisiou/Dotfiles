@@ -72,7 +72,7 @@ Item {
         width: 32; height: 32; radius: 16
         anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
         color: row.highlighted ? row.c["ACCENT_LOW"] : row.c["BG_SELECTED"]
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { ColorAnimation { duration: Style.animFast } }
 
         Text {
             anchors.centerIn: parent
@@ -99,7 +99,7 @@ Item {
                 brightness: 1.0
                 colorization: 1.0
                 colorizationColor: row._iconColor
-                Behavior on colorizationColor { ColorAnimation { duration: 150 } }
+                Behavior on colorizationColor { ColorAnimation { duration: Style.animFast } }
             }
         }
     }
@@ -150,7 +150,7 @@ Item {
                 width: Math.max(0, Math.min(1, row.slider)) * parent.width
                 height: 6; radius: 3
                 color: row.sliderDimmed ? Qt.alpha(row.c["ACCENT_LOW"], 0.35) : row.c["ACCENT_LOW"]
-                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: Style.animFast } }
             }
             MouseArea {
                 anchors.fill: parent

@@ -80,7 +80,7 @@ Item {
                 spacing: 8
                 clip: true
 
-                readonly property int _animDuration: 200
+                readonly property int _animDuration: Style.animNormal
 
                 model: ScriptModel {
                     values: itemsRoot.model

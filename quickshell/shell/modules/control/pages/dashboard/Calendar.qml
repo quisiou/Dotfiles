@@ -92,7 +92,7 @@ Rectangle {
             radius: root.s(4)
             color: navMouseArea.containsMouse ? Colors.map["ACCENT_LOW"] : "transparent"
 
-            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+            Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
 
             Text {
                 id: navText
@@ -101,7 +101,7 @@ Rectangle {
                 font.bold: true
                 color: navMouseArea.containsMouse ? Colors.map["BG"] : Colors.map["FG"]
 
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutCubic } }
+                Behavior on color { ColorAnimation { duration: Style.animFast; easing.type: Easing.InOutCubic } }
             }
 
             MouseArea {

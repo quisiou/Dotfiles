@@ -24,7 +24,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: sw.checked ? sw.c["ACCENT_LOW"] : sw.c["BG_SELECTED"]
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on color { ColorAnimation { duration: Style.animFast } }
     }
 
     Rectangle {
@@ -35,8 +35,8 @@ Item {
         x: sw.checked ? sw.width - width - 3 : 3
         color: sw.checked ? sw.c["BG_DEEP"] : sw.c["FG_MUTED"]
 
-        Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: 150 } }
+        Behavior on x { NumberAnimation { duration: Style.animFast; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Style.animFast } }
     }
 
     MouseArea {

@@ -20,6 +20,7 @@ Singleton {
     readonly property alias workspaces: adapter.workspaces
     readonly property alias weather:    adapter.weather
     readonly property alias wallpaper:  adapter.wallpaper
+    readonly property alias animation:  adapter.animation
 
     // Resolved paths (the JSON keeps them as written)
     readonly property string wallpaperDir:     _path(adapter.wallpaper.directory)
@@ -76,6 +77,9 @@ Singleton {
             property JsonObject wallpaper:  JsonObject {
                 property string directory:          "wallpapers"
                 property string initial:            "wallpapers/Leshy.jpg"
+            }
+            property JsonObject animation: JsonObject {
+                property real   speed:              1.0    // 2 = twice as fast
             }
         }
     }
