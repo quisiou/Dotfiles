@@ -107,6 +107,7 @@ PanelWindow {
         }
         function lockSession(): void {
             if (pillWidget === "auth" || lockScreen.isLocked) return
+            if (!Compositor.panelAboveLock) homeView.collapseNow()
             pillWidget = "lock"
             lockScreen.lock()
         }
@@ -332,7 +333,7 @@ PanelWindow {
         }
     }
 
-    LockScreen { id: lockScreen }
+    LockScreen { id: lockScreen; lipWidth: homeView.implicitWidth; lipHeight: panwin.lipHeight }
 
     Connections {
         target: lockScreen

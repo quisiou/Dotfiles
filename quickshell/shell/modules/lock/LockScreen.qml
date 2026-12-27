@@ -28,6 +28,9 @@ Item {
     property int  pillMorphMs: 300
     property bool _blurOn: false
 
+    property real lipWidth: 80
+    property real lipHeight: 32
+
     property var _wakeAnchor: null
     readonly property string _shotDir: Quickshell.env("XDG_RUNTIME_DIR")
 
@@ -219,25 +222,39 @@ Item {
                     Behavior on opacity { NumberAnimation { duration: root.blurFadeMs; easing.type: Easing.InOutQuad } }
                 }
 
-                Rectangle {
+                MorphingContainer {
+                    id: lockShape
                     visible: !Compositor.panelAboveLock
-                    anchors { top: parent.top; topMargin: 6; horizontalCenter: parent.horizontalCenter }
-                    width: pill.implicitWidth
-                    height: pill.implicitHeight
-                    radius: height / 2
+
+                    readonly property bool raised: sessionItem.shown && !root.unlocking
+
+                    isPill: raised                      // drives the flares, corners and detach
+                    content: raised ? lockPillComponent : null
+                    defaultItem: emptyLip
+                    pillMorphDuration: root.pillMorphMs
+                    cornerRadius: 20
                     color: Colors.map["BG"]
-                    Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
 
-                    LockPill {
-                        id: pill
-                        anchors.fill: parent
-                        password: root.passwordText
-                        busy: root.busy || root.unlocking
-                        message: root.errorVisible ? root.errorMessage : ""
+                    anchors { top: parent.top; topMargin: 6 * detach; horizontalCenter: parent.horizontalCenter }
 
-                        Connections {
-                            target: root
-                            function onAuthFailed() { pill.flashError() }
+                    Item {
+                        id: emptyLip
+                        implicitWidth: root.lipWidth
+                        implicitHeight: root.lipHeight
+                    }
+
+                    Component {
+                        id: lockPillComponent
+                        LockPill {
+                            id: pill
+                            password: root.passwordText
+                            busy: root.busy || root.unlocking
+                            message: root.errorVisible ? root.errorMessage : ""
+
+                            Connections {
+                                target: root
+                                function onAuthFailed() { pill.flashError() }
+                            }
                         }
                     }
                 }
