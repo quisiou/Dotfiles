@@ -5,6 +5,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.core.config
 
 Singleton {
     id: root
@@ -175,6 +176,18 @@ Singleton {
 
     // ── Step 1: where am I? ──────────────────────────────────────
     function refresh() {
+        // A location set in config.json skips the IP lookup
+        const fixed = Config.weather
+        if (fixed.latitude !== null && fixed.longitude !== null) {
+            root.latitude = fixed.latitude
+            root.longitude = fixed.longitude
+            root.city = fixed.city
+            root.country = ""
+            root.hasLocation = true
+            root.fetchWeather()
+            return
+        }
+
         get("https://ipwho.is/", function (loc) {
             if (loc.success === false) {
                 root.error = "Geolocation failed";
@@ -285,7 +298,7 @@ Singleton {
 
     // ── Refresh every 30 minutes (and once at startup) ──────────
     Timer {
-        interval: 30 * 60 * 1000
+        interval: Math.max(5, Config.weather.refreshMinutes) * 60 * 1000
         running: true
         repeat: true
         onTriggered: root.refresh()

@@ -5,12 +5,13 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.core.config
 
 Singleton {
     id: root
 
     // Nerd font used for every glyph
-    readonly property string font: "JetBrainsMono Nerd Font"
+    readonly property string font: Config.iconFont
 
     // ── SVG ─────────────────────────────────────────────────────────
     // Usage: Image { source: Icons.svg("bluetooth-paired") }

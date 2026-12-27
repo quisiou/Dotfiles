@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.core.compositor
+import qs.core.config
 import qs.core.services
 import qs.core.theme
 import qs.common
@@ -78,7 +79,7 @@ PanelWindow {
 
         defaultItem: homeView
 
-        readonly property int _menuHideTimer: 1000
+        readonly property int _menuHideTimer: Config.osd.hideDelayMs
 
         property string pillWidget: "default"
         property var _entries: []
@@ -218,7 +219,7 @@ PanelWindow {
                 barHeight: panwin.lipHeight
                 iconSource: Icons.svg("brightness")
                 value: BrightnessService.value
-                minValue: 0.02  // This matches window manager's keybind min limit
+                minValue: Config.brightness.minimum
                 onValueSet: (v) => BrightnessService.setValue(v)
             }
         }

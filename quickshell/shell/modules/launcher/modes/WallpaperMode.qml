@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.core.config
 import qs.core.theme
 
 Item {
@@ -28,7 +29,7 @@ Item {
     // ── Internal state ───────────────────────────────────────────────────────
     property var _files: []
 
-    property string _currentWallpaper: Quickshell.env("ELYSIAN_DOTS_HOME") + "/wallpapers/Leshy.jpg"
+    property string _currentWallpaper: Config.defaultWallpaper
 
     on_CurrentWallpaperChanged: _rebuild()
 
@@ -62,9 +63,9 @@ Item {
         id: scanner
         command: [
             "bash", "-c",
-            "find -L " + Quickshell.env("ELYSIAN_DOTS_HOME") + "/wallpapers -type f " +
-            "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) " +
-            "-exec realpath {} \\;"
+            "find -L \"$1\" -type f " +
+            "\\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) -exec realpath {} \\;",
+            "bash", Config.wallpaperDir
         ]
         stdout: SplitParser {
             onRead: function(line) {

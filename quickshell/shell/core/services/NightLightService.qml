@@ -7,12 +7,13 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.core.compositor
+import qs.core.config
 
 // Night light (change temperature). Stopping the process restores the screen.
 Singleton {
     id: root
 
-    property int temperature: 4000                  // Kelvin
+    property int temperature: Config.nightLight.temperature
     readonly property bool enabled: proc.running
 
     function setEnabled(on: bool): void {

@@ -3,11 +3,12 @@
 
 import Quickshell
 import QtQuick
+import qs.core.config
 
 Text {
     id: root
 
-    property string timeFormat: "hh:mm"
+    property string timeFormat: Config.clock.timeFormat
     property real pixelSize: 16
 
     color: "white"

@@ -3,6 +3,7 @@
 
 import Quickshell
 import QtQuick
+import qs.core.config
 import qs.core.theme
 import qs.common
 
@@ -54,7 +55,7 @@ Item {
         y: clock.implicitHeight * root._s + root.gap * root.t
         visible: root.t > 0
         opacity: root.t
-        text: Qt.formatDate(today.date, "ddd, MMM d")
+        text: Qt.formatDate(today.date, Config.clock.dateFormat)
         color: Colors.map["FG_MUTED"]
         font.pixelSize: 11
     }

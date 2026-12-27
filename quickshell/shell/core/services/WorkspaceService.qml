@@ -6,12 +6,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.core.compositor
+import qs.core.config
 import qs.core.theme
 
 Singleton {
     id: root
 
-    readonly property int minIndicators: 5
+    readonly property int minIndicators: Config.workspaces.minIndicators
     readonly property int count: states.length
     signal switched()
 

@@ -1,0 +1,34 @@
+{
+    "avatar": "pfp.png",
+    "brightness": {
+        "minimum": 0.02
+    },
+    "clock": {
+        "dateFormat": "ddd, MMM d",
+        "timeFormat": "hh:mm"
+    },
+    "iconFont": "JetBrainsMono Nerd Font",
+    "lock": {
+        "screenOffSeconds": 30,
+        "tint": 0.35
+    },
+    "nightLight": {
+        "temperature": 4000
+    },
+    "osd": {
+        "hideDelayMs": 1000
+    },
+    "wallpaper": {
+        "directory": "wallpapers",
+        "initial": "wallpapers/Leshy.jpg"
+    },
+    "weather": {
+        "city": "",
+        "latitude": null,
+        "longitude": null,
+        "refreshMinutes": 30
+    },
+    "workspaces": {
+        "minIndicators": 5
+    }
+}

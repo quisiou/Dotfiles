@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.core.compositor
+import qs.core.config
 import qs.core.services
 import qs.core.theme
 import qs.common
@@ -23,7 +24,7 @@ Item {
     property bool unlocking: false                  // correct password, waiting for the pill to reshape
     readonly property bool busy: LockService.busy
 
-    property real tintAlpha: 0.35
+    property real tintAlpha: Config.lock.tint
     property int  blurFadeMs: 400                   // keep equal to Hyprland's layer fade
     property int  pillMorphMs: 300
     property bool _blurOn: false
@@ -111,7 +112,6 @@ Item {
     function resetIdle(reason) {
         if (!sessionLock.locked) return
         if (sessionLock.blackedOut) {
-            console.log("wake:", reason)
             sessionLock.blackedOut = false
             Compositor.setScreenPower(true)
         }

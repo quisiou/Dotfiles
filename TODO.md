@@ -19,6 +19,7 @@
 - [ ] 14. Change topbar behavior on fullscreen (hover on top screen border to make it appear)
 - [ ] 15. Make system info data appear faster
 - [ ] 16. Add keybind service support for sway and niri
+- [ ] 17. Replace hyprshot with grim+slurp (more complex, but easier for cross-wayland compatibility)
 
 ## Flake
 ### Modules left to configure:

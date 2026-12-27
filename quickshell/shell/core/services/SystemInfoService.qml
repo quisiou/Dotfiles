@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.core.compositor
+import qs.core.config
 
 Singleton {
     id: root
@@ -27,7 +28,7 @@ Singleton {
     readonly property string session: Quickshell.env("XDG_SESSION_TYPE") || ""
     property string osName: ""
 
-    readonly property string avatarSource: Quickshell.env("ELYSIAN_DOTS_HOME") + "/pfp.png"
+    readonly property string avatarSource: Config.avatarPath
 
     // ── Hardware (expanded view) ─────────────────────
     property string cpuModel: ""
