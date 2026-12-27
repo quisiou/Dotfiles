@@ -4,11 +4,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.core.compositor
 import qs.core.services
+import qs.core.theme
 import qs.common
 
 Item {
@@ -26,6 +28,9 @@ Item {
     property int  pillMorphMs: 300
     property bool _blurOn: false
 
+    property var _wakeAnchor: null
+    readonly property string _shotDir: Quickshell.env("XDG_RUNTIME_DIR")
+
     signal authFailed()
 
     function lock() {
@@ -34,7 +39,10 @@ Item {
         passwordText = ""
         unlocking = false
         _blurOn = true
-        sessionLock.locked = true
+        if (Compositor.blursBehindLock)
+            sessionLock.locked = true
+        else
+            snapshotDelay.restart()
         sessionLock.blackedOut = false
         isLocked = true
         idleTimer.restart()
@@ -47,6 +55,15 @@ Item {
         isLocked = false
         unlocking = false
         passwordText = ""
+        Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/lock-*.ppm', "sh", _shotDir])
+    }
+
+    Process {
+        id: snapshot
+        command: ["sh", "-c",
+            'umask 077; d=$1; shift; for o; do timeout 1 grim -t ppm -o "$o" "$d/lock-$o.ppm"; done',
+            "sh", root._shotDir, ...Quickshell.screens.map(s => s.name)]
+        onExited: sessionLock.locked = true     // lock even if the capture failed
     }
 
     Connections {
@@ -66,6 +83,8 @@ Item {
 
     Timer { id: unlockTimer; interval: Math.max(root.pillMorphMs, root.blurFadeMs) + 20; onTriggered: root.unlock() }
 
+    Timer { id: snapshotDelay; interval: 50; onTriggered: snapshot.running = true }
+
     function tryUnlock() {
         if (busy || unlocking || passwordText.length === 0) return
         errorVisible = false
@@ -80,6 +99,7 @@ Item {
         interval: root.secondsTillBlackOut * 1000
         onTriggered: {
             if (!sessionLock.locked) return
+            root._wakeAnchor = null
             sessionLock.blackedOut = true
             Compositor.setScreenPower(false)
         }
@@ -88,6 +108,7 @@ Item {
     function resetIdle(reason) {
         if (!sessionLock.locked) return
         if (sessionLock.blackedOut) {
+            console.log("wake:", reason)
             sessionLock.blackedOut = false
             Compositor.setScreenPower(true)
         }
@@ -101,7 +122,7 @@ Item {
         PanelWindow {
             required property var modelData
             screen: modelData
-            visible: root._blurOn
+            visible: root._blurOn && Compositor.blursBehindLock
 
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
@@ -119,6 +140,7 @@ Item {
 
         // Transparent shell: satisfies the protocol and carries the clock. The pill lives in the panel.
         WlSessionLockSurface {
+            id: surface
             color: "transparent"
 
             Item {
@@ -129,11 +151,41 @@ Item {
                 property bool shown: false
                 Timer { running: true; interval: 30; onTriggered: sessionItem.shown = true }
 
+                Item {
+                    id: backdrop
+                    anchors.fill: parent
+                    visible: !Compositor.blursBehindLock
+
+                    property real amount: sessionItem.shown && !root.unlocking ? 1 : 0
+                    Behavior on amount { NumberAnimation { duration: root.blurFadeMs; easing.type: Easing.InOutQuad } }
+
+                    Image {
+                        anchors.fill: parent
+                        cache: false
+                        source: backdrop.visible && surface.screen
+                            ? "file://" + root._shotDir + "/lock-" + surface.screen.name + ".ppm" : ""
+                        layer.enabled: backdrop.amount > 0
+                        layer.effect: MultiEffect {
+                            autoPaddingEnabled: false
+                            blurEnabled: true
+                            blurMax: 48
+                            blur: backdrop.amount
+                        }
+                    }
+                    Rectangle { anchors.fill: parent; color: "black"; opacity: root.tintAlpha * backdrop.amount }
+                }
+
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
                     propagateComposedEvents: true
-                    onPositionChanged: root.resetIdle("mouse-move")
+                    onPositionChanged: (mouse) => {
+                        if (sessionLock.blackedOut) {
+                            if (!root._wakeAnchor) { root._wakeAnchor = Qt.point(mouse.x, mouse.y); return }
+                            if (Math.hypot(mouse.x - root._wakeAnchor.x, mouse.y - root._wakeAnchor.y) < 10) return
+                        }
+                        root.resetIdle("mouse-move")
+                    }
                     onPressed: (mouse) => {
                         root.resetIdle("mouse-press")
                         passwordInput.forceActiveFocus()
@@ -165,6 +217,29 @@ Item {
                     pixelSize: 64
                     opacity: sessionItem.shown && !root.unlocking && !sessionLock.blackedOut ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: root.blurFadeMs; easing.type: Easing.InOutQuad } }
+                }
+
+                Rectangle {
+                    visible: !Compositor.panelAboveLock
+                    anchors { top: parent.top; topMargin: 6; horizontalCenter: parent.horizontalCenter }
+                    width: pill.implicitWidth
+                    height: pill.implicitHeight
+                    radius: height / 2
+                    color: Colors.map["BG"]
+                    Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.InOutCubic } }
+
+                    LockPill {
+                        id: pill
+                        anchors.fill: parent
+                        password: root.passwordText
+                        busy: root.busy || root.unlocking
+                        message: root.errorVisible ? root.errorMessage : ""
+
+                        Connections {
+                            target: root
+                            function onAuthFailed() { pill.flashError() }
+                        }
+                    }
                 }
             }
         }

@@ -70,7 +70,7 @@ Singleton {
     // ── Display (expanded view) ──────────────────────
     readonly property string panelRes: _monitor ? _monitor.width + "×" + _monitor.height : ""
     readonly property string panelHz: _monitor ? Math.round(_monitor.refreshRate) + " Hz" : ""
-    readonly property string panelScale: _monitor ? _monitor.scale + "×" : ""
+    readonly property string panelScale: _monitor ? Math.round(_monitor.scale * 100) / 100 + "×" : ""
     readonly property string panelModel: _monitor?.model ?? ""
     property string edidRaw: ""
     readonly property int panelW: _monitor?.width ?? 0

@@ -16,11 +16,13 @@ Singleton {
         : Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? "HyprlandBackend"
         : "Backend"            // add more backends
 
-    readonly property var backend:      loader.item
-    readonly property var workspaces:   backend?.workspaces ?? []
-    readonly property var binds:        backend?.binds ?? []
-    readonly property var monitor:      backend?.monitor ?? null
-    readonly property string version:   backend?.version ?? ""
+    readonly property var backend:          loader.item
+    readonly property var workspaces:       backend?.workspaces ?? []
+    readonly property var binds:            backend?.binds ?? []
+    readonly property var monitor:          backend?.monitor ?? null
+    readonly property string version:       backend?.version ?? ""
+    readonly property bool panelAboveLock:  backend?.panelAboveLock ?? false
+    readonly property bool blursBehindLock: backend?.blursBehindLock ?? false
 
     signal workspaceSwitched()
 

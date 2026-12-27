@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import qs.core.compositor
 import qs.core.services
 import qs.core.theme
 import qs.common
@@ -89,6 +90,7 @@ PanelWindow {
         }
         color: Colors.map["BG"]
         cornerRadius: panwin.topbarHeight / 2
+        opacity: lockScreen.isLocked && !Compositor.blursBehindLock ? 0 : 1
 
         // ── Public API ────────────────────────────────────────────────────────────
         function toggleLauncher(): void {

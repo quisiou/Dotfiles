@@ -6,10 +6,12 @@ import Quickshell
 
 // The interface every backend follows. Also the fallback: it does nothing.
 Scope {
-    property var workspaces:    []      // [{ id, active, exists }]
-    property var binds:         []      // [{ chords: [{ mods, key }], description }]
-    property var monitor:       null    // { width, height, refreshRate, scale, model, vrr, bitDepth }
-    property string version:    ""
+    property var workspaces:        []      // [{ id, active, exists }]
+    property var binds:             []      // [{ chords: [{ mods, key }], description }]
+    property var monitor:           null    // { width, height, refreshRate, scale, model, vrr, bitDepth }
+    property string version:        ""
+    property bool panelAboveLock:   false
+    property bool blursBehindLock:  false
 
     signal workspaceSwitched()
 

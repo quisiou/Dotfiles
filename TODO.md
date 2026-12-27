@@ -13,10 +13,11 @@
 - [ ] 11. Add support for single config file in quickshell (font, sizes, quickapps, etc...)
 - [ ] 12. Add per-compositor interface to support not only hyprland
     - [x] a. Hyprland
-    - [x] b. Sway (no keybind list; night light and lock untested on real Sway)
+    - [x] b. Sway (no keybind list)
     - [x] c. Niri (same limits as sway)
 - [ ] 13. Workspace OSD indicators shake a bit when change to another workspace (end of change, only those involved)
 - [ ] 14. Change topbar behavior on fullscreen (hover on top screen border to make it appear)
+- [ ] 15. Make system info data appear faster
 
 ## Flake
 ### Modules left to configure:

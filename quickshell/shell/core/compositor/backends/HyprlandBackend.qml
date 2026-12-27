@@ -8,6 +8,8 @@ import Quickshell.Hyprland
 
 Backend {
     id: root
+    panelAboveLock:     true
+    blursBehindLock:    true
 
     readonly property var _modBits: ({
         "super":    64,
