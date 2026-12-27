@@ -30,7 +30,6 @@ Item {
     property bool _blurOn: false
 
     property real lipWidth: 80
-    property real lipHeight: 32
 
     property var _wakeAnchor: null
     readonly property string _shotDir: Quickshell.env("XDG_RUNTIME_DIR")
@@ -232,15 +231,15 @@ Item {
                     content: raised ? lockPillComponent : null
                     defaultItem: emptyLip
                     pillMorphDuration: root.pillMorphMs
-                    cornerRadius: 20
+                    cornerRadius: Style.barRadius
                     color: Colors.map["BG"]
 
-                    anchors { top: parent.top; topMargin: 6 * detach; horizontalCenter: parent.horizontalCenter }
+                    anchors { top: parent.top; topMargin: Style.pillGap * detach; horizontalCenter: parent.horizontalCenter }
 
                     Item {
                         id: emptyLip
                         implicitWidth: root.lipWidth
-                        implicitHeight: root.lipHeight
+                        implicitHeight: Style.lipHeight
                     }
 
                     Component {

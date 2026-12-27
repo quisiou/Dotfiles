@@ -10,7 +10,7 @@ Item {
     property string password: ""
     property bool   busy: false
     property string message: ""
-    property real   barHeight: 36
+    property real   barHeight: Style.pillHeight
     property int    animDuration: 200
     property int    easingType: Easing.InOutCubic
 

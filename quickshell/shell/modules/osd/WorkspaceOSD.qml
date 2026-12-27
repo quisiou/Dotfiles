@@ -10,7 +10,7 @@ import qs.core.theme
 Item {
     id: workspaceOsd
     property real horizontalPadding: 20
-    property real barHeight: 32          // same as the collapsed clock (panel's lipHeight)
+    property real barHeight: Style.lipHeight
 
         readonly property int _radius: 15
     readonly property int _spacing: 10

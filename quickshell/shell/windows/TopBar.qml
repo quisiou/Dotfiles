@@ -25,17 +25,12 @@ import qs.modules.osd
 PanelWindow {
 // qmllint enable uncreatable-type
     id: panwin
-    readonly property int topbarHeight: 40
 
-    readonly property real lipHeight: 32
-    readonly property real pillHeight: 36
-    readonly property real pillGap: 6
-    readonly property real lipOverlap: 6
 
     // The container is a pill only while it is the lock UI
     readonly property bool isPill: root.pillWidget === "lock"
 
-    exclusiveZone: lipHeight - lipOverlap
+    exclusiveZone: Style.lipHeight - Style.lipOverlap
     exclusionMode: ExclusionMode.Normal
 
     implicitWidth: screen.width
@@ -68,7 +63,6 @@ PanelWindow {
         HomeView {
             id: homeView
             anchors.fill: parent
-            barHeight: panwin.lipHeight
             clockPixelSize: root._defaultClockPixelSize
             mouseEnabled: root.pillWidget === "default"
 
@@ -86,11 +80,11 @@ PanelWindow {
 
         anchors {
             top: parent.top
-            topMargin: panwin.pillGap * root.detach
+            topMargin: Style.pillGap * root.detach
             horizontalCenter: parent.horizontalCenter
         }
         color: Colors.map["BG"]
-        cornerRadius: panwin.topbarHeight / 2
+        cornerRadius: Style.barRadius
         opacity: lockScreen.isLocked && !Compositor.blursBehindLock ? 0 : 1
 
         // ── Public API ────────────────────────────────────────────────────────────
@@ -207,7 +201,6 @@ PanelWindow {
         Component {     // Volume OSD
             id: volumeOsdComponent
             SliderOsd {
-                barHeight: panwin.lipHeight
                 iconSource: Icons.svg(VolumeService.muted ? "audio-volume-muted" : "audio-volume-high")
                 value: VolumeService.volume
                 onValueSet: (v) => VolumeService.setVolume(v)
@@ -216,7 +209,6 @@ PanelWindow {
         Component {     // Brightness OSD
             id: brightnessOsdComponent
             SliderOsd {
-                barHeight: panwin.lipHeight
                 iconSource: Icons.svg("brightness")
                 value: BrightnessService.value
                 minValue: Config.brightness.minimum
@@ -249,7 +241,7 @@ PanelWindow {
         }
         Component {     // Workspace OSD
             id: workspaceOsdComponent
-            WorkspaceOSD { barHeight: panwin.lipHeight }
+            WorkspaceOSD {}
         }
         Component {     // Session menu
             id: sessionComponent
@@ -279,7 +271,6 @@ PanelWindow {
                 password: lockScreen.passwordText
                 busy: lockScreen.busy || lockScreen.unlocking
                 message: lockScreen.errorVisible ? lockScreen.errorMessage : ""
-                barHeight: panwin.pillHeight
                 animDuration: root._animDuration
                 easingType: root._easingType
 
@@ -334,7 +325,7 @@ PanelWindow {
         }
     }
 
-    LockScreen { id: lockScreen; lipWidth: homeView.implicitWidth; lipHeight: panwin.lipHeight }
+    LockScreen { id: lockScreen; lipWidth: homeView.implicitWidth }
 
     Connections {
         target: lockScreen

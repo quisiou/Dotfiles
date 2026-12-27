@@ -12,7 +12,7 @@ Item {
     property bool isPill: false
     property bool expanded: false
     property bool mouseEnabled: false
-    property real barHeight: 32                  // collapsed height, set by the panel
+    property real barHeight: Style.lipHeight
     property int  clockPixelSize: 16
     property real expandedClockScale: 1.5
     property bool animate: true                  // false: expanded / collapsed changes snap

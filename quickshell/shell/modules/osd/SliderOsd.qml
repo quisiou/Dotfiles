@@ -16,7 +16,7 @@ Item {
     signal valueSet(real value)         // the user dragged / clicked the bar
 
     readonly property real horizontalPadding: 14
-    property real barHeight: 32          // same as the collapsed clock (panel's lipHeight)
+    property real barHeight: Style.lipHeight
     property real iconSize: 16
 
     implicitWidth:  row.implicitWidth + horizontalPadding * 2
