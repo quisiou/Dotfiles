@@ -47,8 +47,8 @@ Item {
 
                 Rectangle {
                     id: dot
-                    anchors.centerIn: parent
-                    anchors.alignWhenCentered: false
+                    x: (slot.width - width) / 2
+                    y: (slot.height - height) / 2
                     width: Math.max(0, slot.width - workspaceOsd._spacing)
                     height: Math.min(workspaceOsd._radius, width)
                     radius: Math.min(width, height) / 2
