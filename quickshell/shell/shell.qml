@@ -128,5 +128,8 @@ ShellRoot {
             root.closeOtherMenus(topBarLoader)
             root.topBar.openControlTab(tabName)
         }
+        function togglePeek(): void {
+            root.topBar?.togglePeek()
+        }
     }
 }

@@ -36,12 +36,13 @@ PanelWindow {
     implicitWidth: screen.width
     implicitHeight: screen.height
 
-    WlrLayershell.layer: root.pillWidget !== "default" ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: root.pillWidget === "default"
-        || root.pillWidget === "volume"
-        || root.pillWidget === "brightness"
-        || root.pillWidget === "workspace"
-        || root.pillWidget === "lock"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: root.keyPeek || root.focusPulse ? WlrKeyboardFocus.Exclusive
+        :   root.pillWidget === "default"
+        ||  root.pillWidget === "volume"
+        ||  root.pillWidget === "brightness"
+        ||  root.pillWidget === "workspace"
+        ||  root.pillWidget === "lock"
             ? WlrKeyboardFocus.None
             : WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "elysian-top-bar"
@@ -50,7 +51,7 @@ PanelWindow {
         x: root.x - root._slant
         y: root.y
         width: root.width + root._slant * 2
-        height: root.height
+        height: !root.tucked ? root.height : (Config.fullscreen.hoverReveal ? 2 : 0)
     }
 
     anchors { top: true; right: true; left: true }
@@ -64,6 +65,58 @@ PanelWindow {
         isPill: panwin.isPill
         pillMorphDuration: lockScreen.pillMorphMs
         readonly property int _defaultClockPixelSize: 16
+
+        // ── Fullscreen drawer ────────────────────────
+        property bool fullscreenActive: false
+        property bool peek: false
+        property bool keyPeek: false     // shown by keybind: holds keyboard focus to free the pointer
+        property bool focusPulse: false   // briefly takes focus so an application drops its pointer lock
+        readonly property bool tucked: fullscreenActive && pillWidget === "default" && !peek
+
+        reveal: tucked ? 0 : 1
+
+        readonly property bool _windowFullscreen: {
+            const w = ToplevelManager.activeToplevel
+            return !!w && w.activated && w.fullscreen
+                && w.screens.some(s => s.name === panwin.screen?.name)
+        }
+        on_WindowFullscreenChanged: fsSettle.restart()
+        onFullscreenActiveChanged: {
+            peek = false
+            keyPeek = false
+            if (fullscreenActive && Config.fullscreen.focusPulse) pulseStart.restart()
+        }
+
+        // Menus take focus from the window, so only re-check while at rest
+        Timer {
+            id: fsSettle
+            interval: Config.fullscreen.settleDelayMs
+            onTriggered: if (root.pillWidget === "default" && !root.keyPeek && !root.focusPulse)
+                root.fullscreenActive = root._windowFullscreen
+        }
+        Timer {
+            id: peekTimer
+            interval: Config.fullscreen.revealDelayMs
+            onTriggered: root.peek = true
+        }
+        Timer {
+            id: tuckTimer
+            interval: 600
+            onTriggered: if (!root.keyPeek) root.peek = false
+        }
+        Timer {
+            id: pulseStart
+            interval: 500      // let the application settle first
+            onTriggered: if (root.pillWidget === "default" && !root.keyPeek) {
+                root.focusPulse = true
+                pulseEnd.restart()
+            }
+        }
+        Timer {
+            id: pulseEnd
+            interval: 50
+            onTriggered: { root.focusPulse = false; fsSettle.restart() }
+        }
 
         HomeView {
             id: homeView
@@ -122,6 +175,15 @@ PanelWindow {
             controlPages.openTab(tabName)
             root.pillWidget = "control"
         }
+        // Fullscreen: show the expanded home from the keyboard, for when an application holds the pointer
+        function togglePeek(): void {
+            if (!fullscreenActive || pillWidget !== "default") return
+            tuckTimer.stop()
+            peek = !peek
+            keyPeek = peek
+            homeView.expanded = peek
+            if (!peek) fsSettle.restart()
+        }
 
         // Is the pointer where the collapsed lip is (or is about to be)?
         function _overExpanded(): bool {
@@ -142,6 +204,11 @@ PanelWindow {
             }
             // While shrinking back, only the collapsed area counts
             if (pillWidget === "default" && _morphing && !_overExpanded()) return
+
+            // In fullscreen, show the collapsed lip first; expand once the pointer moves into it
+            if (fullscreenActive && pillWidget === "default"
+                    && (!peek || pillHoverHandler.point.scenePosition.y < 8)) return
+
             homeView.expanded = true
         }
 
@@ -306,7 +373,11 @@ PanelWindow {
                 return
             }
 
+            if (pillWidget !== "default") keyPeek = false
+
             if (pillWidget === "default") {
+                fsSettle.restart()
+                if (peek && !pillHoverHandler.hovered) tuckTimer.restart()   // nothing else would tuck it
                 root.content = null
                 root._settleHoverOnDefault()
             }
@@ -325,6 +396,13 @@ PanelWindow {
                 if (root._osdKinds.includes(root.pillWidget)) {
                     if (hovered) osdTimer.stop()
                     else osdTimer.restart()
+                }
+                if (hovered) {
+                    tuckTimer.stop()
+                    if (root.tucked) peekTimer.restart()
+                } else {
+                    peekTimer.stop()
+                    if (root.peek) tuckTimer.restart()
                 }
             }
         }
@@ -352,4 +430,5 @@ PanelWindow {
     function reset(): void { root.reset() }
     function askPass(prompt: string, pipe: string): void { root.askPass(prompt, pipe) }
     function openControlTab(tabName: string): void { root.openControlTab(tabName) }
+    function togglePeek(): void { root.togglePeek() }
 }

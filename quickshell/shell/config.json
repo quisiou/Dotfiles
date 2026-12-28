@@ -10,6 +10,12 @@
         "dateFormat": "ddd, MMM d",
         "timeFormat": "hh:mm"
     },
+    "fullscreen": {
+        "focusPulse": true,
+        "hoverReveal": true,
+        "revealDelayMs": 250,
+        "settleDelayMs": 100
+    },
     "iconFont": "JetBrainsMono Nerd Font",
     "lock": {
         "screenOffSeconds": 30,

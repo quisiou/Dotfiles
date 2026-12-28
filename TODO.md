@@ -26,6 +26,8 @@
 - [ ] 16. Add keybind service support for sway and niri
 - [ ] 17. Replace hyprshot with grim+slurp (more complex, but easier for cross-wayland compatibility)
 - [x] 18. Change lip shape to more diagonal, less rectangular
+- [ ] 19. Make network graph flow smoother
+- [ ] 20. Unify button and entry shapes (pill vs other)
 
 ## Flake
 ### Modules left to configure:

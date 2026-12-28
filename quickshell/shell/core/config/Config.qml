@@ -2,6 +2,7 @@
 
 
 pragma Singleton
+pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -21,6 +22,7 @@ Singleton {
     readonly property alias weather:    adapter.weather
     readonly property alias wallpaper:  adapter.wallpaper
     readonly property alias animation:  adapter.animation
+    readonly property alias fullscreen: adapter.fullscreen
 
     // Resolved paths (the JSON keeps them as written)
     readonly property string wallpaperDir:     _path(adapter.wallpaper.directory)
@@ -78,8 +80,14 @@ Singleton {
                 property string directory:          "wallpapers"
                 property string initial:            "wallpapers/Leshy.jpg"
             }
-            property JsonObject animation: JsonObject {
+            property JsonObject animation:  JsonObject {
                 property real   speed:              1.0    // 2 = twice as fast
+            }
+            property JsonObject fullscreen: JsonObject {
+                property bool   hoverReveal:        true
+                property int    revealDelayMs:      250
+                property int    settleDelayMs:      100    // Delay before lip draws in/out on fullscreen
+                property bool   focusPulse:         false
             }
         }
     }

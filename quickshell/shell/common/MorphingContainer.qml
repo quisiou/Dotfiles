@@ -34,6 +34,9 @@ Item {
 
     property var  color: "#000000"
 
+    property real reveal: 1      // 1 = normal shape, 0 = flat against the screen edge
+    Behavior on reveal { NumberAnimation { duration: Style.animNormal; easing.type: Easing.InOutCubic } }
+
     // 0 = lip, 1 = pill. Animated, so the shape morphs instead of snapping.
     property real _p: isPill ? 1 : 0
     Behavior on _p { NumberAnimation { duration: root.pillMorphDuration; easing.type: Easing.OutCubic } }
@@ -124,6 +127,8 @@ Item {
     Connections { target: heightAnim; function onRunningChanged() { root._checkFinished() } }
 
     RectangularShadow {
+        id: rectShadow
+
         // In lip mode, push the shadow's rounded top off screen
         readonly property real overshoot: root._br * (1 - root.detach)
 
@@ -131,6 +136,9 @@ Item {
         y: -overshoot
         width: root.width + root._slant
         height: root.height + overshoot
+
+        opacity: root.reveal
+        transform: Scale { yScale: root.reveal; origin.y: -rectShadow.y }
 
         radius: root._br
         blur: 22
@@ -144,6 +152,7 @@ Item {
         anchors.fill: parent
         antialiasing: true
         preferredRendererType: Shape.CurveRenderer // smoother arcs, Qt 6.6+
+        transform: Scale { yScale: root.reveal }
 
         ShapePath {
             fillColor: root.color
@@ -182,6 +191,7 @@ Item {
         id: contentClip
         anchors.fill: parent
         clip: true
+        opacity: Math.max(0, root.reveal * 2 - 1)
 
         Loader {
             id: loaderA
