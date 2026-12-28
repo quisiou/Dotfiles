@@ -46,7 +46,12 @@ PanelWindow {
             : WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "elysian-top-bar"
 
-    mask: Region { item: root }
+    mask: Region {
+        x: root.x - root._slant
+        y: root.y
+        width: root.width + root._slant * 2
+        height: root.height
+    }
 
     anchors { top: true; right: true; left: true }
     color: "transparent"
@@ -313,6 +318,7 @@ PanelWindow {
 
         HoverHandler {
             id: pillHoverHandler
+            margin: root._slant
             onPointChanged: root._syncHover()
             onHoveredChanged: {
                 root._syncHover()

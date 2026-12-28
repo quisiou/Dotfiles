@@ -20,4 +20,8 @@ Singleton {
     readonly property int   animFast:   Math.round(150 / _speed)
     readonly property int   animNormal: Math.round(200 / _speed)
     readonly property int   animSlow:   Math.round(400 / _speed)
+
+    // ── Lip shape ────────────────────────────────
+    readonly property real lipSlant: 20         // how far each side spreads out at the top; 0 = current shape
+    readonly property real lipSlantRadius: 14   // roundness of the slanted corners
 }

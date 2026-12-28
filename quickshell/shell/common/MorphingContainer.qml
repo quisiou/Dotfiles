@@ -53,6 +53,34 @@ Item {
 
     property bool _morphing: false
 
+    // ── Trapezoid lip: full at lip height, gone at twice that ──
+    readonly property real _slantT: Math.max(0, Math.min(1, 2 - height / Style.lipHeight)) * _earK
+    readonly property real _slant: Style.lipSlant * _slantT
+    readonly property real _len: Math.max(1, Math.hypot(_slant, height))
+    readonly property real _ux: _slant / _len       // direction of the side
+    readonly property real _uy: height / _len
+
+    // corner sizes, shrunk if they don't fit on the side
+    readonly property real _a0: _tr + (Style.lipSlantRadius * _earK - _tr) * _slantT
+    readonly property real _b0: _br + (Style.lipSlantRadius - _br) * _slantT
+    readonly property real _fit: Math.min(1, _len / Math.max(1, _a0 + _b0))
+    readonly property real _a: _a0 * _fit
+    readonly property real _b: _b0 * _fit
+
+    // left side: top corner S -> E, bottom corner BS -> (_b, height)
+    readonly property real _k: 0.5523
+    readonly property real _sx: -_slant + (_round > 0 ? _a : -_a)
+    readonly property real _ex: -_slant + _a * _ux
+    readonly property real _ey: _a * _uy
+    readonly property real _bsx: -_b * _ux
+    readonly property real _bsy: height - _b * _uy
+    readonly property real _c1x: _sx + _k * (-_slant - _sx)
+    readonly property real _c2x: _ex + _k * (-_slant - _ex)
+    readonly property real _c2y: _ey * (1 - _k)
+    readonly property real _d1x: _bsx * (1 - _k)
+    readonly property real _d1y: _bsy + _k * (height - _bsy)
+    readonly property real _d2x: _b * (1 - _k)
+
     onContentChanged: {
         _morphing = true
         if (content === null) {
@@ -99,9 +127,9 @@ Item {
         // In lip mode, push the shadow's rounded top off screen
         readonly property real overshoot: root._br * (1 - root.detach)
 
-        x: 0
+        x: -root._slant / 2
         y: -overshoot
-        width: root.width
+        width: root.width + root._slant
         height: root.height + overshoot
 
         radius: root._br
@@ -120,48 +148,32 @@ Item {
         ShapePath {
             fillColor: root.color
             strokeWidth: 0
-
-            startX: root._round - root._ear
+            startX: root._sx
             startY: 0
 
-            // top edge
-            PathLine { x: root.width - root._round + root._ear; y: 0 }
-
-            // top-right: concave while p < 0.5, convex after
-            PathArc {
-                x: root.width; y: root._tr
-                radiusX: root._tr; radiusY: root._tr
-                direction: root._round > 0 ? PathArc.Clockwise : PathArc.Counterclockwise
+            PathLine { x: root.width - root._sx; y: 0 }
+            PathCubic {      // top right
+                control1X: root.width - root._c1x; control1Y: 0
+                control2X: root.width - root._c2x; control2Y: root._c2y
+                x: root.width - root._ex; y: root._ey
             }
-
-            // right edge
-            PathLine { x: root.width; y: root.height - root._br }
-
-            // bottom-right: convex
-            PathArc {
-                x: root.width - root._br; y: root.height
-                radiusX: root._br; radiusY: root._br
-                direction: PathArc.Clockwise
+            PathLine { x: root.width - root._bsx; y: root._bsy }
+            PathCubic {      // bottom right
+                control1X: root.width - root._d1x; control1Y: root._d1y
+                control2X: root.width - root._d2x; control2Y: root.height
+                x: root.width - root._b; y: root.height
             }
-
-            // bottom edge
-            PathLine { x: root._br; y: root.height }
-
-            // bottom-left: convex
-            PathArc {
-                x: 0; y: root.height - root._br
-                radiusX: root._br; radiusY: root._br
-                direction: PathArc.Clockwise
+            PathLine { x: root._b; y: root.height }
+            PathCubic {      // bottom left
+                control1X: root._d2x; control1Y: root.height
+                control2X: root._d1x; control2Y: root._d1y
+                x: root._bsx; y: root._bsy
             }
-
-            // left edge
-            PathLine { x: 0; y: root._tr }
-
-            // top-left: concave while p < 0.5, convex after
-            PathArc {
-                x: root._round - root._ear; y: 0
-                radiusX: root._tr; radiusY: root._tr
-                direction: root._round > 0 ? PathArc.Clockwise : PathArc.Counterclockwise
+            PathLine { x: root._ex; y: root._ey }
+            PathCubic {      // top left
+                control1X: root._c2x; control1Y: root._c2y
+                control2X: root._c1x; control2Y: 0
+                x: root._sx; y: 0
             }
         }
     }

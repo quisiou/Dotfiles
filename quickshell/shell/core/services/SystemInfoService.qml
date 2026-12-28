@@ -117,11 +117,11 @@ Singleton {
     // Called each time the card expands. Hardware is only read the first time.
     function loadDetails() {
         termProc.running = true
+        Compositor.refreshInfo()
         if (_detailsLoaded) return
         _detailsLoaded = true
         hwProc.running = true
         gpuProc.running = true
-        Compositor.refreshInfo()
     }
 
     // ── Cleanup helpers ──────────────────────────────

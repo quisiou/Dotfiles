@@ -17,6 +17,7 @@ ShellRoot {
     readonly property Windows.TopBar   topBar:    topBarLoader.item      as Windows.TopBar
 
     Component.onCompleted: {
+        SystemInfoService.loadDetails()
         NotificationService.fallbackIcon = Icons.svg("notification-bell")
         TrayService.init()
     }
@@ -55,7 +56,6 @@ ShellRoot {
         active: true
         source: "windows/TopBar.qml"
     }
-
 
     function closeOtherMenus(exceptLoader) {
         if (exceptLoader !== topBarLoader)
