@@ -28,4 +28,5 @@ Scope {
     function setScreenPower(on: bool): void {
         Quickshell.execDetached(["wlopm", on ? "--on" : "--off", "*"])
     }
+    function refreshPointer(): void {}
 }

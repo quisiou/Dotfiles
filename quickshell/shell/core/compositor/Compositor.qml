@@ -41,6 +41,9 @@ Singleton {
     function setScreenPower(on: bool): void {
         backend?.setScreenPower(on)
     }
+    function refreshPointer(): void {
+        backend?.refreshPointer()
+    }
 
     LazyLoader {
         id: loader

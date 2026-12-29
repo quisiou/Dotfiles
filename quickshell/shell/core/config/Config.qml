@@ -87,7 +87,6 @@ Singleton {
                 property bool   hoverReveal:        true
                 property int    revealDelayMs:      250
                 property int    settleDelayMs:      100    // Delay before lip draws in/out on fullscreen
-                property bool   focusPulse:         false
             }
         }
     }

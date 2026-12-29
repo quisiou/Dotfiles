@@ -21,7 +21,7 @@
     - [x] b. Sway (no keybind list)
     - [x] c. Niri (no keybind list)
 - [x] 13. Workspace OSD indicators shake a bit when change to another workspace (end of change, only those involved)
-- [ ] 14. Change topbar behavior on fullscreen (hover on top screen border to make it appear)
+- [ ] 14. Fix fullscreen lip not appearing due to app stealing focus or something
 - [x] 15. Make system info data appear faster
 - [ ] 16. Add keybind service support for sway and niri
 - [ ] 17. Replace hyprshot with grim+slurp (more complex, but easier for cross-wayland compatibility)

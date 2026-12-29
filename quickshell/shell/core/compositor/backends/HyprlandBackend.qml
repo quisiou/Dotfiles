@@ -86,6 +86,11 @@ Backend {
     function screenshotRegion(): void {
         Quickshell.execDetached(["hyprshot", "-m", "region"])
     }
+    function refreshPointer(): void {
+        Quickshell.execDetached(["sh", "-c",
+            'p=$(hyprctl cursorpos); x=${p%,*}; y=${p#*, }; ' +
+            'for n in $((x+1)) $x; do hyprctl dispatch "hl.dsp.cursor.move({ x = $n, y = $y })"; done'])
+    }
 
     Process {
         id: bindsProc
